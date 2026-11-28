@@ -15,6 +15,7 @@ import SentenceDeck from './components/SentenceDeck.vue'
 import TranslationDrill from './components/TranslationDrill.vue'
 import TranslationPractice from './components/TranslationPractice.vue'
 import VocabCard from './components/VocabCard.vue'
+import VocabDeckHub from './components/VocabDeckHub.vue'
 import VocabTrainer from './components/VocabTrainer.vue'
 import WordFlashcards from './components/WordFlashcards.vue'
 import WordTable from './components/WordTable.vue'
@@ -38,6 +39,7 @@ export default {
     app.component('TranslationDrill', TranslationDrill)
     app.component('VocabTrainer', VocabTrainer)
     app.component('VocabCard', VocabCard)
+    app.component('VocabDeckHub', VocabDeckHub)
     app.component('MediaViewer', MediaViewer)
     app.component('BilingualSearch', BilingualSearch)
     app.component('BiTranslate', BiTranslate)

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-28T14:11:47.250Z",
+  "generatedAt": "2026-11-28T14:32:34.632Z",
   "stats": {
-    "total": 104,
-    "vocab": 76,
+    "total": 209,
+    "vocab": 181,
     "sentence": 28,
     "sources": {
-      "jsonVocab": 10,
+      "jsonVocab": 130,
       "tsWords": 48,
       "tsSentences": 10,
       "tsTranslations": 12,
@@ -181,6 +181,1961 @@
     {
       "id": "bi-0011",
       "kind": "vocab",
+      "en": "accelerate",
+      "zh": "加速；促进",
+      "phonetic": "/əkˈseləreɪt/",
+      "pos": "v.",
+      "exampleEn": "Remote collaboration tools helped accelerate digital transformation across small firms.",
+      "exampleZh": "远程协作工具加速了小企业的数字化转型。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0012",
+      "kind": "vocab",
+      "en": "accommodate",
+      "zh": "容纳；适应；为……提供住宿",
+      "phonetic": "/əˈkɒmədeɪt/",
+      "pos": "v.",
+      "exampleEn": "Urban transit networks must expand to accommodate growing commuter demand.",
+      "exampleZh": "城市交通网络必须扩展，以容纳不断增长的通勤需求。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0013",
+      "kind": "vocab",
+      "en": "advocate",
+      "zh": "提倡；拥护者",
+      "phonetic": "/ˈædvəkeɪt/",
+      "pos": "v./n.",
+      "exampleEn": "Educators increasingly advocate integrating data literacy into undergraduate curricula.",
+      "exampleZh": "教育工作者日益提倡将数据素养融入本科课程体系。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0014",
+      "kind": "vocab",
+      "en": "anonymous",
+      "zh": "匿名的；不知姓名的",
+      "phonetic": "/əˈnɒnɪməs/",
+      "pos": "adj.",
+      "exampleEn": "The survey collected anonymous feedback from over two thousand university students.",
+      "exampleZh": "该调查收集了两千余名大学生的匿名反馈。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "社会"
+      ]
+    },
+    {
+      "id": "bi-0015",
+      "kind": "vocab",
+      "en": "anticipate",
+      "zh": "预期；预料",
+      "phonetic": "/ænˈtɪsɪpeɪt/",
+      "pos": "v.",
+      "exampleEn": "Engineers anticipate a sharp rise in electricity demand during summer heatwaves.",
+      "exampleZh": "工程师预料夏季高温期间用电需求将急剧上升。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0016",
+      "kind": "vocab",
+      "en": "articulate",
+      "zh": "清晰表达；善于表达的",
+      "phonetic": "/ɑːˈtɪkjuleɪt/",
+      "pos": "v./adj.",
+      "exampleEn": "Strong leaders can articulate a shared vision that motivates the entire team.",
+      "exampleZh": "优秀的领导者能够清晰阐述激励全员的共同愿景。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0017",
+      "kind": "vocab",
+      "en": "authentic",
+      "zh": "真实的；正宗的；可信的",
+      "phonetic": "/ɔːˈθentɪk/",
+      "pos": "adj.",
+      "exampleEn": "Travelers are seeking authentic cultural experiences rather than staged tourist attractions.",
+      "exampleZh": "旅行者正寻求真实的文化体验，而非刻意包装的景点。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "文化"
+      ]
+    },
+    {
+      "id": "bi-0018",
+      "kind": "vocab",
+      "en": "breakthrough",
+      "zh": "重大突破；进展",
+      "phonetic": "/ˈbreɪkθruː/",
+      "pos": "n.",
+      "exampleEn": "Solid-state battery research has achieved a promising breakthrough in energy density.",
+      "exampleZh": "固态电池研究在能量密度方面取得了令人振奋的突破。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0019",
+      "kind": "vocab",
+      "en": "catalyst",
+      "zh": "催化剂；促进因素",
+      "phonetic": "/ˈkætəlɪst/",
+      "pos": "n.",
+      "exampleEn": "Open-source software has served as a powerful catalyst for global innovation.",
+      "exampleZh": "开源软件已成为推动全球创新的强大催化剂。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0020",
+      "kind": "vocab",
+      "en": "collaborate",
+      "zh": "合作；协作",
+      "phonetic": "/kəˈlæbəreɪt/",
+      "pos": "v.",
+      "exampleEn": "Universities collaborate with local hospitals to test wearable health monitors.",
+      "exampleZh": "高校与当地医院合作测试可穿戴健康监测设备。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "职场",
+        "六级",
+        "高频",
+        "商务"
+      ]
+    },
+    {
+      "id": "bi-0021",
+      "kind": "vocab",
+      "en": "compatible",
+      "zh": "兼容的；合得来的",
+      "phonetic": "/kəmˈpætəbl/",
+      "pos": "adj.",
+      "exampleEn": "Economic growth should be compatible with long-term environmental stewardship.",
+      "exampleZh": "经济增长应当与长期环境保护相容。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0022",
+      "kind": "vocab",
+      "en": "comprehensive",
+      "zh": "全面的；综合的",
+      "phonetic": "/ˌkɒmprɪˈhensɪv/",
+      "pos": "adj.",
+      "exampleEn": "The committee released a comprehensive report on urban air quality.",
+      "exampleZh": "委员会发布了一份关于城市空气质量的全面报告。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "阅读",
+        "考研",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0023",
+      "kind": "vocab",
+      "en": "confront",
+      "zh": "面对；正视；对抗",
+      "phonetic": "/kənˈfrʌnt/",
+      "pos": "v.",
+      "exampleEn": "Graduates today must confront a rapidly shifting employment landscape.",
+      "exampleZh": "如今的毕业生必须直面快速变化的就业格局。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "社会"
+      ]
+    },
+    {
+      "id": "bi-0024",
+      "kind": "vocab",
+      "en": "cultivate",
+      "zh": "培养；耕作",
+      "phonetic": "/ˈkʌltɪveɪt/",
+      "pos": "v.",
+      "exampleEn": "Reading widely helps students cultivate empathy and independent judgment.",
+      "exampleZh": "广泛阅读有助于学生培养同理心和独立判断力。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0025",
+      "kind": "vocab",
+      "en": "demonstrate",
+      "zh": "证明；演示；展示",
+      "phonetic": "/ˈdemənstreɪt/",
+      "pos": "v.",
+      "exampleEn": "Long-term studies demonstrate a clear link between sleep quality and memory retention.",
+      "exampleZh": "长期研究表明，睡眠质量与记忆保持之间存在明确关联。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0026",
+      "kind": "vocab",
+      "en": "detrimental",
+      "zh": "有害的；不利的",
+      "phonetic": "/ˌdetrɪˈmentl/",
+      "pos": "adj.",
+      "exampleEn": "Excessive late-night screen exposure can have a detrimental effect on focus.",
+      "exampleZh": "深夜过度使用电子屏幕会对专注力产生不利影响。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0027",
+      "kind": "vocab",
+      "en": "diminish",
+      "zh": "减少；减弱；贬低",
+      "phonetic": "/dɪˈmɪnɪʃ/",
+      "pos": "v.",
+      "exampleEn": "Nothing can diminish the value of face-to-face communication in teamwork.",
+      "exampleZh": "没有什么能够削弱团队合作中面对面交流的价值。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0028",
+      "kind": "vocab",
+      "en": "disrupt",
+      "zh": "扰乱；颠覆",
+      "phonetic": "/dɪsˈrʌpt/",
+      "pos": "v.",
+      "exampleEn": "Frequent notifications can disrupt deep concentration and lower productivity.",
+      "exampleZh": "频繁的通知会打断深度专注并降低效率。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0029",
+      "kind": "vocab",
+      "en": "eliminate",
+      "zh": "消除；淘汰",
+      "phonetic": "/ɪˈlɪmɪneɪt/",
+      "pos": "v.",
+      "exampleEn": "Automation aims to eliminate repetitive manual errors in inventory tracking.",
+      "exampleZh": "自动化旨在消除库存追踪中重复性的人工失误。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0030",
+      "kind": "vocab",
+      "en": "emerge",
+      "zh": "浮现；兴起；显现",
+      "phonetic": "/ɪˈmɜːdʒ/",
+      "pos": "v.",
+      "exampleEn": "Green hydrogen has begun to emerge as a viable fuel for heavy transport.",
+      "exampleZh": "绿氢已开始作为重型运输的可行燃料崭露头角。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0031",
+      "kind": "vocab",
+      "en": "empower",
+      "zh": "赋能；授权；使更有能力",
+      "phonetic": "/ɪmˈpaʊə(r)/",
+      "pos": "v.",
+      "exampleEn": "Open educational platforms empower rural learners to access top lectures.",
+      "exampleZh": "开放教育平台赋能乡村学习者获取顶尖课程。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0032",
+      "kind": "vocab",
+      "en": "enhance",
+      "zh": "提升；增强",
+      "phonetic": "/ɪnˈhɑːns/",
+      "pos": "v.",
+      "exampleEn": "Well-designed public parks enhance both civic pride and mental well-being.",
+      "exampleZh": "设计精良的公共公园既能提升城市归属感，又能增进心理健康。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作",
+        "六级",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0033",
+      "kind": "vocab",
+      "en": "evaluate",
+      "zh": "评估；评价",
+      "phonetic": "/ɪˈvæljueɪt/",
+      "pos": "v.",
+      "exampleEn": "Consumers should critically evaluate online reviews before making major purchases.",
+      "exampleZh": "消费者在大额消费前应批判性地评估网评。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "阅读",
+        "六级",
+        "学术",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0034",
+      "kind": "vocab",
+      "en": "facilitate",
+      "zh": "促进；使便利",
+      "phonetic": "/fəˈsɪlɪteɪt/",
+      "pos": "v.",
+      "exampleEn": "High-speed rail lines facilitate economic integration among neighboring cities.",
+      "exampleZh": "高铁线路促进了邻近城市之间的经济一体化。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "翻译",
+        "考研",
+        "高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0035",
+      "kind": "vocab",
+      "en": "foster",
+      "zh": "培养；促进；助长",
+      "phonetic": "/ˈfɒstə(r)/",
+      "pos": "v.",
+      "exampleEn": "An inclusive classroom environment fosters curiosity and active participation.",
+      "exampleZh": "包容的课堂环境能够激发好奇心与积极参与。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0036",
+      "kind": "vocab",
+      "en": "indispensable",
+      "zh": "不可或缺的；必需的",
+      "phonetic": "/ˌɪndɪˈspensəbl/",
+      "pos": "adj.",
+      "exampleEn": "Critical thinking has become an indispensable skill in an age of abundant information.",
+      "exampleZh": "在信息充裕的时代，批判性思维已成为不可或缺的能力。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0037",
+      "kind": "vocab",
+      "en": "integrate",
+      "zh": "整合；融入",
+      "phonetic": "/ˈɪntɪɡreɪt/",
+      "pos": "v.",
+      "exampleEn": "Modern libraries integrate quiet study halls with digital media labs.",
+      "exampleZh": "现代图书馆将静音自习厅与数字媒体实验室融为一体。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "社会",
+        "考研",
+        "高频",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0038",
+      "kind": "vocab",
+      "en": "mitigate",
+      "zh": "减轻；缓和（风险或损失）",
+      "phonetic": "/ˈmɪtɪɡeɪt/",
+      "pos": "v.",
+      "exampleEn": "Early warning systems help mitigate the damage caused by seasonal floods.",
+      "exampleZh": "预警系统有助于减轻季节性洪水造成的损失。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0039",
+      "kind": "vocab",
+      "en": "navigate",
+      "zh": "驾驭；应对；导航",
+      "phonetic": "/ˈnævɪɡeɪt/",
+      "pos": "v.",
+      "exampleEn": "Career counseling helps young graduates navigate an uncertain job market.",
+      "exampleZh": "职业指导帮助应届毕业生应对充满不确定性的就业市场。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0040",
+      "kind": "vocab",
+      "en": "priority",
+      "zh": "优先事项；重点",
+      "phonetic": "/praɪˈɒrəti/",
+      "pos": "n.",
+      "exampleEn": "Data security remains a top priority for cloud service providers.",
+      "exampleZh": "数据安全始终是云服务提供商的首要任务。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "商业"
+      ]
+    },
+    {
+      "id": "bi-0041",
+      "kind": "vocab",
+      "en": "abundant",
+      "zh": "丰富的；充裕的",
+      "phonetic": "/əˈbʌndənt/",
+      "pos": "adj.",
+      "exampleEn": "Western provinces possess abundant solar and wind resources for clean power.",
+      "exampleZh": "西部省份拥有丰富的太阳能和风能资源，适合发展清洁电力。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0042",
+      "kind": "vocab",
+      "en": "accessible",
+      "zh": "易接近的；可获得的；通俗易懂的",
+      "phonetic": "/əkˈsesəbl/",
+      "pos": "adj.",
+      "exampleEn": "Public transit should remain affordable and accessible to elderly residents.",
+      "exampleZh": "公共交通应当让老年居民负担得起且方便乘坐。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "社会",
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0043",
+      "kind": "vocab",
+      "en": "allocate",
+      "zh": "分配；划拨",
+      "phonetic": "/ˈæləkeɪt/",
+      "pos": "v.",
+      "exampleEn": "Municipal budgets allocate more funding to community healthcare clinics.",
+      "exampleZh": "市政预算向社区医疗诊所划拨了更多资金。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "经济",
+        "考研",
+        "商务"
+      ]
+    },
+    {
+      "id": "bi-0044",
+      "kind": "vocab",
+      "en": "alternative",
+      "zh": "替代方案；可供选择的",
+      "phonetic": "/ɔːlˈtɜːnətɪv/",
+      "pos": "n./adj.",
+      "exampleEn": "Biodegradable packaging offers a practical alternative to single-use plastics.",
+      "exampleZh": "可降解包装为一次性塑料提供了切实可行的替代方案。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0045",
+      "kind": "vocab",
+      "en": "ambitious",
+      "zh": "宏大的；有抱负的",
+      "phonetic": "/æmˈbɪʃəs/",
+      "pos": "adj.",
+      "exampleEn": "The city announced an ambitious plan to achieve carbon neutrality by 2050.",
+      "exampleZh": "该市公布了一项到 2050 年实现碳中和的宏大计划。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0046",
+      "kind": "vocab",
+      "en": "appealing",
+      "zh": "有吸引力的；动人的",
+      "phonetic": "/əˈpiːlɪŋ/",
+      "pos": "adj.",
+      "exampleEn": "Shorter commute times make suburban towns increasingly appealing to young families.",
+      "exampleZh": "更短的通勤时间让近郊城镇对年轻家庭越来越有吸引力。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0047",
+      "kind": "vocab",
+      "en": "budget",
+      "zh": "预算；合理安排开支",
+      "phonetic": "/ˈbʌdʒɪt/",
+      "pos": "n./v.",
+      "exampleEn": "Students who budget carefully are less stressed at the end of the semester.",
+      "exampleZh": "精打细算做预算的学生在学期末压力更小。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "经济"
+      ]
+    },
+    {
+      "id": "bi-0048",
+      "kind": "vocab",
+      "en": "cautious",
+      "zh": "谨慎的；小心的",
+      "phonetic": "/ˈkɔːʃəs/",
+      "pos": "adj.",
+      "exampleEn": "Economists remain cautious about predicting a rapid rebound in retail sales.",
+      "exampleZh": "经济学家对预测零售额迅速反弹仍持谨慎态度。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0049",
+      "kind": "vocab",
+      "en": "chronic",
+      "zh": "慢性的；长期的",
+      "phonetic": "/ˈkrɒnɪk/",
+      "pos": "adj.",
+      "exampleEn": "Chronic sleep deprivation weakens immunity and impairs decision-making.",
+      "exampleZh": "长期睡眠不足会削弱免疫力并损害决策能力。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "健康"
+      ]
+    },
+    {
+      "id": "bi-0050",
+      "kind": "vocab",
+      "en": "conservation",
+      "zh": "保护；节约（自然资源）",
+      "phonetic": "/ˌkɒnsəˈveɪʃn/",
+      "pos": "n.",
+      "exampleEn": "Wetland conservation plays a vital role in protecting migratory birds.",
+      "exampleZh": "湿地保护在守护候鸟方面发挥着至关重要的作用。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0051",
+      "kind": "vocab",
+      "en": "controversial",
+      "zh": "有争议的",
+      "phonetic": "/ˌkɒntrəˈvɜːʃl/",
+      "pos": "adj.",
+      "exampleEn": "Facial recognition in public squares remains a controversial policy topic.",
+      "exampleZh": "在公共广场使用人脸识别仍是一个颇具争议的政策话题。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0052",
+      "kind": "vocab",
+      "en": "crucial",
+      "zh": "至关重要的；决定性的",
+      "phonetic": "/ˈkruːʃl/",
+      "pos": "adj.",
+      "exampleEn": "Early childhood nutrition plays a crucial role in cognitive development.",
+      "exampleZh": "儿童早期营养在认知发展中起着至关重要的作用。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0053",
+      "kind": "vocab",
+      "en": "decline",
+      "zh": "下降；衰退；婉拒",
+      "phonetic": "/dɪˈklaɪn/",
+      "pos": "v./n.",
+      "exampleEn": "Print newspaper circulation has experienced a steady decline over two decades.",
+      "exampleZh": "纸质报纸发行量在二十年间经历了持续下滑。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "图表"
+      ]
+    },
+    {
+      "id": "bi-0054",
+      "kind": "vocab",
+      "en": "domestic",
+      "zh": "国内的；家庭的",
+      "phonetic": "/dəˈmestɪk/",
+      "pos": "adj.",
+      "exampleEn": "Domestic tourism surged during the autumn holiday season.",
+      "exampleZh": "秋季假期期间国内旅游大幅增长。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "经济"
+      ]
+    },
+    {
+      "id": "bi-0055",
+      "kind": "vocab",
+      "en": "drastic",
+      "zh": "剧烈的；彻底的；严厉的",
+      "phonetic": "/ˈdræstɪk/",
+      "pos": "adj.",
+      "exampleEn": "Without timely intervention, coastal cities may face drastic adaptation costs.",
+      "exampleZh": "若不及时干预，沿海城市可能面临高昂而剧烈的适应成本。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0056",
+      "kind": "vocab",
+      "en": "emission",
+      "zh": "排放；散发",
+      "phonetic": "/ɪˈmɪʃn/",
+      "pos": "n.",
+      "exampleEn": "Electrifying urban bus fleets significantly cuts tailpipe emissions.",
+      "exampleZh": "城市公交车队电动化显著降低了尾气排放。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0057",
+      "kind": "vocab",
+      "en": "fluctuate",
+      "zh": "波动；起伏不定",
+      "phonetic": "/ˈflʌktʃueɪt/",
+      "pos": "v.",
+      "exampleEn": "Agricultural commodity prices often fluctuate with regional weather patterns.",
+      "exampleZh": "农产品价格往往随区域气候变化而波动。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "经济"
+      ]
+    },
+    {
+      "id": "bi-0058",
+      "kind": "vocab",
+      "en": "fragile",
+      "zh": "脆弱的；易碎的",
+      "phonetic": "/ˈfrædʒaɪl/",
+      "pos": "adj.",
+      "exampleEn": "Alpine ecosystems are exceptionally fragile and slow to recover from disturbance.",
+      "exampleZh": "高山生态系统异常脆弱，受扰动后恢复缓慢。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0059",
+      "kind": "vocab",
+      "en": "impose",
+      "zh": "强制实行；征收；强加",
+      "phonetic": "/ɪmˈpəʊz/",
+      "pos": "v.",
+      "exampleEn": "Several cities have decided to impose stricter noise limits near residential zones.",
+      "exampleZh": "多个城市决定在居民区附近实施更严格的噪音限制。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "社会"
+      ]
+    },
+    {
+      "id": "bi-0060",
+      "kind": "vocab",
+      "en": "inevitable",
+      "zh": "不可避免的；必然的",
+      "phonetic": "/ɪnˈevɪtəbl/",
+      "pos": "adj.",
+      "exampleEn": "Periodic setbacks are an inevitable part of mastering any complex skill.",
+      "exampleZh": "阶段性挫折是掌握任何复杂技能过程中不可避免的一部分。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0061",
+      "kind": "vocab",
+      "en": "inflation",
+      "zh": "通货膨胀",
+      "phonetic": "/ɪnˈfleɪʃn/",
+      "pos": "n.",
+      "exampleEn": "Moderate inflation encourages spending, whereas runaway prices erode savings.",
+      "exampleZh": "温和通胀会刺激消费，而物价失控则会侵蚀储蓄。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "经济"
+      ]
+    },
+    {
+      "id": "bi-0062",
+      "kind": "vocab",
+      "en": "infrastructure",
+      "zh": "基础设施",
+      "phonetic": "/ˈɪnfrəstrʌktʃə(r)/",
+      "pos": "n.",
+      "exampleEn": "Expanding charging infrastructure is key to accelerating electric vehicle adoption.",
+      "exampleZh": "扩建充电基础设施是加快电动车普及的关键。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "翻译"
+      ]
+    },
+    {
+      "id": "bi-0063",
+      "kind": "vocab",
+      "en": "optimistic",
+      "zh": "乐观的",
+      "phonetic": "/ˌɒptɪˈmɪstɪk/",
+      "pos": "adj.",
+      "exampleEn": "Survey respondents expressed cautiously optimistic views on next year's job growth.",
+      "exampleZh": "受访者对明年的就业增长表达了谨慎乐观的看法。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0064",
+      "kind": "vocab",
+      "en": "prosperity",
+      "zh": "繁荣；兴旺",
+      "phonetic": "/prɒˈsperəti/",
+      "pos": "n.",
+      "exampleEn": "Long-term regional prosperity depends on sustained investment in education.",
+      "exampleZh": "区域的长期繁荣取决于对教育的持续投入。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "翻译"
+      ]
+    },
+    {
+      "id": "bi-0065",
+      "kind": "vocab",
+      "en": "renewable",
+      "zh": "可再生的",
+      "phonetic": "/rɪˈnjuːəbl/",
+      "pos": "adj.",
+      "exampleEn": "Renewable sources now account for a rapidly expanding share of grid electricity.",
+      "exampleZh": "可再生能源如今在电网电力中的占比正迅速扩大。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0066",
+      "kind": "vocab",
+      "en": "scarce",
+      "zh": "稀缺的；匮乏的",
+      "phonetic": "/skeəs/",
+      "pos": "adj.",
+      "exampleEn": "In arid regions, fresh water is far too scarce to be wasted on outdated irrigation.",
+      "exampleZh": "在干旱地区，淡水资源极其稀缺，绝不能浪费在落后的灌溉方式上。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保"
+      ]
+    },
+    {
+      "id": "bi-0067",
+      "kind": "vocab",
+      "en": "skeptical",
+      "zh": "持怀疑态度的",
+      "phonetic": "/ˈskeptɪkl/",
+      "pos": "adj.",
+      "exampleEn": "Scientists remained skeptical of claims that lacked peer-reviewed evidence.",
+      "exampleZh": "科学家对缺乏同行评审证据的说法保持怀疑态度。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0068",
+      "kind": "vocab",
+      "en": "substantial",
+      "zh": "大量的；实质性的；可观的",
+      "phonetic": "/səbˈstænʃl/",
+      "pos": "adj.",
+      "exampleEn": "Preventive healthcare can produce substantial long-term savings for families.",
+      "exampleZh": "预防性医疗能为家庭带来可观的长期支出节省。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0069",
+      "kind": "vocab",
+      "en": "tangible",
+      "zh": "有形的；切实的",
+      "phonetic": "/ˈtændʒəbl/",
+      "pos": "adj.",
+      "exampleEn": "Vocational training programs delivered tangible income gains for rural workers.",
+      "exampleZh": "职业培训项目为农村劳动者带来了切实的收入提升。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0070",
+      "kind": "vocab",
+      "en": "versatile",
+      "zh": "多用途的；多才多艺的",
+      "phonetic": "/ˈvɜːsətaɪl/",
+      "pos": "adj.",
+      "exampleEn": "Employers increasingly prize versatile graduates who combine technical and communication strengths.",
+      "exampleZh": "雇主越来越青睐兼具技术与沟通优势的复合型毕业生。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0071",
+      "kind": "vocab",
+      "en": "accountability",
+      "zh": "问责制；责任感",
+      "phonetic": "/əˌkaʊntəˈbɪləti/",
+      "pos": "n.",
+      "exampleEn": "Algorithmic transparency is essential for maintaining institutional accountability.",
+      "exampleZh": "算法透明对于维护机构问责制至关重要。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "管理"
+      ]
+    },
+    {
+      "id": "bi-0072",
+      "kind": "vocab",
+      "en": "acknowledge",
+      "zh": "承认；致谢；意识到",
+      "phonetic": "/əkˈnɒlɪdʒ/",
+      "pos": "v.",
+      "exampleEn": "Critics acknowledge the policy's ambition while questioning its execution.",
+      "exampleZh": "批评者承认该政策的雄心，但质疑其执行效果。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0073",
+      "kind": "vocab",
+      "en": "arbitrary",
+      "zh": "任意的；武断的",
+      "phonetic": "/ˈɑːbɪtrəri/",
+      "pos": "adj.",
+      "exampleEn": "Grading rubrics prevent evaluations from appearing subjective or arbitrary.",
+      "exampleZh": "评分细则可以避免评估显得主观或武断。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0074",
+      "kind": "vocab",
+      "en": "assert",
+      "zh": "断言；维护（权利）",
+      "phonetic": "/əˈsɜːt/",
+      "pos": "v.",
+      "exampleEn": "The authors assert that early reading habits predict adult civic engagement.",
+      "exampleZh": "作者断言，早期阅读习惯能够预测成年后的公共参与度。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "观点词"
+      ]
+    },
+    {
+      "id": "bi-0075",
+      "kind": "vocab",
+      "en": "assumption",
+      "zh": "假设；前提",
+      "phonetic": "/əˈsʌmpʃn/",
+      "pos": "n.",
+      "exampleEn": "Recent behavioral studies challenge the assumption that consumers always act rationally.",
+      "exampleZh": "近期行为学研究挑战了消费者总是理性行事的假设。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0076",
+      "kind": "vocab",
+      "en": "autonomy",
+      "zh": "自主权；自治",
+      "phonetic": "/ɔːˈtɒnəmi/",
+      "pos": "n.",
+      "exampleEn": "Granting researchers greater autonomy often yields more original discoveries.",
+      "exampleZh": "赋予研究人员更大自主权往往会催生更具原创性的发现。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "管理"
+      ]
+    },
+    {
+      "id": "bi-0077",
+      "kind": "vocab",
+      "en": "bias",
+      "zh": "偏见；偏差；使有倾向性",
+      "phonetic": "/ˈbaɪəs/",
+      "pos": "n./v.",
+      "exampleEn": "Diverse training datasets are necessary to reduce statistical bias in AI models.",
+      "exampleZh": "多样化的训练数据集对于减少人工智能模型中的统计偏差十分必要。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0078",
+      "kind": "vocab",
+      "en": "coherent",
+      "zh": "连贯的；合乎逻辑的",
+      "phonetic": "/kəʊˈhɪərənt/",
+      "pos": "adj.",
+      "exampleEn": "A persuasive thesis weaves disparate findings into a coherent narrative.",
+      "exampleZh": "有说服力的论文会将分散的研究发现编织成连贯的论述。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术",
+        "考研",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0079",
+      "kind": "vocab",
+      "en": "compelling",
+      "zh": "令人信服的；引人注目的",
+      "phonetic": "/kəmˈpelɪŋ/",
+      "pos": "adj.",
+      "exampleEn": "The longitudinal study offers compelling evidence for bilingual education.",
+      "exampleZh": "这项纵向研究为双语教育提供了令人信服的证据。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0080",
+      "kind": "vocab",
+      "en": "concede",
+      "zh": "承认（不愿承认之事）；让步",
+      "phonetic": "/kənˈsiːd/",
+      "pos": "v.",
+      "exampleEn": "Even supporters concede that the reform will take years to bear fruit.",
+      "exampleZh": "就连支持者也承认，这项改革需要数年才能见效。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "让步词"
+      ]
+    },
+    {
+      "id": "bi-0081",
+      "kind": "vocab",
+      "en": "contradict",
+      "zh": "与……矛盾；反驳",
+      "phonetic": "/ˌkɒntrəˈdɪkt/",
+      "pos": "v.",
+      "exampleEn": "New archaeological findings contradict earlier theories about ancient trade routes.",
+      "exampleZh": "新的考古发现与此前关于古代贸易路线的理论相矛盾。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "逻辑"
+      ]
+    },
+    {
+      "id": "bi-0082",
+      "kind": "vocab",
+      "en": "correlate",
+      "zh": "相互关联；有相关性",
+      "phonetic": "/ˈkɒrəleɪt/",
+      "pos": "v.",
+      "exampleEn": "Higher green-space coverage strongly correlates with lower urban heat stress.",
+      "exampleZh": "更高的绿地覆盖率与更低的城市热压力高度相关。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0083",
+      "kind": "vocab",
+      "en": "criteria",
+      "zh": "标准；准则（criterion 的复数）",
+      "phonetic": "/kraɪˈtɪəriə/",
+      "pos": "n.",
+      "exampleEn": "Peer reviewers apply rigorous criteria when evaluating clinical trial designs.",
+      "exampleZh": "同行评审专家在评估临床试验设计时会采用严格标准。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0084",
+      "kind": "vocab",
+      "en": "deliberate",
+      "zh": "故意的；审慎的；深思熟虑",
+      "phonetic": "/dɪˈlɪbərət/",
+      "pos": "adj./v.",
+      "exampleEn": "Mastery requires deliberate practice focused on correcting specific weaknesses.",
+      "exampleZh": "精通一门技能需要聚焦于攻克薄弱环节的刻意练习。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0085",
+      "kind": "vocab",
+      "en": "derive",
+      "zh": "源于；获得；推导",
+      "phonetic": "/dɪˈraɪv/",
+      "pos": "v.",
+      "exampleEn": "Many legal principles derive from centuries of evolving social customs.",
+      "exampleZh": "许多法律原则源于数百年来不断演变的社会习俗。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术",
+        "考研",
+        "词根词缀",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0086",
+      "kind": "vocab",
+      "en": "dilemma",
+      "zh": "进退两难的困境",
+      "phonetic": "/dɪˈlemə/",
+      "pos": "n.",
+      "exampleEn": "Regulators face a delicate dilemma between fostering innovation and curbing risk.",
+      "exampleZh": "监管机构在鼓励创新与控制风险之间面临微妙的两难困境。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "社会"
+      ]
+    },
+    {
+      "id": "bi-0087",
+      "kind": "vocab",
+      "en": "empirical",
+      "zh": "经验的；实证的",
+      "phonetic": "/ɪmˈpɪrɪkl/",
+      "pos": "adj.",
+      "exampleEn": "Policy recommendations should rest on empirical observation rather than speculation.",
+      "exampleZh": "政策建议应当建立在实证观察而非臆测之上。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术",
+        "考研",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0088",
+      "kind": "vocab",
+      "en": "exacerbate",
+      "zh": "使恶化；加剧",
+      "phonetic": "/ɪɡˈzæsəbeɪt/",
+      "pos": "v.",
+      "exampleEn": "Unequal broadband access can exacerbate educational disparities across regions.",
+      "exampleZh": "宽带接入不均会加剧地区之间的教育差距。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0089",
+      "kind": "vocab",
+      "en": "hypothesis",
+      "zh": "假说；假设",
+      "phonetic": "/haɪˈpɒθəsɪs/",
+      "pos": "n.",
+      "exampleEn": "The lab designed a controlled experiment to test its central hypothesis.",
+      "exampleZh": "实验室设计了一项对照实验来检验其核心假说。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0090",
+      "kind": "vocab",
+      "en": "implicit",
+      "zh": "隐含的；含蓄的",
+      "phonetic": "/ɪmˈplɪsɪt/",
+      "pos": "adj.",
+      "exampleEn": "Careful readers learn to uncover the implicit assumptions beneath polished prose.",
+      "exampleZh": "细心的读者会学会发掘精致文字背后隐含的前提假设。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0091",
+      "kind": "vocab",
+      "en": "inherent",
+      "zh": "固有的；内在的",
+      "phonetic": "/ɪnˈhɪərənt/",
+      "pos": "adj.",
+      "exampleEn": "Every forecasting model carries an inherent degree of statistical uncertainty.",
+      "exampleZh": "每一种预测模型都带有一定程度固有的统计不确定性。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0092",
+      "kind": "vocab",
+      "en": "legitimate",
+      "zh": "合法的；合理的；正当的",
+      "phonetic": "/lɪˈdʒɪtɪmət/",
+      "pos": "adj./v.",
+      "exampleEn": "Citizens raised legitimate concerns about how personal health data is stored.",
+      "exampleZh": "市民就个人健康数据的存储方式提出了合理关切。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "社会",
+        "考研",
+        "商务",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0093",
+      "kind": "vocab",
+      "en": "nuance",
+      "zh": "细微差别",
+      "phonetic": "/ˈnjuːɑːns/",
+      "pos": "n.",
+      "exampleEn": "Machine translation still struggles with cultural nuance and ironic tone.",
+      "exampleZh": "机器翻译在处理文化细微差别和反讽语气时仍有局限。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "语言"
+      ]
+    },
+    {
+      "id": "bi-0094",
+      "kind": "vocab",
+      "en": "paradigm",
+      "zh": "范式；典范；思维模式",
+      "phonetic": "/ˈpærədaɪm/",
+      "pos": "n.",
+      "exampleEn": "Open science has introduced a new paradigm of transparent data sharing.",
+      "exampleZh": "开放科学引入了一种透明数据共享的新范式。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0095",
+      "kind": "vocab",
+      "en": "plausible",
+      "zh": "貌似有理的；可信的",
+      "phonetic": "/ˈplɔːzəbl/",
+      "pos": "adj.",
+      "exampleEn": "Economists offered two plausible explanations for the sudden shift in savings.",
+      "exampleZh": "经济学家对储蓄率的突然变化提出了两种颇有道理的解释。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "态度词",
+        "考研",
+        "阅读",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0096",
+      "kind": "vocab",
+      "en": "proliferate",
+      "zh": "激增；迅速蔓延",
+      "phonetic": "/prəˈlɪfəreɪt/",
+      "pos": "v.",
+      "exampleEn": "Micro-credential courses have proliferated alongside changing industry needs.",
+      "exampleZh": "随着行业需求的变化，微证书课程迅速普及。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0097",
+      "kind": "vocab",
+      "en": "rational",
+      "zh": "理性的；合理的",
+      "phonetic": "/ˈræʃnəl/",
+      "pos": "adj.",
+      "exampleEn": "Public debate benefits from rational inquiry grounded in verifiable facts.",
+      "exampleZh": "公共讨论得益于以可核查事实为基础的理性探讨。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "观点词"
+      ]
+    },
+    {
+      "id": "bi-0098",
+      "kind": "vocab",
+      "en": "rigorous",
+      "zh": "严谨的；严密的；严格的",
+      "phonetic": "/ˈrɪɡərəs/",
+      "pos": "adj.",
+      "exampleEn": "Medical devices undergo rigorous clinical testing before reaching patients.",
+      "exampleZh": "医疗器械在面向患者前必须经过严格的临床测试。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0099",
+      "kind": "vocab",
+      "en": "trajectory",
+      "zh": "轨迹；发展走向",
+      "phonetic": "/trəˈdʒektəri/",
+      "pos": "n.",
+      "exampleEn": "Demographic shifts are reshaping the long-term trajectory of pension systems.",
+      "exampleZh": "人口结构变化正在重塑养老金体系的长期走向。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0100",
+      "kind": "vocab",
+      "en": "unprecedented",
+      "zh": "史无前例的；前所未有的",
+      "phonetic": "/ʌnˈpresɪdentɪd/",
+      "pos": "adj.",
+      "exampleEn": "Digital archives provide historians with unprecedented access to primary manuscripts.",
+      "exampleZh": "数字档案馆让历史学家能够以前所未有的便利查阅原始手稿。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit1.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "写作",
+        "考研",
+        "图表作文"
+      ]
+    },
+    {
+      "id": "bi-0101",
+      "kind": "vocab",
+      "en": "address",
+      "zh": "处理；解决；向……发表演说（熟词僻义）",
+      "phonetic": "/əˈdres/",
+      "pos": "v.",
+      "exampleEn": "The summit aims to address persistent bottlenecks in cross-border logistics.",
+      "exampleZh": "本次峰会旨在解决跨境物流中长期存在的瓶颈问题。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0102",
+      "kind": "vocab",
+      "en": "appreciate",
+      "zh": "理解；意识到；增值；感激（熟词僻义）",
+      "phonetic": "/əˈpriːʃieɪt/",
+      "pos": "v.",
+      "exampleEn": "Readers rarely appreciate how much editorial work shapes a clear essay.",
+      "exampleZh": "读者很少意识到一篇清晰的文章背后凝聚了多少编辑工作。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0103",
+      "kind": "vocab",
+      "en": "bear",
+      "zh": "承担；带有；经受（熟词僻义）",
+      "phonetic": "/beə(r)/",
+      "pos": "v.",
+      "exampleEn": "Small suppliers often bear the brunt of sudden raw material price spikes.",
+      "exampleZh": "小型供应商往往首当其冲地承受原材料价格骤涨的冲击。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0104",
+      "kind": "vocab",
+      "en": "capture",
+      "zh": "准确刻画；捕捉；占领（熟词僻义）",
+      "phonetic": "/ˈkæptʃə(r)/",
+      "pos": "v.",
+      "exampleEn": "Gross domestic product fails to capture unpaid caregiving and ecological value.",
+      "exampleZh": "国内生产总值未能准确衡量无偿照护和生态价值。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0105",
+      "kind": "vocab",
+      "en": "channel",
+      "zh": "引导；将……投入；渠道（熟词僻义）",
+      "phonetic": "/ˈtʃænl/",
+      "pos": "v./n.",
+      "exampleEn": "Green bonds channel private capital toward clean energy projects.",
+      "exampleZh": "绿色债券将社会资本引导至清洁能源项目。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0106",
+      "kind": "vocab",
+      "en": "claim",
+      "zh": "声称；宣称；夺去（生命）；主张",
+      "phonetic": "/kleɪm/",
+      "pos": "v./n.",
+      "exampleEn": "The report examines competing claims regarding the pace of workplace automation.",
+      "exampleZh": "该报告审视了关于职场自动化速度的不同主张。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "观点词"
+      ]
+    },
+    {
+      "id": "bi-0107",
+      "kind": "vocab",
+      "en": "compromise",
+      "zh": "损害；危及；妥协（熟词僻义）",
+      "phonetic": "/ˈkɒmprəmaɪz/",
+      "pos": "v./n.",
+      "exampleEn": "Cutting corners on safety testing can seriously compromise product reliability.",
+      "exampleZh": "在安全测试中偷工减料会严重损害产品可靠性。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0108",
+      "kind": "vocab",
+      "en": "conduct",
+      "zh": "实施；进行；行为举止",
+      "phonetic": "/kənˈdʌkt/",
+      "pos": "v./n.",
+      "exampleEn": "Sociologists conducted in-depth interviews across twelve coastal neighborhoods.",
+      "exampleZh": "社会学家在十二个沿海社区开展了深度访谈。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0109",
+      "kind": "vocab",
+      "en": "credit",
+      "zh": "把……归功于；信任；学分（熟词僻义）",
+      "phonetic": "/ˈkredɪt/",
+      "pos": "v./n.",
+      "exampleEn": "Historians credit the printing press with accelerating scientific exchange.",
+      "exampleZh": "历史学家将科学交流的加速归功于印刷术。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0110",
+      "kind": "vocab",
+      "en": "curb",
+      "zh": "抑制；控制；限制",
+      "phonetic": "/kɜːb/",
+      "pos": "v./n.",
+      "exampleEn": "Congestion pricing was introduced to curb peak-hour traffic in the downtown core.",
+      "exampleZh": "引入拥堵收费是为了抑制市中心核心区的高峰交通流量。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "政策"
+      ]
+    },
+    {
+      "id": "bi-0111",
+      "kind": "vocab",
+      "en": "discard",
+      "zh": "丢弃；摒弃",
+      "phonetic": "/dɪsˈkɑːd/",
+      "pos": "v.",
+      "exampleEn": "Scientists do not hastily discard an established theory without replicable data.",
+      "exampleZh": "在缺乏可复现数据的情况下，科学家不会草率摒弃成熟理论。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0112",
+      "kind": "vocab",
+      "en": "dismiss",
+      "zh": "不予考虑；轻视；解雇（熟词僻义）",
+      "phonetic": "/dɪsˈmɪs/",
+      "pos": "v.",
+      "exampleEn": "It would be shortsighted to dismiss vocational education as a secondary option.",
+      "exampleZh": "把职业教育轻视为次要选择将是短视的。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0113",
+      "kind": "vocab",
+      "en": "distort",
+      "zh": "扭曲；曲解；歪曲",
+      "phonetic": "/dɪˈstɔːt/",
+      "pos": "v.",
+      "exampleEn": "Selective quoting can distort the original intent of a research paper.",
+      "exampleZh": "断章取义的引用会曲解研究论文的原意。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0114",
+      "kind": "vocab",
+      "en": "elusive",
+      "zh": "难以捉摸的；难以实现的",
+      "phonetic": "/ɪˈluːsɪv/",
+      "pos": "adj.",
+      "exampleEn": "A universally accepted definition of artistic value remains elusive.",
+      "exampleZh": "一个被普遍接受的艺术价值定义依然难以界定。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0115",
+      "kind": "vocab",
+      "en": "endorse",
+      "zh": "赞同；支持；背书",
+      "phonetic": "/ɪnˈdɔːs/",
+      "pos": "v.",
+      "exampleEn": "Several academic associations publicly endorsed open-access publishing standards.",
+      "exampleZh": "多家学术协会公开支持开放获取出版标准。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "观点词"
+      ]
+    },
+    {
+      "id": "bi-0116",
+      "kind": "vocab",
+      "en": "erode",
+      "zh": "逐渐侵蚀；削弱",
+      "phonetic": "/ɪˈrəʊd/",
+      "pos": "v.",
+      "exampleEn": "Repeated policy reversals can erode investor confidence over time.",
+      "exampleZh": "反复的政策摇摆久而久之会侵蚀投资者信心。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0117",
+      "kind": "vocab",
+      "en": "frame",
+      "zh": "构建（问题视角）；表达；框架（熟词僻义）",
+      "phonetic": "/freɪm/",
+      "pos": "v./n.",
+      "exampleEn": "How journalists frame an economic issue strongly influences public perception.",
+      "exampleZh": "记者如何构建经济议题的叙事框架会深刻影响公众认知。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0118",
+      "kind": "vocab",
+      "en": "harbor",
+      "zh": "心怀（怀疑/希望）；庇护；港口（熟词僻义）",
+      "phonetic": "/ˈhɑːbə(r)/",
+      "pos": "v./n.",
+      "exampleEn": "Many consumers still harbor doubts about the longevity of smart appliances.",
+      "exampleZh": "许多消费者对智能家电的使用寿命仍心存疑虑。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0119",
+      "kind": "vocab",
+      "en": "hone",
+      "zh": "磨炼；提升（技能）",
+      "phonetic": "/həʊn/",
+      "pos": "v.",
+      "exampleEn": "Daily translation drills help candidates hone both precision and stylistic fluency.",
+      "exampleZh": "每日翻译训练有助于考生同时磨炼准确性与表达流畅度。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0120",
+      "kind": "vocab",
+      "en": "instructive",
+      "zh": "富有启发性的；有指导意义的",
+      "phonetic": "/ɪnˈstrʌktɪv/",
+      "pos": "adj.",
+      "exampleEn": "Comparing urban transit reforms in two regions proved highly instructive.",
+      "exampleZh": "对比两个地区的城市交通改革颇具启发性。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0121",
+      "kind": "vocab",
+      "en": "marginal",
+      "zh": "微小的；边缘的；边际的",
+      "phonetic": "/ˈmɑːdʒɪnl/",
+      "pos": "adj.",
+      "exampleEn": "Adding extra meetings produced only marginal gains in project quality.",
+      "exampleZh": "增加额外会议对项目质量仅带来了微乎其微的提升。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0122",
+      "kind": "vocab",
+      "en": "merit",
+      "zh": "优点；价值；值得（熟词僻义）",
+      "phonetic": "/ˈmerɪt/",
+      "pos": "n./v.",
+      "exampleEn": "The proposal merits serious debate despite its high upfront cost.",
+      "exampleZh": "尽管前期成本较高，该提案仍值得认真讨论。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0123",
+      "kind": "vocab",
+      "en": "obscure",
+      "zh": "晦涩的；鲜为人知的；掩盖",
+      "phonetic": "/əbˈskjʊə(r)/",
+      "pos": "adj./v.",
+      "exampleEn": "Excessive jargon can obscure otherwise straightforward scientific findings.",
+      "exampleZh": "过多行话会掩盖原本通俗易懂的科学发现。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0124",
+      "kind": "vocab",
+      "en": "prevail",
+      "zh": "占上风；盛行；普遍存在",
+      "phonetic": "/prɪˈveɪl/",
+      "pos": "v.",
+      "exampleEn": "Calm analysis must prevail over sensational headlines in public health reporting.",
+      "exampleZh": "在公共卫生报道中，冷静分析必须胜过哗众取宠的标题。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0125",
+      "kind": "vocab",
+      "en": "render",
+      "zh": "使成为；使变得；提供（熟词僻义）",
+      "phonetic": "/ˈrendə(r)/",
+      "pos": "v.",
+      "exampleEn": "Rapid hardware upgrades can quickly render older software incompatible.",
+      "exampleZh": "快速的硬件升级会很快使旧软件变得不兼容。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0126",
+      "kind": "vocab",
+      "en": "reconcile",
+      "zh": "调和；使一致；和解",
+      "phonetic": "/ˈrekənsaɪl/",
+      "pos": "v.",
+      "exampleEn": "Urban planners strive to reconcile heritage preservation with modern housing needs.",
+      "exampleZh": "城市规划者力求调和遗产保护与现代住房需求。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "社会"
+      ]
+    },
+    {
+      "id": "bi-0127",
+      "kind": "vocab",
+      "en": "spark",
+      "zh": "引发；触发；火花",
+      "phonetic": "/spɑːk/",
+      "pos": "v./n.",
+      "exampleEn": "The documentary sparked a nationwide conversation on wildlife corridors.",
+      "exampleZh": "这部纪录片引发了全国范围内关于野生动物廊道的讨论。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0128",
+      "kind": "vocab",
+      "en": "stem",
+      "zh": "起源于（stem from）；遏制（熟词僻义）",
+      "phonetic": "/stem/",
+      "pos": "v./n.",
+      "exampleEn": "Most reading errors stem from misidentifying the main clause rather than rare words.",
+      "exampleZh": "大多数阅读失误源于找错主句，而非生僻词。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0129",
+      "kind": "vocab",
+      "en": "warrant",
+      "zh": "值得；证明……正当；授权令（熟词僻义）",
+      "phonetic": "/ˈwɒrənt/",
+      "pos": "v./n.",
+      "exampleEn": "Preliminary results are promising enough to warrant a larger follow-up trial.",
+      "exampleZh": "初步结果足够令人鼓舞，值得开展更大规模的后续试验。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义"
+      ]
+    },
+    {
+      "id": "bi-0130",
+      "kind": "vocab",
+      "en": "weigh",
+      "zh": "权衡；仔细考虑；称重（熟词僻义）",
+      "phonetic": "/weɪ/",
+      "pos": "v.",
+      "exampleEn": "Polymers must be evaluated by weighing durability against recyclability.",
+      "exampleZh": "评估高分子材料时必须权衡耐用性与可回收性。",
+      "sourceTitle": "本地 JSON 词库（vocab/kaoyan-unit2.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "熟词僻义",
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0131",
+      "kind": "vocab",
       "en": "efficient",
       "zh": "高效的；有效率的",
       "phonetic": "/ɪˈfɪʃnt/",
@@ -196,7 +2151,7 @@
       ]
     },
     {
-      "id": "bi-0012",
+      "id": "bi-0132",
       "kind": "vocab",
       "en": "analyze",
       "zh": "分析；解析",
@@ -213,7 +2168,7 @@
       ]
     },
     {
-      "id": "bi-0013",
+      "id": "bi-0133",
       "kind": "vocab",
       "en": "implement",
       "zh": "实施；执行",
@@ -230,7 +2185,7 @@
       ]
     },
     {
-      "id": "bi-0014",
+      "id": "bi-0134",
       "kind": "vocab",
       "en": "innovation",
       "zh": "创新；革新",
@@ -247,7 +2202,7 @@
       ]
     },
     {
-      "id": "bi-0015",
+      "id": "bi-0135",
       "kind": "vocab",
       "en": "perspective",
       "zh": "视角；观点",
@@ -264,24 +2219,7 @@
       ]
     },
     {
-      "id": "bi-0016",
-      "kind": "vocab",
-      "en": "collaborate",
-      "zh": "合作；协作",
-      "phonetic": "/kəˈlæbəreɪt/",
-      "pos": "v.",
-      "exampleEn": "The two universities collaborate on a long-term climate project.",
-      "exampleZh": "两所大学在一个长期气候项目上开展合作。",
-      "sourceTitle": "六级核心词表",
-      "url": "/vocab/cet6",
-      "tags": [
-        "六级",
-        "高频",
-        "商务"
-      ]
-    },
-    {
-      "id": "bi-0017",
+      "id": "bi-0136",
       "kind": "vocab",
       "en": "strategy",
       "zh": "策略；战略",
@@ -298,7 +2236,7 @@
       ]
     },
     {
-      "id": "bi-0018",
+      "id": "bi-0137",
       "kind": "vocab",
       "en": "significant",
       "zh": "显著的；重要的",
@@ -315,7 +2253,7 @@
       ]
     },
     {
-      "id": "bi-0019",
+      "id": "bi-0138",
       "kind": "vocab",
       "en": "resilient",
       "zh": "有韧性的；适应力强的",
@@ -332,7 +2270,7 @@
       ]
     },
     {
-      "id": "bi-0020",
+      "id": "bi-0139",
       "kind": "vocab",
       "en": "optimize",
       "zh": "优化；使最优",
@@ -349,7 +2287,7 @@
       ]
     },
     {
-      "id": "bi-0021",
+      "id": "bi-0140",
       "kind": "vocab",
       "en": "transparent",
       "zh": "透明的；清晰易懂的",
@@ -366,7 +2304,7 @@
       ]
     },
     {
-      "id": "bi-0022",
+      "id": "bi-0141",
       "kind": "vocab",
       "en": "consistent",
       "zh": "一致的；持续的",
@@ -383,24 +2321,7 @@
       ]
     },
     {
-      "id": "bi-0023",
-      "kind": "vocab",
-      "en": "evaluate",
-      "zh": "评估；评价",
-      "phonetic": "/ɪˈvæljueɪt/",
-      "pos": "v.",
-      "exampleEn": "The committee will evaluate each proposal on its merits.",
-      "exampleZh": "委员会将根据每项提案的优缺点进行评估。",
-      "sourceTitle": "六级核心词表",
-      "url": "/vocab/cet6",
-      "tags": [
-        "六级",
-        "学术",
-        "写作"
-      ]
-    },
-    {
-      "id": "bi-0024",
+      "id": "bi-0142",
       "kind": "vocab",
       "en": "initiative",
       "zh": "主动性；倡议",
@@ -417,7 +2338,7 @@
       ]
     },
     {
-      "id": "bi-0025",
+      "id": "bi-0143",
       "kind": "vocab",
       "en": "objective",
       "zh": "目标；客观的",
@@ -434,7 +2355,7 @@
       ]
     },
     {
-      "id": "bi-0026",
+      "id": "bi-0144",
       "kind": "vocab",
       "en": "competent",
       "zh": "有能力的；胜任的",
@@ -451,7 +2372,7 @@
       ]
     },
     {
-      "id": "bi-0027",
+      "id": "bi-0145",
       "kind": "vocab",
       "en": "productivity",
       "zh": "生产力；生产率",
@@ -468,7 +2389,7 @@
       ]
     },
     {
-      "id": "bi-0028",
+      "id": "bi-0146",
       "kind": "vocab",
       "en": "adapt",
       "zh": "适应；调整",
@@ -485,7 +2406,7 @@
       ]
     },
     {
-      "id": "bi-0029",
+      "id": "bi-0147",
       "kind": "vocab",
       "en": "clarify",
       "zh": "澄清；阐明",
@@ -502,24 +2423,7 @@
       ]
     },
     {
-      "id": "bi-0030",
-      "kind": "vocab",
-      "en": "enhance",
-      "zh": "提高；增强",
-      "phonetic": "/ɪnˈhɑːns/",
-      "pos": "v.",
-      "exampleEn": "Regular feedback can enhance both learning and teaching.",
-      "exampleZh": "定期反馈可以同时提升学习与教学效果。",
-      "sourceTitle": "六级核心词表",
-      "url": "/vocab/cet6",
-      "tags": [
-        "六级",
-        "高频",
-        "写作"
-      ]
-    },
-    {
-      "id": "bi-0031",
+      "id": "bi-0148",
       "kind": "vocab",
       "en": "diverse",
       "zh": "多样的；不同的",
@@ -536,7 +2440,7 @@
       ]
     },
     {
-      "id": "bi-0032",
+      "id": "bi-0149",
       "kind": "vocab",
       "en": "resource",
       "zh": "资源；资料",
@@ -553,7 +2457,7 @@
       ]
     },
     {
-      "id": "bi-0033",
+      "id": "bi-0150",
       "kind": "vocab",
       "en": "achieve",
       "zh": "实现；达到",
@@ -570,92 +2474,7 @@
       ]
     },
     {
-      "id": "bi-0034",
-      "kind": "vocab",
-      "en": "coherent",
-      "zh": "连贯的；条理清晰的",
-      "phonetic": "/kəʊˈhɪərənt/",
-      "pos": "adj.",
-      "exampleEn": "A coherent plan makes it easier for everyone to follow.",
-      "exampleZh": "一份连贯的计划让每个人更容易跟进。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "写作",
-        "学术"
-      ]
-    },
-    {
-      "id": "bi-0035",
-      "kind": "vocab",
-      "en": "allocate",
-      "zh": "分配；划拨",
-      "phonetic": "/ˈæləkeɪt/",
-      "pos": "v.",
-      "exampleEn": "The manager will allocate time for both planning and review.",
-      "exampleZh": "管理者会为规划和复盘分配时间。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "经济",
-        "商务"
-      ]
-    },
-    {
-      "id": "bi-0036",
-      "kind": "vocab",
-      "en": "facilitate",
-      "zh": "促进；使便利",
-      "phonetic": "/fəˈsɪlɪteɪt/",
-      "pos": "v.",
-      "exampleEn": "Digital tools facilitate collaboration across departments.",
-      "exampleZh": "数字工具促进了跨部门协作。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "高频",
-        "写作"
-      ]
-    },
-    {
-      "id": "bi-0037",
-      "kind": "vocab",
-      "en": "legitimate",
-      "zh": "合理的；正当的",
-      "phonetic": "/lɪˈdʒɪtɪmət/",
-      "pos": "adj.",
-      "exampleEn": "Every stakeholder has a legitimate interest in the outcome.",
-      "exampleZh": "每位利益相关者都对结果有正当的关切。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "商务",
-        "写作"
-      ]
-    },
-    {
-      "id": "bi-0038",
-      "kind": "vocab",
-      "en": "derive",
-      "zh": "源自；获得",
-      "phonetic": "/dɪˈraɪv/",
-      "pos": "v.",
-      "exampleEn": "Many academic terms derive from Greek and Latin roots.",
-      "exampleZh": "许多学术术语源自希腊语和拉丁语词根。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "词根词缀",
-        "高频"
-      ]
-    },
-    {
-      "id": "bi-0039",
+      "id": "bi-0151",
       "kind": "vocab",
       "en": "notion",
       "zh": "观念；概念",
@@ -672,7 +2491,7 @@
       ]
     },
     {
-      "id": "bi-0040",
+      "id": "bi-0152",
       "kind": "vocab",
       "en": "perceive",
       "zh": "察觉；理解",
@@ -689,7 +2508,7 @@
       ]
     },
     {
-      "id": "bi-0041",
+      "id": "bi-0153",
       "kind": "vocab",
       "en": "reinforce",
       "zh": "加强；巩固",
@@ -706,41 +2525,7 @@
       ]
     },
     {
-      "id": "bi-0042",
-      "kind": "vocab",
-      "en": "unprecedented",
-      "zh": "前所未有的",
-      "phonetic": "/ʌnˈpresɪdentɪd/",
-      "pos": "adj.",
-      "exampleEn": "The team recorded unprecedented growth in user engagement.",
-      "exampleZh": "团队的用户参与度出现了前所未有的增长。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "写作",
-        "图表作文"
-      ]
-    },
-    {
-      "id": "bi-0043",
-      "kind": "vocab",
-      "en": "empirical",
-      "zh": "实证的；经验的",
-      "phonetic": "/ɪmˈpɪrɪkl/",
-      "pos": "adj.",
-      "exampleEn": "The conclusion is supported by empirical evidence from the survey.",
-      "exampleZh": "该结论得到了调查实证证据的支持。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "学术",
-        "阅读"
-      ]
-    },
-    {
-      "id": "bi-0044",
+      "id": "bi-0154",
       "kind": "vocab",
       "en": "feasible",
       "zh": "可行的",
@@ -757,24 +2542,7 @@
       ]
     },
     {
-      "id": "bi-0045",
-      "kind": "vocab",
-      "en": "plausible",
-      "zh": "貌似合理的；可信的",
-      "phonetic": "/ˈplɔːzəbl/",
-      "pos": "adj.",
-      "exampleEn": "The designer offered a plausible solution that the team could test.",
-      "exampleZh": "设计师提出了一个团队可以验证的合理方案。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "阅读",
-        "写作"
-      ]
-    },
-    {
-      "id": "bi-0046",
+      "id": "bi-0155",
       "kind": "vocab",
       "en": "subtle",
       "zh": "微妙的；细微的",
@@ -791,24 +2559,7 @@
       ]
     },
     {
-      "id": "bi-0047",
-      "kind": "vocab",
-      "en": "integrate",
-      "zh": "整合；融入",
-      "phonetic": "/ˈɪntɪɡreɪt/",
-      "pos": "v.",
-      "exampleEn": "The program integrates theory with practical training.",
-      "exampleZh": "该课程将理论与实践训练相结合。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "高频",
-        "学术"
-      ]
-    },
-    {
-      "id": "bi-0048",
+      "id": "bi-0156",
       "kind": "vocab",
       "en": "justify",
       "zh": "证明……合理；说明……有道理",
@@ -825,7 +2576,7 @@
       ]
     },
     {
-      "id": "bi-0049",
+      "id": "bi-0157",
       "kind": "vocab",
       "en": "sustain",
       "zh": "维持；支持",
@@ -842,7 +2593,7 @@
       ]
     },
     {
-      "id": "bi-0050",
+      "id": "bi-0158",
       "kind": "vocab",
       "en": "framework",
       "zh": "框架；体系",
@@ -859,7 +2610,7 @@
       ]
     },
     {
-      "id": "bi-0051",
+      "id": "bi-0159",
       "kind": "vocab",
       "en": "insight",
       "zh": "洞察；见解",
@@ -876,7 +2627,7 @@
       ]
     },
     {
-      "id": "bi-0052",
+      "id": "bi-0160",
       "kind": "vocab",
       "en": "potential",
       "zh": "潜力；潜在的",
@@ -893,7 +2644,7 @@
       ]
     },
     {
-      "id": "bi-0053",
+      "id": "bi-0161",
       "kind": "vocab",
       "en": "contribute",
       "zh": "贡献；促成",
@@ -910,7 +2661,7 @@
       ]
     },
     {
-      "id": "bi-0054",
+      "id": "bi-0162",
       "kind": "vocab",
       "en": "approach",
       "zh": "方法；接近",
@@ -927,7 +2678,7 @@
       ]
     },
     {
-      "id": "bi-0055",
+      "id": "bi-0163",
       "kind": "vocab",
       "en": "effective",
       "zh": "有效的；起作用的",
@@ -944,24 +2695,7 @@
       ]
     },
     {
-      "id": "bi-0056",
-      "kind": "vocab",
-      "en": "comprehensive",
-      "zh": "全面的；综合的",
-      "phonetic": "/ˌkɒmprɪˈhensɪv/",
-      "pos": "adj.",
-      "exampleEn": "The report gives a comprehensive overview of the market.",
-      "exampleZh": "这份报告对市场作了全面的概述。",
-      "sourceTitle": "考研核心词表",
-      "url": "/vocab/kaoyan",
-      "tags": [
-        "考研",
-        "写作",
-        "阅读"
-      ]
-    },
-    {
-      "id": "bi-0057",
+      "id": "bi-0164",
       "kind": "sentence",
       "en": "What the study makes clear is that the gap between what students are taught and what employers expect has widened rather than narrowed over the past decade.",
       "zh": "这项研究清楚表明：在过去十年里，学生所学与雇主所需之间的差距扩大了，而非缩小了。",
@@ -979,7 +2713,7 @@
       ]
     },
     {
-      "id": "bi-0058",
+      "id": "bi-0165",
       "kind": "sentence",
       "en": "Although the report acknowledges that digital tools can free teachers from routine tasks, it warns that without deliberate training such tools may simply relocate the burden rather than reduce it.",
       "zh": "尽管报告承认数字工具能把教师从日常事务中解放出来，但它警告说，若缺乏有意识的培训，这些工具可能只是转移了负担，而非减轻负担。",
@@ -997,7 +2731,7 @@
       ]
     },
     {
-      "id": "bi-0059",
+      "id": "bi-0166",
       "kind": "sentence",
       "en": "The question is not whether automation will change the workplace — it clearly will — but whether the people affected have any realistic chance to prepare for the change.",
       "zh": "问题不在于自动化是否会改变职场——它显然会——而在于受影响的人是否有现实的机会为这一变化做好准备。",
@@ -1015,7 +2749,7 @@
       ]
     },
     {
-      "id": "bi-0060",
+      "id": "bi-0167",
       "kind": "sentence",
       "en": "Researchers who have spent years tracking the same group of workers argue that the skills most likely to survive automation are those that machines find hardest to imitate: judgment, persuasion and the ability to learn quickly.",
       "zh": "多年追踪同一批工人的研究者认为，最有可能在自动化中存续的技能，是机器最难模仿的那些：判断力、说服力以及快速学习的能力。",
@@ -1034,7 +2768,7 @@
       ]
     },
     {
-      "id": "bi-0061",
+      "id": "bi-0168",
       "kind": "sentence",
       "en": "So accustomed have we become to instant answers that we rarely notice how much of our reasoning we have quietly handed over to search engines.",
       "zh": "我们如此习惯于即时答案，以至于很少注意到自己已悄悄把多少推理交给了搜索引擎。",
@@ -1052,7 +2786,7 @@
       ]
     },
     {
-      "id": "bi-0062",
+      "id": "bi-0169",
       "kind": "sentence",
       "en": "It is not the amount of time spent studying but the quality of attention brought to it that separates those who improve from those who merely repeat what they already know.",
       "zh": "把进步者与只是重复已知内容的人区分开来的，不是学习时间的长短，而是投入其中的注意力质量。",
@@ -1070,7 +2804,7 @@
       ]
     },
     {
-      "id": "bi-0063",
+      "id": "bi-0170",
       "kind": "sentence",
       "en": "By the time the policy took effect, thousands of small businesses — many of them already operating on thin margins — had either cut staff or postponed the expansion they had planned for years.",
       "zh": "到该政策生效时，数千家小企业——其中许多本就利润微薄——要么已经裁员，要么推迟了筹划多年的扩张计划。",
@@ -1088,7 +2822,7 @@
       ]
     },
     {
-      "id": "bi-0064",
+      "id": "bi-0171",
       "kind": "sentence",
       "en": "What makes the finding surprising is not that the participants lied, but that they lied in ways that were consistent with the image they wanted to project.",
       "zh": "这一发现之所以令人惊讶，不在于参与者撒了谎，而在于他们撒谎的方式与自己想要塑造的形象相一致。",
@@ -1106,7 +2840,7 @@
       ]
     },
     {
-      "id": "bi-0065",
+      "id": "bi-0172",
       "kind": "sentence",
       "en": "A book that claims to explain everything about a subject so complex is likely to be either superficial or dishonest, and in either case it deserves to be read with suspicion.",
       "zh": "一本声称要把如此复杂学科的一切都解释清楚的书，很可能要么流于肤浅，要么并不诚实；无论哪种情况，它都值得带着怀疑去读。",
@@ -1124,7 +2858,7 @@
       ]
     },
     {
-      "id": "bi-0066",
+      "id": "bi-0173",
       "kind": "sentence",
       "en": "Only when the costs of inaction become visible to ordinary people do governments find the political will to act on warnings scientists have issued for decades.",
       "zh": "只有当不作为的代价对普通人变得显而易见时，政府才会拿出政治意愿，去落实科学家们数十年来发出的警告。",
@@ -1142,7 +2876,7 @@
       ]
     },
     {
-      "id": "bi-0067",
+      "id": "bi-0174",
       "kind": "sentence",
       "en": "The Spring Festival is the most important traditional festival in China; no matter how far apart they are, family members will find a way to reunite on this day.",
       "zh": "春节是中国最重要的传统节日，家人无论相隔多远，都会设法在这一天团聚。",
@@ -1158,7 +2892,7 @@
       ]
     },
     {
-      "id": "bi-0068",
+      "id": "bi-0175",
       "kind": "sentence",
       "en": "With the spread of artificial intelligence, how to protect personal privacy while improving efficiency has become a focus of public concern.",
       "zh": "随着人工智能的普及，如何在提高效率的同时保护个人隐私，已成为社会关注的焦点。",
@@ -1174,7 +2908,7 @@
       ]
     },
     {
-      "id": "bi-0069",
+      "id": "bi-0176",
       "kind": "sentence",
       "en": "The ancient town, with a history of more than 800 years, still retains its well-preserved flagstone streets and wooden houses.",
       "zh": "这座古镇已有八百多年历史，青石板街道和木质民居至今保存完好。",
@@ -1190,7 +2924,7 @@
       ]
     },
     {
-      "id": "bi-0070",
+      "id": "bi-0177",
       "kind": "sentence",
       "en": "The value of reading lies not only in acquiring knowledge, but also in learning to think independently and to tell right from wrong.",
       "zh": "读书的意义不仅在于获取知识，更在于学会独立思考、明辨是非。",
@@ -1206,7 +2940,7 @@
       ]
     },
     {
-      "id": "bi-0071",
+      "id": "bi-0178",
       "kind": "sentence",
       "en": "In the face of climate change, no country can manage on its own; only through closer cooperation can sustainable development be achieved.",
       "zh": "面对气候变化，任何国家都无法独善其身，只有加强合作才能实现可持续发展。",
@@ -1222,7 +2956,7 @@
       ]
     },
     {
-      "id": "bi-0072",
+      "id": "bi-0179",
       "kind": "sentence",
       "en": "When choosing a career, many young people increasingly value whether the job matches their personal interests.",
       "zh": "许多年轻人在选择职业时，越来越看重工作与个人兴趣是否契合。",
@@ -1238,7 +2972,7 @@
       ]
     },
     {
-      "id": "bi-0073",
+      "id": "bi-0180",
       "kind": "sentence",
       "en": "The value of a liberal education lies not in the facts it supplies, but in the habits of mind it cultivates.",
       "zh": "通识教育的价值不在于它提供了多少事实，而在于它培养了多少思维习惯。",
@@ -1254,7 +2988,7 @@
       ]
     },
     {
-      "id": "bi-0074",
+      "id": "bi-0181",
       "kind": "sentence",
       "en": "What we call luck is often the moment when preparation meets an opportunity that others failed to notice.",
       "zh": "我们所谓的运气，往往只是准备与机会相遇的那一刻——而那个机会，别人并没有注意到。",
@@ -1270,7 +3004,7 @@
       ]
     },
     {
-      "id": "bi-0075",
+      "id": "bi-0182",
       "kind": "sentence",
       "en": "A society that measures success only by income will eventually find that it has priced curiosity out of existence.",
       "zh": "一个只用收入衡量成功的社会，最终会发现：好奇心已经被它标上了过高的价格，以至于无处容身。",
@@ -1286,7 +3020,7 @@
       ]
     },
     {
-      "id": "bi-0076",
+      "id": "bi-0183",
       "kind": "sentence",
       "en": "The most effective way to learn a language is not to memorize rules but to use it, badly at first, until it becomes a tool rather than a subject.",
       "zh": "学一门语言最有效的方法不是背规则，而是去使用它——一开始用得很糟也没关系——直到它变成工具，而不是一门科目。",
@@ -1302,7 +3036,7 @@
       ]
     },
     {
-      "id": "bi-0077",
+      "id": "bi-0184",
       "kind": "sentence",
       "en": "Technology has changed the speed at which information travels, but not the patience required to understand it.",
       "zh": "技术改变了信息传播的速度，却没有改变理解信息所需的耐心。",
@@ -1318,7 +3052,7 @@
       ]
     },
     {
-      "id": "bi-0078",
+      "id": "bi-0185",
       "kind": "sentence",
       "en": "Institutions survive not because they never make mistakes, but because they are able to correct them before they become fatal.",
       "zh": "机构之所以能够存续，不是因为它们从不犯错，而是因为它们能在错误变得致命之前纠正它。",
@@ -1334,7 +3068,7 @@
       ]
     },
     {
-      "id": "bi-0079",
+      "id": "bi-0186",
       "kind": "sentence",
       "en": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
       "zh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
@@ -1349,7 +3083,7 @@
       ]
     },
     {
-      "id": "bi-0080",
+      "id": "bi-0187",
       "kind": "vocab",
       "en": "widespread adoption",
       "zh": "普及；广泛采用",
@@ -1364,7 +3098,7 @@
       ]
     },
     {
-      "id": "bi-0081",
+      "id": "bi-0188",
       "kind": "vocab",
       "en": "quality educational resources",
       "zh": "优质教育资源",
@@ -1379,22 +3113,7 @@
       ]
     },
     {
-      "id": "bi-0082",
-      "kind": "vocab",
-      "en": "accessible",
-      "zh": "触手可及的；易获取的",
-      "phonetic": "",
-      "pos": "词块",
-      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
-      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
-      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
-      "url": "/guide/playground",
-      "tags": [
-        "核心得分词"
-      ]
-    },
-    {
-      "id": "bi-0083",
+      "id": "bi-0189",
       "kind": "vocab",
       "en": "remote areas",
       "zh": "偏远地区",
@@ -1409,7 +3128,7 @@
       ]
     },
     {
-      "id": "bi-0084",
+      "id": "bi-0190",
       "kind": "vocab",
       "en": "narrowing the educational gap",
       "zh": "缩小教育差距",
@@ -1424,7 +3143,7 @@
       ]
     },
     {
-      "id": "bi-0085",
+      "id": "bi-0191",
       "kind": "sentence",
       "en": "Although digital platforms have made it easier for small firms to reach customers far beyond their local markets, the very tools that expand their reach also expose them to comparison, imitation and price pressure that few had anticipated.",
       "zh": "尽管数字平台让小企业更容易触达远超本地市场的客户，但正是这些扩大其触达范围的工具，也使它们面临比较、模仿和价格压力——这些是少有企业曾预料到的。",
@@ -1439,7 +3158,7 @@
       ]
     },
     {
-      "id": "bi-0086",
+      "id": "bi-0192",
       "kind": "sentence",
       "en": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
       "zh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
@@ -1454,7 +3173,7 @@
       ]
     },
     {
-      "id": "bi-0087",
+      "id": "bi-0193",
       "kind": "vocab",
       "en": "night-time economy",
       "zh": "夜间经济（也可写作 nighttime economy）",
@@ -1469,7 +3188,7 @@
       ]
     },
     {
-      "id": "bi-0088",
+      "id": "bi-0194",
       "kind": "vocab",
       "en": "flourished",
       "zh": "蓬勃发展（比 developed fast 更地道，也可用 boomed）",
@@ -1484,7 +3203,7 @@
       ]
     },
     {
-      "id": "bi-0089",
+      "id": "bi-0195",
       "kind": "vocab",
       "en": "urban consumption",
       "zh": "城市消费",
@@ -1499,7 +3218,7 @@
       ]
     },
     {
-      "id": "bi-0090",
+      "id": "bi-0196",
       "kind": "vocab",
       "en": "extending the opening hours",
       "zh": "延长开放时间",
@@ -1514,7 +3233,7 @@
       ]
     },
     {
-      "id": "bi-0091",
+      "id": "bi-0197",
       "kind": "vocab",
       "en": "not only ... but also ...",
       "zh": "不仅……而且……（注意前后动词时态一致）",
@@ -1529,7 +3248,7 @@
       ]
     },
     {
-      "id": "bi-0092",
+      "id": "bi-0198",
       "kind": "vocab",
       "en": "vitality",
       "zh": "活力（城市活力的核心高频词）",
@@ -1544,7 +3263,7 @@
       ]
     },
     {
-      "id": "bi-0093",
+      "id": "bi-0199",
       "kind": "sentence",
       "en": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
       "zh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
@@ -1559,7 +3278,7 @@
       ]
     },
     {
-      "id": "bi-0094",
+      "id": "bi-0200",
       "kind": "vocab",
       "en": "automated tools",
       "zh": "自动化工具",
@@ -1574,7 +3293,7 @@
       ]
     },
     {
-      "id": "bi-0095",
+      "id": "bi-0201",
       "kind": "vocab",
       "en": "vast amounts of information",
       "zh": "海量信息",
@@ -1589,7 +3308,7 @@
       ]
     },
     {
-      "id": "bi-0096",
+      "id": "bi-0202",
       "kind": "vocab",
       "en": "contextual judgment",
       "zh": "语境判断力",
@@ -1604,22 +3323,7 @@
       ]
     },
     {
-      "id": "bi-0097",
-      "kind": "vocab",
-      "en": "weigh",
-      "zh": "权衡",
-      "phonetic": "",
-      "pos": "词块",
-      "exampleEn": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
-      "exampleZh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
-      "sourceTitle": "考研英语（一）· 英译汉长难句",
-      "url": "/translate/drill",
-      "tags": [
-        "核心得分词"
-      ]
-    },
-    {
-      "id": "bi-0098",
+      "id": "bi-0203",
       "kind": "vocab",
       "en": "competing ethical values",
       "zh": "相互冲突的伦理价值",
@@ -1634,7 +3338,7 @@
       ]
     },
     {
-      "id": "bi-0099",
+      "id": "bi-0204",
       "kind": "vocab",
       "en": "diverse communities",
       "zh": "多元群体",
@@ -1649,7 +3353,7 @@
       ]
     },
     {
-      "id": "bi-0100",
+      "id": "bi-0205",
       "kind": "sentence",
       "en": "In recent years, more and more Chinese cities have begun to build pocket parks. These small green spaces, located near residential areas, provide places for people to take walks, exercise and socialize. They not only improve the urban environment but also make community life more colorful and diverse.",
       "zh": "近年来，越来越多的中国城市开始建设“口袋公园”。这些小巧的绿地建在居民区附近，为人们提供了散步、锻炼和社交的场所。它们不仅改善了城市环境，也让社区生活更加丰富多彩。",
@@ -1664,7 +3368,7 @@
       ]
     },
     {
-      "id": "bi-0101",
+      "id": "bi-0206",
       "kind": "sentence",
       "en": "What makes the debate over remote work particularly instructive is not merely that it has reshaped where people do their jobs, but that it has forced organizations to reconsider how trust, autonomy and accountability are balanced in a setting where supervision is less visible.",
       "zh": "远程办公之争之所以尤其具有启发性，不仅在于它重塑了人们的工作地点，更在于它迫使各类组织重新思考：在监督不那么显性的环境中，信任、自主权与问责制应如何平衡。",
@@ -1679,7 +3383,7 @@
       ]
     },
     {
-      "id": "bi-0102",
+      "id": "bi-0207",
       "kind": "vocab",
       "en": "consensus",
       "zh": "共识；一致意见",
@@ -1694,7 +3398,7 @@
       ]
     },
     {
-      "id": "bi-0103",
+      "id": "bi-0208",
       "kind": "vocab",
       "en": "deteriorate",
       "zh": "恶化；变坏",
@@ -1709,7 +3413,7 @@
       ]
     },
     {
-      "id": "bi-0104",
+      "id": "bi-0209",
       "kind": "vocab",
       "en": "paradox",
       "zh": "悖论；自相矛盾的现象",

@@ -13,15 +13,11 @@ order: 4
 - **双层发音引擎**：若词条配置了 `audio` / `audioUs` / `audioUk` 本地音频，优先播放本地 MP3；未配置或文件缺失时自动无感降级到浏览器原生 `speechSynthesis`（支持一键切换美音 / 英音）。
 - **本地记忆状态**：每个词的「已掌握 / 需复习」状态持久化保存在 `localStorage`，支持一键筛选**只看错题 / 生词**。
 
-## 一、加载本地 JSON 词库
+## 一、分单元本地 JSON 词库（130 词 · 遗忘曲线排期）
 
-下面直接引用存放在 `docs/public/vocab/cet6-core.json` 的词库文件（纯静态本地加载，不依赖外部接口）：
+点击下方单元卡片即可一键切换六级与考研高频 JSON 词库（文件全部位于 `docs/public/vocab/`，纯静态直连，自动接入全站中英双语互搜台与艾宾浩斯遗忘曲线）：
 
-<VocabCard
-  src="/vocab/cet6-core.json"
-  title="六级 & 考研核心词库（本地 JSON）"
-  storage-key="cet6-core-demo"
-/>
+<VocabDeckHub />
 
 ## 二、笔记内联小词卡
 
