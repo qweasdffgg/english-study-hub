@@ -10,9 +10,12 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# HTML 不缓存，保证内容更新后立即生效
+# HTML 与本地双语索引短缓存/强校验，保证新增词条与笔记更新后立即生效
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+
+/bilingual-index.json
+  Cache-Control: public, max-age=300, must-revalidate
 
 # 资料文件缓存一天，减少重复下载
 /pdfs/*

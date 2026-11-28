@@ -2,33 +2,58 @@ import { defineConfig } from 'vitepress'
 import { sidebar } from './sidebar.generated.mts'
 
 /**
- * 中文 + 英文混合分词：
- * - 英文/数字按词切分并小写；
- * - 中文按「单字 + 相邻双字」切分，兼顾召回与短词查询。
- * MiniSearch 默认分词会把整句中文当成一个词，这里必须替换。
+ * 中文 + 英文混合分词器（必须保持函数体完全自包含，以便 VitePress 序列化到客户端）：
+ * - 英文/数字：按词切分，并同步拆出连字符/撇号复合词的子词，配合 MiniSearch prefix 实现前缀匹配；
+ * - 中文：优先使用浏览器/Node 原生 Intl.Segmenter('zh-CN', { granularity: 'word' }) 智能分词，
+ *   并保留单字 + 相邻双字降级切分，兼顾精准词汇命中与模糊子串召回。
  */
 function tokenize(text: string): string[] {
-  const tokens: string[] = []
+  const tokenSet = new Set<string>()
   const normalized = text.toLowerCase()
 
-  const latin = normalized.match(/[a-z0-9]+(?:['-][a-z0-9]+)*/g)
-  if (latin) tokens.push(...latin)
-
-  const cjkRuns = normalized.match(/[\u3400-\u4dbf\u4e00-\u9fff]+/g)
-  if (cjkRuns) {
-    for (const run of cjkRuns) {
-      if (run.length === 1) {
-        tokens.push(run)
-        continue
-      }
-      for (let i = 0; i < run.length; i += 1) {
-        tokens.push(run[i]!)
-        if (i < run.length - 1) tokens.push(run.slice(i, i + 2))
+  const latin = normalized.match(/[a-z0-9]+(?:['’-][a-z0-9]+)*/g)
+  if (latin) {
+    for (const word of latin) {
+      tokenSet.add(word)
+      if (word.includes('-') || word.includes("'") || word.includes('’')) {
+        for (const part of word.split(/['’-]+/)) {
+          if (part) tokenSet.add(part)
+        }
       }
     }
   }
 
-  return tokens
+  const cjkRuns = normalized.match(/[\u3400-\u4dbf\u4e00-\u9fff]+/g)
+  if (cjkRuns) {
+    const g = globalThis as { __vpZhWordSegmenter?: Intl.Segmenter }
+    let segmenter: Intl.Segmenter | undefined = g.__vpZhWordSegmenter
+    if (!segmenter && typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' })
+      g.__vpZhWordSegmenter = segmenter
+    }
+
+    for (const run of cjkRuns) {
+      if (segmenter) {
+        for (const seg of segmenter.segment(run)) {
+          if (seg.isWordLike && seg.segment) {
+            tokenSet.add(seg.segment)
+          }
+        }
+      }
+
+      if (run.length === 1) {
+        tokenSet.add(run)
+        continue
+      }
+
+      for (let i = 0; i < run.length; i += 1) {
+        tokenSet.add(run[i]!)
+        if (i < run.length - 1) tokenSet.add(run.slice(i, i + 2))
+      }
+    }
+  }
+
+  return Array.from(tokenSet)
 }
 
 export default defineConfig({

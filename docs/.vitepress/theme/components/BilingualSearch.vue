@@ -1,0 +1,1102 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter, withBase } from 'vitepress'
+
+export interface BilingualEntry {
+  id: string
+  kind: 'vocab' | 'sentence'
+  en: string
+  zh: string
+  phonetic: string
+  pos: string
+  exampleEn: string
+  exampleZh: string
+  sourceTitle: string
+  url: string
+  audio?: string
+  tags: string[]
+}
+
+interface BilingualIndexPayload {
+  generatedAt: string
+  stats: {
+    total: number
+    vocab: number
+    sentence: number
+  }
+  items: BilingualEntry[]
+}
+
+interface HighlightSegment {
+  text: string
+  hit: boolean
+}
+
+type FilterTab = 'all' | 'vocab' | 'sentence'
+type Accent = 'en-US' | 'en-GB'
+
+const props = withDefaults(
+  defineProps<{
+    /** 在 Markdown 正文内渲染为大号搜索入口条，默认为导航栏紧凑按钮 */
+    inline?: boolean
+  }>(),
+  { inline: false }
+)
+
+const QUICK_QUERIES = ['sustainable', '可持续', '韧性', '隐私', 'scrutinize', 'remote work']
+
+const router = useRouter()
+
+const mounted = ref(false)
+const isOpen = ref(false)
+const loading = ref(false)
+const loadError = ref('')
+const entries = ref<BilingualEntry[]>([])
+const indexLoaded = ref(false)
+
+const query = ref('')
+const activeTab = ref<FilterTab>('all')
+const accent = ref<Accent>('en-US')
+const speakingId = ref('')
+const speechSupported = ref(false)
+
+const inputRef = ref<HTMLInputElement | null>(null)
+let activeAudio: HTMLAudioElement | null = null
+
+const trimmedQuery = computed(() => query.value.trim())
+
+const queryDirection = computed<'idle' | 'zh' | 'en' | 'mixed'>(() => {
+  const q = trimmedQuery.value
+  if (!q) return 'idle'
+  const hasZh = /[\u3400-\u4dbf\u4e00-\u9fff]/.test(q)
+  const hasEn = /[A-Za-z]/.test(q)
+  if (hasZh && hasEn) return 'mixed'
+  if (hasZh) return 'zh'
+  return 'en'
+})
+
+const directionLabel = computed(() => {
+  if (queryDirection.value === 'zh') return '中 → 英检索'
+  if (queryDirection.value === 'en') return '英 → 中检索'
+  if (queryDirection.value === 'mixed') return '中英混合检索'
+  return '支持中文释义 / 英文词句双向检索'
+})
+
+const queryTokens = computed<string[]>(() => {
+  const q = trimmedQuery.value.toLowerCase()
+  if (!q) return []
+  const parts = q.split(/\s+/).filter(Boolean)
+  const tokens = new Set<string>(parts)
+
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const seg = new Intl.Segmenter('zh-CN', { granularity: 'word' })
+    for (const part of parts) {
+      if (/[\u3400-\u4dbf\u4e00-\u9fff]/.test(part) && part.length > 2) {
+        for (const item of seg.segment(part)) {
+          if (item.isWordLike && item.segment.length >= 1) {
+            tokens.add(item.segment)
+          }
+        }
+      }
+    }
+  }
+
+  return Array.from(tokens).sort((a, b) => b.length - a.length)
+})
+
+function scoreEntry(entry: BilingualEntry, qLower: string, tokens: string[]): number {
+  const en = entry.en.toLowerCase()
+  const zh = entry.zh.toLowerCase()
+  const exEn = entry.exampleEn.toLowerCase()
+  const exZh = entry.exampleZh.toLowerCase()
+  const tags = entry.tags.join(' ').toLowerCase()
+  const src = entry.sourceTitle.toLowerCase()
+
+  let score = 0
+
+  if (en === qLower) score += 150
+  else if (en.startsWith(qLower)) score += 105
+  else if (en.includes(qLower)) score += 72
+
+  if (zh === qLower) score += 140
+  else if (zh.includes(qLower)) score += 86
+
+  if (exEn.includes(qLower)) score += 40
+  if (exZh.includes(qLower)) score += 45
+  if (tags.includes(qLower) || src.includes(qLower)) score += 24
+
+  if (score === 0 && tokens.length > 1) {
+    let matchedTokens = 0
+    for (const tok of tokens) {
+      if (en.includes(tok) || zh.includes(tok) || exEn.includes(tok) || exZh.includes(tok)) {
+        matchedTokens += 1
+      }
+    }
+    if (matchedTokens === tokens.length) {
+      score += 55
+    } else if (matchedTokens > 0) {
+      score += matchedTokens * 14
+    }
+  }
+
+  if (score > 0 && entry.kind === 'vocab') {
+    score += 4
+  }
+  return score
+}
+
+const matchedAll = computed<BilingualEntry[]>(() => {
+  const qLower = trimmedQuery.value.toLowerCase()
+  if (!qLower) return entries.value
+
+  const tokens = queryTokens.value
+  const scored: Array<{ entry: BilingualEntry; score: number }> = []
+  for (const entry of entries.value) {
+    const s = scoreEntry(entry, qLower, tokens)
+    if (s > 0) scored.push({ entry, score: s })
+  }
+  scored.sort((a, b) => b.score - a.score)
+  return scored.map((item) => item.entry)
+})
+
+const tabCounts = computed(() => {
+  let vocab = 0
+  let sentence = 0
+  for (const item of matchedAll.value) {
+    if (item.kind === 'vocab') vocab += 1
+    else sentence += 1
+  }
+  return {
+    all: matchedAll.value.length,
+    vocab,
+    sentence
+  }
+})
+
+const filteredResults = computed<BilingualEntry[]>(() => {
+  const base =
+    activeTab.value === 'all'
+      ? matchedAll.value
+      : matchedAll.value.filter((item) => item.kind === activeTab.value)
+  return base.slice(0, 40)
+})
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function highlightText(text: string): HighlightSegment[] {
+  if (!text) return []
+  const q = trimmedQuery.value
+  if (!q) return [{ text, hit: false }]
+
+  const patterns = Array.from(new Set([q, ...queryTokens.value]))
+    .filter((p) => p.length > 0)
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegExp)
+
+  if (!patterns.length) return [{ text, hit: false }]
+
+  const regex = new RegExp(`(${patterns.join('|')})`, 'gi')
+  return text
+    .split(regex)
+    .filter(Boolean)
+    .map((part) => ({
+      text: part,
+      hit: patterns.some((p) => new RegExp(`^${p}$`, 'i').test(part))
+    }))
+}
+
+async function ensureIndexLoaded(): Promise<void> {
+  if (indexLoaded.value || loading.value || typeof window === 'undefined') return
+  loading.value = true
+  loadError.value = ''
+  try {
+    const res = await fetch(withBase('/bilingual-index.json'))
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = (await res.json()) as BilingualIndexPayload
+    entries.value = Array.isArray(data.items) ? data.items : []
+    indexLoaded.value = true
+  } catch (err) {
+    loadError.value = `索引加载失败：${err instanceof Error ? err.message : '请重新构建站点'}`
+  } finally {
+    loading.value = false
+  }
+}
+
+function openModal(): void {
+  isOpen.value = true
+  ensureIndexLoaded()
+  nextTick(() => {
+    inputRef.value?.focus()
+  })
+}
+
+function closeModal(): void {
+  stopAudio()
+  isOpen.value = false
+}
+
+function stopAudio(): void {
+  if (activeAudio) {
+    activeAudio.pause()
+    activeAudio.currentTime = 0
+    activeAudio = null
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel()
+  }
+  speakingId.value = ''
+}
+
+function speakTTS(text: string, id: string): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    speakingId.value = ''
+    return
+  }
+  window.speechSynthesis.cancel()
+  const utter = new SpeechSynthesisUtterance(text)
+  utter.lang = accent.value
+  utter.rate = 0.92
+  const voices = window.speechSynthesis.getVoices()
+  const exact = voices.find((v) => v.lang.toLowerCase() === accent.value.toLowerCase())
+  const fallback = voices.find((v) => v.lang.toLowerCase().startsWith('en'))
+  if (exact) utter.voice = exact
+  else if (fallback) utter.voice = fallback
+
+  speakingId.value = id
+  utter.onend = () => {
+    speakingId.value = ''
+  }
+  utter.onerror = () => {
+    speakingId.value = ''
+  }
+  window.speechSynthesis.speak(utter)
+}
+
+function playEntryAudio(entry: BilingualEntry, speakExample = false): void {
+  if (typeof window === 'undefined') return
+  const targetId = speakExample ? `${entry.id}:ex` : entry.id
+  if (speakingId.value === targetId) {
+    stopAudio()
+    return
+  }
+  stopAudio()
+
+  if (!speakExample && entry.audio) {
+    const src = entry.audio.startsWith('http') ? entry.audio : withBase(entry.audio)
+    const audio = new Audio(src)
+    activeAudio = audio
+    speakingId.value = targetId
+    audio.onended = () => {
+      speakingId.value = ''
+    }
+    audio.onerror = () => {
+      activeAudio = null
+      speakTTS(entry.en, targetId)
+    }
+    audio.play().catch(() => {
+      activeAudio = null
+      speakTTS(entry.en, targetId)
+    })
+    return
+  }
+
+  speakTTS(speakExample ? entry.exampleEn || entry.en : entry.en, targetId)
+}
+
+function navigateToNote(url: string, event: MouseEvent): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  closeModal()
+  router.go(withBase(url))
+}
+
+function onGlobalKeydown(event: KeyboardEvent): void {
+  if (event.altKey && !event.ctrlKey && !event.metaKey && (event.code === 'KeyS' || event.key.toLowerCase() === 's')) {
+    event.preventDefault()
+    if (isOpen.value) closeModal()
+    else openModal()
+    return
+  }
+  if (event.key === 'Escape' && isOpen.value) {
+    event.preventDefault()
+    closeModal()
+  }
+}
+
+watch(isOpen, (open) => {
+  if (typeof document === 'undefined') return
+  document.body.style.overflow = open ? 'hidden' : ''
+})
+
+onMounted(() => {
+  mounted.value = true
+  speechSupported.value = 'speechSynthesis' in window
+  window.addEventListener('keydown', onGlobalKeydown)
+})
+
+onBeforeUnmount(() => {
+  stopAudio()
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = ''
+  }
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', onGlobalKeydown)
+  }
+})
+</script>
+
+<template>
+  <div class="bs-trigger-wrap" :class="{ 'is-inline': props.inline }">
+    <button
+      type="button"
+      class="bs-trigger"
+      :class="{ 'bs-trigger--inline': props.inline }"
+      aria-label="打开中英双语互搜台（快捷键 Alt + S）"
+      @click="openModal"
+    >
+      <span class="bs-trigger-icon" aria-hidden="true">⇄</span>
+      <span class="bs-trigger-label">{{ props.inline ? '打开中英双语词典与例句速查台' : '中英互搜' }}</span>
+      <kbd class="bs-kbd">Alt+S</kbd>
+    </button>
+  </div>
+
+  <ClientOnly>
+    <Teleport to="body">
+      <div
+        v-if="isOpen"
+        class="bs-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label="中英双语词典与例句速查台"
+        @click.self="closeModal"
+      >
+        <div class="bs-modal">
+          <header class="bs-modal-head">
+            <div class="bs-search-box">
+              <span class="bs-search-icon" aria-hidden="true">🔍</span>
+              <input
+                ref="inputRef"
+                v-model="query"
+                type="search"
+                class="bs-input"
+                placeholder="输入英文单词、中文释义或真题关键词…"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <button
+                v-if="query"
+                type="button"
+                class="bs-clear-btn"
+                aria-label="清空输入"
+                @click="query = ''"
+              >
+                ✕
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="bs-close-btn"
+              aria-label="关闭搜索台"
+              @click="closeModal"
+            >
+              关闭
+            </button>
+          </header>
+
+          <div class="bs-subbar">
+            <div class="bs-tabs" role="tablist" aria-label="结果分类">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === 'all'"
+                :class="{ 'is-active': activeTab === 'all' }"
+                @click="activeTab = 'all'"
+              >
+                全部 <span>{{ tabCounts.all }}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === 'vocab'"
+                :class="{ 'is-active': activeTab === 'vocab' }"
+                @click="activeTab = 'vocab'"
+              >
+                核心词汇 <span>{{ tabCounts.vocab }}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === 'sentence'"
+                :class="{ 'is-active': activeTab === 'sentence' }"
+                @click="activeTab = 'sentence'"
+              >
+                真题例句 <span>{{ tabCounts.sentence }}</span>
+              </button>
+            </div>
+
+            <div class="bs-subbar-right">
+              <span class="bs-dir-badge" :class="`is-${queryDirection}`">{{ directionLabel }}</span>
+              <button
+                type="button"
+                class="bs-accent-btn"
+                title="切换发音口音"
+                @click="accent = accent === 'en-US' ? 'en-GB' : 'en-US'"
+              >
+                {{ accent === 'en-US' ? '美音 US' : '英音 UK' }}
+              </button>
+            </div>
+          </div>
+
+          <div v-if="!trimmedQuery" class="bs-quick-row">
+            <span class="bs-quick-label">试试搜：</span>
+            <button
+              v-for="word in QUICK_QUERIES"
+              :key="word"
+              type="button"
+              class="bs-quick-chip"
+              @click="query = word"
+            >
+              {{ word }}
+            </button>
+          </div>
+
+          <div class="bs-body">
+            <div v-if="loading" class="bs-empty">正在加载本地双语索引…</div>
+            <div v-else-if="loadError" class="bs-empty bs-empty--err">{{ loadError }}</div>
+            <div v-else-if="!filteredResults.length" class="bs-empty">
+              <p>未找到与「<strong>{{ trimmedQuery }}</strong>」匹配的双语词条或例句。</p>
+              <p class="bs-empty-sub">可以试试更短的关键词，或切换回「全部」标签。</p>
+            </div>
+
+            <ul v-else class="bs-list">
+              <li v-for="item in filteredResults" :key="item.id" class="bs-card">
+                <div class="bs-card-top">
+                  <div class="bs-card-badges">
+                    <span class="bs-kind" :class="`is-${item.kind}`">
+                      {{ item.kind === 'vocab' ? '核心词汇' : '真题例句' }}
+                    </span>
+                    <span v-if="item.pos" class="bs-pos">{{ item.pos }}</span>
+                    <span v-if="item.phonetic" class="en-phonetic">{{ item.phonetic }}</span>
+                  </div>
+
+                  <div class="bs-card-actions">
+                    <button
+                      type="button"
+                      class="bs-speak"
+                      :class="{ 'is-playing': speakingId === item.id }"
+                      :disabled="!mounted || (!speechSupported && !item.audio)"
+                      @click="playEntryAudio(item, false)"
+                    >
+                      {{ speakingId === item.id ? '⏹ 停止' : '🔊 发音' }}
+                    </button>
+                    <a
+                      :href="withBase(item.url)"
+                      class="bs-jump"
+                      @click="navigateToNote(item.url, $event)"
+                    >
+                      原笔记 ↗
+                    </a>
+                  </div>
+                </div>
+
+                <p class="bs-en" :class="{ 'is-word': item.kind === 'vocab' }">
+                  <template v-for="(seg, idx) in highlightText(item.en)" :key="idx">
+                    <mark v-if="seg.hit" class="bs-hit">{{ seg.text }}</mark>
+                    <template v-else>{{ seg.text }}</template>
+                  </template>
+                </p>
+
+                <p class="bs-zh">
+                  <template v-for="(seg, idx) in highlightText(item.zh)" :key="idx">
+                    <mark v-if="seg.hit" class="bs-hit">{{ seg.text }}</mark>
+                    <template v-else>{{ seg.text }}</template>
+                  </template>
+                </p>
+
+                <div
+                  v-if="item.kind === 'vocab' && (item.exampleEn || item.exampleZh)"
+                  class="bs-example"
+                >
+                  <div class="bs-example-bar">
+                    <span>语境例句</span>
+                    <button
+                      v-if="item.exampleEn"
+                      type="button"
+                      class="bs-ex-speak"
+                      :disabled="!mounted || !speechSupported"
+                      @click="playEntryAudio(item, true)"
+                    >
+                      {{ speakingId === `${item.id}:ex` ? '⏹ 停止' : '🔊 读例句' }}
+                    </button>
+                  </div>
+                  <p v-if="item.exampleEn" class="bs-example-en">
+                    <template v-for="(seg, idx) in highlightText(item.exampleEn)" :key="idx">
+                      <mark v-if="seg.hit" class="bs-hit">{{ seg.text }}</mark>
+                      <template v-else>{{ seg.text }}</template>
+                    </template>
+                  </p>
+                  <p v-if="item.exampleZh" class="bs-example-zh">
+                    <template v-for="(seg, idx) in highlightText(item.exampleZh)" :key="idx">
+                      <mark v-if="seg.hit" class="bs-hit">{{ seg.text }}</mark>
+                      <template v-else>{{ seg.text }}</template>
+                    </template>
+                  </p>
+                </div>
+
+                <footer class="bs-card-foot">
+                  <span class="bs-source">来源：{{ item.sourceTitle }}</span>
+                  <div v-if="item.tags.length" class="bs-tags">
+                    <span v-for="t in item.tags.slice(0, 4)" :key="t" class="bs-tag">{{ t }}</span>
+                  </div>
+                </footer>
+              </li>
+            </ul>
+          </div>
+
+          <footer class="bs-modal-foot">
+            <span>纯静态本地索引 · 共 {{ entries.length }} 条双语数据</span>
+            <span class="bs-foot-hint">快捷键 <code>Alt + S</code> 打开 / <code>Esc</code> 关闭</span>
+          </footer>
+        </div>
+      </div>
+    </Teleport>
+  </ClientOnly>
+</template>
+
+<style scoped>
+.bs-trigger-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+}
+
+.bs-trigger-wrap.is-inline {
+  display: flex;
+  margin: 18px 0;
+}
+
+.bs-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.bs-trigger:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.bs-trigger--inline {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  justify-content: space-between;
+  font-size: 15px;
+}
+
+.bs-trigger-icon {
+  color: var(--vp-c-brand-1);
+  font-weight: 800;
+}
+
+.bs-kbd {
+  font-family: var(--en-mono-font);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-3);
+}
+
+@media (max-width: 960px) {
+  .bs-kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .bs-trigger-wrap:not(.is-inline) {
+    margin-left: 6px;
+  }
+
+  .bs-trigger:not(.bs-trigger--inline) {
+    padding: 0 9px;
+    font-size: 12.5px;
+  }
+}
+
+/* ---------- 弹窗遮罩与容器 ---------- */
+
+.bs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 16px 24px;
+}
+
+.bs-modal {
+  width: 100%;
+  max-width: 760px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.bs-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.bs-search-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--vp-c-brand-1);
+  background: var(--vp-c-bg);
+}
+
+.bs-search-icon {
+  font-size: 15px;
+  flex: none;
+}
+
+.bs-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  font-size: 16px;
+  outline: none;
+  padding: 8px 0;
+}
+
+.bs-clear-btn {
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vp-c-text-3);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.bs-close-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.bs-tabs {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.bs-tabs button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-tabs button span {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+  margin-left: 3px;
+}
+
+.bs-tabs button.is-active {
+  background: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  color: #ffffff;
+}
+
+.bs-subbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-dir-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-3);
+}
+
+.bs-dir-badge.is-zh,
+.bs-dir-badge.is-en,
+.bs-dir-badge.is-mixed {
+  color: var(--vp-c-brand-1);
+}
+
+.bs-accent-btn {
+  min-height: 34px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--vp-c-bg-soft);
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.bs-quick-label {
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+}
+
+.bs-quick-chip {
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.bs-quick-chip:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.bs-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px;
+}
+
+.bs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bs-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.bs-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bs-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bs-kind {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.bs-kind.is-vocab {
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.bs-kind.is-sentence {
+  background: var(--vp-c-tip-soft);
+  color: var(--vp-c-tip-1);
+}
+
+.bs-pos {
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--vp-c-text-2);
+}
+
+.bs-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bs-speak,
+.bs-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 4px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bs-speak.is-playing {
+  background: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  color: #ffffff;
+}
+
+.bs-jump {
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-soft);
+}
+
+.bs-en {
+  margin: 0 0 6px;
+  font-family: var(--en-serif-font);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--vp-c-text-1);
+}
+
+.bs-en.is-word {
+  font-family: var(--vp-font-family-base);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.bs-zh {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--vp-c-text-1);
+}
+
+.bs-hit {
+  background: var(--study-mark-bg);
+  color: var(--study-mark-text);
+  border-bottom: 1.5px solid var(--study-mark-border);
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 700;
+}
+
+.bs-example {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+  border-left: 3px solid var(--vp-c-brand-1);
+}
+
+.bs-example-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-3);
+  margin-bottom: 4px;
+}
+
+.bs-ex-speak {
+  border: 0;
+  background: transparent;
+  color: var(--vp-c-brand-1);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.bs-example-en {
+  margin: 0 0 3px;
+  font-family: var(--en-serif-font);
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--vp-c-text-1);
+}
+
+.bs-example-zh {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+
+.bs-card-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--vp-c-divider);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+}
+
+.bs-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bs-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  font-size: 11px;
+}
+
+.bs-empty {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--vp-c-text-2);
+  font-size: 14.5px;
+}
+
+.bs-empty--err {
+  color: var(--study-trap-text);
+}
+
+.bs-empty-sub {
+  font-size: 13px;
+  color: var(--vp-c-text-3);
+}
+
+.bs-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+}
+
+.bs-modal-foot code {
+  font-family: var(--en-mono-font);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+}
+
+/* ---------- iPhone Safari 与移动端全屏适配 ---------- */
+
+@media (max-width: 768px) {
+  .bs-backdrop {
+    padding: 0;
+  }
+
+  .bs-modal {
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .bs-modal-head {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+
+  .bs-modal-foot {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bs-foot-hint {
+    display: none;
+  }
+
+  .bs-speak,
+  .bs-jump {
+    min-height: 40px;
+  }
+}
+</style>

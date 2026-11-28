@@ -1,0 +1,1637 @@
+{
+  "generatedAt": "2026-11-28T13:07:48.390Z",
+  "stats": {
+    "total": 98,
+    "vocab": 71,
+    "sentence": 27,
+    "sources": {
+      "jsonVocab": 10,
+      "tsWords": 48,
+      "tsSentences": 10,
+      "tsTranslations": 12,
+      "markdownBlocks": 20
+    }
+  },
+  "items": [
+    {
+      "id": "bi-0001",
+      "kind": "vocab",
+      "en": "sustainable",
+      "zh": "可持续的；能长期维持的",
+      "phonetic": "/səˈsteɪnəbl/",
+      "pos": "adj.",
+      "exampleEn": "Cities are investing in sustainable transit systems to lower carbon emissions.",
+      "exampleZh": "各城市正投资建设可持续交通系统，以降低碳排放。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "环保",
+        "六级",
+        "高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0002",
+      "kind": "vocab",
+      "en": "incentive",
+      "zh": "激励；刺激；动机",
+      "phonetic": "/ɪnˈsentɪv/",
+      "pos": "n.",
+      "exampleEn": "Tax breaks provide a strong financial incentive for firms to adopt clean energy.",
+      "exampleZh": "税收减免为企业采用清洁能源提供了强有力的经济激励。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "经济",
+        "考研",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0003",
+      "kind": "vocab",
+      "en": "vulnerable",
+      "zh": "脆弱的；易受伤害的",
+      "phonetic": "/ˈvʌlnərəbl/",
+      "pos": "adj.",
+      "exampleEn": "Coastal communities remain especially vulnerable to extreme weather events.",
+      "exampleZh": "沿海社区在极端天气事件面前依然尤为脆弱。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0004",
+      "kind": "vocab",
+      "en": "alleviate",
+      "zh": "缓解；减轻（痛苦或压力）",
+      "phonetic": "/əˈliːvieɪt/",
+      "pos": "v.",
+      "exampleEn": "Flexible working hours can help alleviate commuting stress during rush hour.",
+      "exampleZh": "弹性工作制有助于缓解高峰期通勤带来的压力。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0005",
+      "kind": "vocab",
+      "en": "scrutinize",
+      "zh": "仔细审查；细查",
+      "phonetic": "/ˈskruːtənaɪz/",
+      "pos": "v.",
+      "exampleEn": "Regulators closely scrutinize how algorithms rank content for young users.",
+      "exampleZh": "监管机构严格审查算法向年轻用户排序推荐内容的方式。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0006",
+      "kind": "vocab",
+      "en": "ambiguity",
+      "zh": "模棱两可；含糊不清",
+      "phonetic": "/ˌæmbɪˈɡjuːəti/",
+      "pos": "n.",
+      "exampleEn": "Clear contract language eliminates ambiguity and prevents costly disputes.",
+      "exampleZh": "清晰的合同措辞可以消除歧义，避免代价高昂的纠纷。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0007",
+      "kind": "vocab",
+      "en": "pragmatic",
+      "zh": "务实的；讲究实际的",
+      "phonetic": "/præɡˈmætɪk/",
+      "pos": "adj.",
+      "exampleEn": "The committee took a pragmatic approach to balancing innovation with privacy.",
+      "exampleZh": "委员会采取了务实的方法来平衡创新与隐私保护。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "态度词"
+      ]
+    },
+    {
+      "id": "bi-0008",
+      "kind": "vocab",
+      "en": "resilience",
+      "zh": "韧性；恢复力；适应力",
+      "phonetic": "/rɪˈzɪliəns/",
+      "pos": "n.",
+      "exampleEn": "Supply chain resilience became a top priority for global manufacturers.",
+      "exampleZh": "供应链韧性已成为全球制造商的首要关切。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "商业"
+      ]
+    },
+    {
+      "id": "bi-0009",
+      "kind": "vocab",
+      "en": "undermine",
+      "zh": "逐渐削弱；破坏（信心、基础等）",
+      "phonetic": "/ˌʌndəˈmaɪn/",
+      "pos": "v.",
+      "exampleEn": "Spreading unverified claims can quickly undermine public trust in science.",
+      "exampleZh": "传播未经核实的说法会迅速削弱公众对科学的信任。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "考研核心",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0010",
+      "kind": "vocab",
+      "en": "prevalent",
+      "zh": "普遍存在的；盛行的",
+      "phonetic": "/ˈprevələnt/",
+      "pos": "adj.",
+      "exampleEn": "Short-form video learning has become increasingly prevalent among college students.",
+      "exampleZh": "短视频学习在大学生群体中变得越来越普遍。",
+      "sourceTitle": "本地 JSON 词库（vocab/cet6-core.json）",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "六级高频",
+        "社会"
+      ]
+    },
+    {
+      "id": "bi-0011",
+      "kind": "vocab",
+      "en": "efficient",
+      "zh": "高效的；有效率的",
+      "phonetic": "/ɪˈfɪʃnt/",
+      "pos": "adj.",
+      "exampleEn": "A clear schedule helps the team work in a more efficient way.",
+      "exampleZh": "清晰的日程安排有助于团队以更高效的方式工作。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0012",
+      "kind": "vocab",
+      "en": "analyze",
+      "zh": "分析；解析",
+      "phonetic": "/ˈænəlaɪz/",
+      "pos": "v.",
+      "exampleEn": "Researchers analyze the survey data before drawing any conclusions.",
+      "exampleZh": "研究人员在得出任何结论之前会分析调查数据。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "学术",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0013",
+      "kind": "vocab",
+      "en": "implement",
+      "zh": "实施；执行",
+      "phonetic": "/ˈɪmplɪment/",
+      "pos": "v.",
+      "exampleEn": "The school plans to implement the new curriculum next semester.",
+      "exampleZh": "学校计划在下学期实施新课程。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0014",
+      "kind": "vocab",
+      "en": "innovation",
+      "zh": "创新；革新",
+      "phonetic": "/ˌɪnəˈveɪʃn/",
+      "pos": "n.",
+      "exampleEn": "Continuous innovation keeps the company competitive in a changing market.",
+      "exampleZh": "持续创新使公司在不断变化的市场中保持竞争力。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "高频",
+        "商务"
+      ]
+    },
+    {
+      "id": "bi-0015",
+      "kind": "vocab",
+      "en": "perspective",
+      "zh": "视角；观点",
+      "phonetic": "/pəˈspektɪv/",
+      "pos": "n.",
+      "exampleEn": "The report offers a fresh perspective on urban planning.",
+      "exampleZh": "这份报告为城市规划提供了新的视角。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0016",
+      "kind": "vocab",
+      "en": "collaborate",
+      "zh": "合作；协作",
+      "phonetic": "/kəˈlæbəreɪt/",
+      "pos": "v.",
+      "exampleEn": "The two universities collaborate on a long-term climate project.",
+      "exampleZh": "两所大学在一个长期气候项目上开展合作。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "高频",
+        "商务"
+      ]
+    },
+    {
+      "id": "bi-0017",
+      "kind": "vocab",
+      "en": "strategy",
+      "zh": "策略；战略",
+      "phonetic": "/ˈstrætədʒi/",
+      "pos": "n.",
+      "exampleEn": "The team developed a clear strategy for the next quarter.",
+      "exampleZh": "团队为下一季度制定了清晰的策略。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "商务",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0018",
+      "kind": "vocab",
+      "en": "significant",
+      "zh": "显著的；重要的",
+      "phonetic": "/sɪɡˈnɪfɪkənt/",
+      "pos": "adj.",
+      "exampleEn": "The survey found a significant improvement in customer satisfaction.",
+      "exampleZh": "调查发现客户满意度有了显著提升。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "高频",
+        "图表作文"
+      ]
+    },
+    {
+      "id": "bi-0019",
+      "kind": "vocab",
+      "en": "resilient",
+      "zh": "有韧性的；适应力强的",
+      "phonetic": "/rɪˈzɪliənt/",
+      "pos": "adj.",
+      "exampleEn": "A resilient team adapts quickly when plans change.",
+      "exampleZh": "有韧性的团队在计划变化时能迅速适应。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0020",
+      "kind": "vocab",
+      "en": "optimize",
+      "zh": "优化；使最优",
+      "phonetic": "/ˈɒptɪmaɪz/",
+      "pos": "v.",
+      "exampleEn": "We can optimize the workflow without adding extra staff.",
+      "exampleZh": "我们可以在不增加额外人员的情况下优化工作流程。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "商务",
+        "科技"
+      ]
+    },
+    {
+      "id": "bi-0021",
+      "kind": "vocab",
+      "en": "transparent",
+      "zh": "透明的；清晰易懂的",
+      "phonetic": "/trænsˈpærənt/",
+      "pos": "adj.",
+      "exampleEn": "Transparent communication builds trust across the team.",
+      "exampleZh": "透明的沟通能在团队中建立信任。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "商务",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0022",
+      "kind": "vocab",
+      "en": "consistent",
+      "zh": "一致的；持续的",
+      "phonetic": "/kənˈsɪstənt/",
+      "pos": "adj.",
+      "exampleEn": "Consistent practice leads to steady progress.",
+      "exampleZh": "持续的练习会带来稳定的进步。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "写作",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0023",
+      "kind": "vocab",
+      "en": "evaluate",
+      "zh": "评估；评价",
+      "phonetic": "/ɪˈvæljueɪt/",
+      "pos": "v.",
+      "exampleEn": "The committee will evaluate each proposal on its merits.",
+      "exampleZh": "委员会将根据每项提案的优缺点进行评估。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "学术",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0024",
+      "kind": "vocab",
+      "en": "initiative",
+      "zh": "主动性；倡议",
+      "phonetic": "/ɪˈnɪʃətɪv/",
+      "pos": "n.",
+      "exampleEn": "She took the initiative to organize a weekly study group.",
+      "exampleZh": "她主动组织了一个每周学习小组。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0025",
+      "kind": "vocab",
+      "en": "objective",
+      "zh": "目标；客观的",
+      "phonetic": "/əbˈdʒektɪv/",
+      "pos": "n. / adj.",
+      "exampleEn": "The project has a clear objective and a realistic timeline.",
+      "exampleZh": "该项目有明确的目标和切实可行的时间表。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0026",
+      "kind": "vocab",
+      "en": "competent",
+      "zh": "有能力的；胜任的",
+      "phonetic": "/ˈkɒmpɪtənt/",
+      "pos": "adj.",
+      "exampleEn": "A competent manager listens carefully before making decisions.",
+      "exampleZh": "有能力的管理者在决策前会认真倾听。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "商务",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0027",
+      "kind": "vocab",
+      "en": "productivity",
+      "zh": "生产力；生产率",
+      "phonetic": "/ˌprɒdʌkˈtɪvəti/",
+      "pos": "n.",
+      "exampleEn": "Better tools can raise productivity without longer working hours.",
+      "exampleZh": "更好的工具能在不延长工作时间的情况下提高生产率。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "经济",
+        "图表作文"
+      ]
+    },
+    {
+      "id": "bi-0028",
+      "kind": "vocab",
+      "en": "adapt",
+      "zh": "适应；调整",
+      "phonetic": "/əˈdæpt/",
+      "pos": "v.",
+      "exampleEn": "Successful teams adapt their plans as new information arrives.",
+      "exampleZh": "成功的团队会随着新信息的到来调整计划。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0029",
+      "kind": "vocab",
+      "en": "clarify",
+      "zh": "澄清；阐明",
+      "phonetic": "/ˈklærəfaɪ/",
+      "pos": "v.",
+      "exampleEn": "The memo helps clarify the goals for the new semester.",
+      "exampleZh": "这份备忘录有助于阐明新学期的目标。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0030",
+      "kind": "vocab",
+      "en": "enhance",
+      "zh": "提高；增强",
+      "phonetic": "/ɪnˈhɑːns/",
+      "pos": "v.",
+      "exampleEn": "Regular feedback can enhance both learning and teaching.",
+      "exampleZh": "定期反馈可以同时提升学习与教学效果。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0031",
+      "kind": "vocab",
+      "en": "diverse",
+      "zh": "多样的；不同的",
+      "phonetic": "/daɪˈvɜːs/",
+      "pos": "adj.",
+      "exampleEn": "A diverse team brings more ideas to the table.",
+      "exampleZh": "多元化的团队能带来更多想法。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0032",
+      "kind": "vocab",
+      "en": "resource",
+      "zh": "资源；资料",
+      "phonetic": "/rɪˈsɔːs/",
+      "pos": "n.",
+      "exampleEn": "The library offers useful resources for independent study.",
+      "exampleZh": "图书馆为自主学习提供了有用的资源。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "学术",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0033",
+      "kind": "vocab",
+      "en": "achieve",
+      "zh": "实现；达到",
+      "phonetic": "/əˈtʃiːv/",
+      "pos": "v.",
+      "exampleEn": "With a steady plan, students can achieve their goals.",
+      "exampleZh": "有了稳定的计划，学生就能实现自己的目标。",
+      "sourceTitle": "六级核心词表",
+      "url": "/vocab/cet6",
+      "tags": [
+        "六级",
+        "写作",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0034",
+      "kind": "vocab",
+      "en": "coherent",
+      "zh": "连贯的；条理清晰的",
+      "phonetic": "/kəʊˈhɪərənt/",
+      "pos": "adj.",
+      "exampleEn": "A coherent plan makes it easier for everyone to follow.",
+      "exampleZh": "一份连贯的计划让每个人更容易跟进。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0035",
+      "kind": "vocab",
+      "en": "allocate",
+      "zh": "分配；划拨",
+      "phonetic": "/ˈæləkeɪt/",
+      "pos": "v.",
+      "exampleEn": "The manager will allocate time for both planning and review.",
+      "exampleZh": "管理者会为规划和复盘分配时间。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "经济",
+        "商务"
+      ]
+    },
+    {
+      "id": "bi-0036",
+      "kind": "vocab",
+      "en": "facilitate",
+      "zh": "促进；使便利",
+      "phonetic": "/fəˈsɪlɪteɪt/",
+      "pos": "v.",
+      "exampleEn": "Digital tools facilitate collaboration across departments.",
+      "exampleZh": "数字工具促进了跨部门协作。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "高频",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0037",
+      "kind": "vocab",
+      "en": "legitimate",
+      "zh": "合理的；正当的",
+      "phonetic": "/lɪˈdʒɪtɪmət/",
+      "pos": "adj.",
+      "exampleEn": "Every stakeholder has a legitimate interest in the outcome.",
+      "exampleZh": "每位利益相关者都对结果有正当的关切。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "商务",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0038",
+      "kind": "vocab",
+      "en": "derive",
+      "zh": "源自；获得",
+      "phonetic": "/dɪˈraɪv/",
+      "pos": "v.",
+      "exampleEn": "Many academic terms derive from Greek and Latin roots.",
+      "exampleZh": "许多学术术语源自希腊语和拉丁语词根。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "词根词缀",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0039",
+      "kind": "vocab",
+      "en": "notion",
+      "zh": "观念；概念",
+      "phonetic": "/ˈnəʊʃn/",
+      "pos": "n.",
+      "exampleEn": "The notion of lifelong learning is widely accepted today.",
+      "exampleZh": "终身学习的观念如今已被广泛接受。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0040",
+      "kind": "vocab",
+      "en": "perceive",
+      "zh": "察觉；理解",
+      "phonetic": "/pəˈsiːv/",
+      "pos": "v.",
+      "exampleEn": "Readers perceive the tone of an article in different ways.",
+      "exampleZh": "读者会以不同方式理解一篇文章的语气。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "高频",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0041",
+      "kind": "vocab",
+      "en": "reinforce",
+      "zh": "加强；巩固",
+      "phonetic": "/ˌriːɪnˈfɔːs/",
+      "pos": "v.",
+      "exampleEn": "Weekly review reinforces what you have learned.",
+      "exampleZh": "每周复习能巩固你已经学到的内容。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0042",
+      "kind": "vocab",
+      "en": "unprecedented",
+      "zh": "前所未有的",
+      "phonetic": "/ʌnˈpresɪdentɪd/",
+      "pos": "adj.",
+      "exampleEn": "The team recorded unprecedented growth in user engagement.",
+      "exampleZh": "团队的用户参与度出现了前所未有的增长。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "图表作文"
+      ]
+    },
+    {
+      "id": "bi-0043",
+      "kind": "vocab",
+      "en": "empirical",
+      "zh": "实证的；经验的",
+      "phonetic": "/ɪmˈpɪrɪkl/",
+      "pos": "adj.",
+      "exampleEn": "The conclusion is supported by empirical evidence from the survey.",
+      "exampleZh": "该结论得到了调查实证证据的支持。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "学术",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0044",
+      "kind": "vocab",
+      "en": "feasible",
+      "zh": "可行的",
+      "phonetic": "/ˈfiːzəbl/",
+      "pos": "adj.",
+      "exampleEn": "The proposal is feasible within the current budget.",
+      "exampleZh": "该提案在当前预算内是可行的。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0045",
+      "kind": "vocab",
+      "en": "plausible",
+      "zh": "貌似合理的；可信的",
+      "phonetic": "/ˈplɔːzəbl/",
+      "pos": "adj.",
+      "exampleEn": "The designer offered a plausible solution that the team could test.",
+      "exampleZh": "设计师提出了一个团队可以验证的合理方案。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "阅读",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0046",
+      "kind": "vocab",
+      "en": "subtle",
+      "zh": "微妙的；细微的",
+      "phonetic": "/ˈsʌtl/",
+      "pos": "adj.",
+      "exampleEn": "The design improves the experience in subtle but useful ways.",
+      "exampleZh": "该设计以细微但实用的方式改善了体验。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "阅读",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0047",
+      "kind": "vocab",
+      "en": "integrate",
+      "zh": "整合；融入",
+      "phonetic": "/ˈɪntɪɡreɪt/",
+      "pos": "v.",
+      "exampleEn": "The program integrates theory with practical training.",
+      "exampleZh": "该课程将理论与实践训练相结合。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "高频",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0048",
+      "kind": "vocab",
+      "en": "justify",
+      "zh": "证明……合理；说明……有道理",
+      "phonetic": "/ˈdʒʌstɪfaɪ/",
+      "pos": "v.",
+      "exampleEn": "The results justify the time invested in the project.",
+      "exampleZh": "这些结果证明投入项目的时间是值得的。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0049",
+      "kind": "vocab",
+      "en": "sustain",
+      "zh": "维持；支持",
+      "phonetic": "/səˈsteɪn/",
+      "pos": "v.",
+      "exampleEn": "The program needs steady support to sustain its momentum.",
+      "exampleZh": "该项目需要持续的支持来保持发展势头。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "学术",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0050",
+      "kind": "vocab",
+      "en": "framework",
+      "zh": "框架；体系",
+      "phonetic": "/ˈfreɪmwɜːk/",
+      "pos": "n.",
+      "exampleEn": "The course provides a useful framework for close reading.",
+      "exampleZh": "这门课程为细读提供了有用的框架。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "学术",
+        "写作"
+      ]
+    },
+    {
+      "id": "bi-0051",
+      "kind": "vocab",
+      "en": "insight",
+      "zh": "洞察；见解",
+      "phonetic": "/ˈɪnsaɪt/",
+      "pos": "n.",
+      "exampleEn": "The survey offers insight into student preferences.",
+      "exampleZh": "这项调查为了解学生偏好提供了见解。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "阅读",
+        "学术"
+      ]
+    },
+    {
+      "id": "bi-0052",
+      "kind": "vocab",
+      "en": "potential",
+      "zh": "潜力；潜在的",
+      "phonetic": "/pəˈtenʃl/",
+      "pos": "n. / adj.",
+      "exampleEn": "The plan has the potential to improve efficiency across the team.",
+      "exampleZh": "该计划有潜力提升整个团队的效率。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0053",
+      "kind": "vocab",
+      "en": "contribute",
+      "zh": "贡献；促成",
+      "phonetic": "/kənˈtrɪbjuːt/",
+      "pos": "v.",
+      "exampleEn": "Every member can contribute ideas to the discussion.",
+      "exampleZh": "每位成员都可以为讨论贡献想法。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0054",
+      "kind": "vocab",
+      "en": "approach",
+      "zh": "方法；接近",
+      "phonetic": "/əˈprəʊtʃ/",
+      "pos": "n. / v.",
+      "exampleEn": "The report proposes a practical approach to curriculum design.",
+      "exampleZh": "该报告提出了一种实用的课程设计方法。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0055",
+      "kind": "vocab",
+      "en": "effective",
+      "zh": "有效的；起作用的",
+      "phonetic": "/ɪˈfektɪv/",
+      "pos": "adj.",
+      "exampleEn": "Clear goals and regular review are effective study habits.",
+      "exampleZh": "清晰的目标和定期复盘是有效的学习习惯。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "高频"
+      ]
+    },
+    {
+      "id": "bi-0056",
+      "kind": "vocab",
+      "en": "comprehensive",
+      "zh": "全面的；综合的",
+      "phonetic": "/ˌkɒmprɪˈhensɪv/",
+      "pos": "adj.",
+      "exampleEn": "The report gives a comprehensive overview of the market.",
+      "exampleZh": "这份报告对市场作了全面的概述。",
+      "sourceTitle": "考研核心词表",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "考研",
+        "写作",
+        "阅读"
+      ]
+    },
+    {
+      "id": "bi-0057",
+      "kind": "sentence",
+      "en": "What the study makes clear is that the gap between what students are taught and what employers expect has widened rather than narrowed over the past decade.",
+      "zh": "这项研究清楚表明：在过去十年里，学生所学与雇主所需之间的差距扩大了，而非缩小了。",
+      "phonetic": "",
+      "pos": "考研长难句",
+      "exampleEn": "What the study makes clear is that the gap between what students are taught and what employers expect has widened rather than narrowed over the past decade.",
+      "exampleZh": "这项研究清楚表明：在过去十年里，学生所学与雇主所需之间的差距扩大了，而非缩小了。",
+      "sourceTitle": "仿真长难句 · 教育研究",
+      "url": "/sentences/",
+      "tags": [
+        "考研",
+        "主语从句",
+        "表语从句",
+        "分隔结构"
+      ]
+    },
+    {
+      "id": "bi-0058",
+      "kind": "sentence",
+      "en": "Although the report acknowledges that digital tools can free teachers from routine tasks, it warns that without deliberate training such tools may simply relocate the burden rather than reduce it.",
+      "zh": "尽管报告承认数字工具能把教师从日常事务中解放出来，但它警告说，若缺乏有意识的培训，这些工具可能只是转移了负担，而非减轻负担。",
+      "phonetic": "",
+      "pos": "六级长难句",
+      "exampleEn": "Although the report acknowledges that digital tools can free teachers from routine tasks, it warns that without deliberate training such tools may simply relocate the burden rather than reduce it.",
+      "exampleZh": "尽管报告承认数字工具能把教师从日常事务中解放出来，但它警告说，若缺乏有意识的培训，这些工具可能只是转移了负担，而非减轻负担。",
+      "sourceTitle": "仿真长难句 · 科技与教育",
+      "url": "/sentences/",
+      "tags": [
+        "六级",
+        "让步状语从句",
+        "宾语从句",
+        "rather than"
+      ]
+    },
+    {
+      "id": "bi-0059",
+      "kind": "sentence",
+      "en": "The question is not whether automation will change the workplace — it clearly will — but whether the people affected have any realistic chance to prepare for the change.",
+      "zh": "问题不在于自动化是否会改变职场——它显然会——而在于受影响的人是否有现实的机会为这一变化做好准备。",
+      "phonetic": "",
+      "pos": "六级长难句",
+      "exampleEn": "The question is not whether automation will change the workplace — it clearly will — but whether the people affected have any realistic chance to prepare for the change.",
+      "exampleZh": "问题不在于自动化是否会改变职场——它显然会——而在于受影响的人是否有现实的机会为这一变化做好准备。",
+      "sourceTitle": "仿真长难句 · 自动化",
+      "url": "/sentences/",
+      "tags": [
+        "六级",
+        "表语从句",
+        "插入语",
+        "过去分词"
+      ]
+    },
+    {
+      "id": "bi-0060",
+      "kind": "sentence",
+      "en": "Researchers who have spent years tracking the same group of workers argue that the skills most likely to survive automation are those that machines find hardest to imitate: judgment, persuasion and the ability to learn quickly.",
+      "zh": "多年追踪同一批工人的研究者认为，最有可能在自动化中存续的技能，是机器最难模仿的那些：判断力、说服力以及快速学习的能力。",
+      "phonetic": "",
+      "pos": "考研长难句",
+      "exampleEn": "Researchers who have spent years tracking the same group of workers argue that the skills most likely to survive automation are those that machines find hardest to imitate: judgment, persuasion and the ability to learn quickly.",
+      "exampleZh": "多年追踪同一批工人的研究者认为，最有可能在自动化中存续的技能，是机器最难模仿的那些：判断力、说服力以及快速学习的能力。",
+      "sourceTitle": "仿真长难句 · 就业研究",
+      "url": "/sentences/",
+      "tags": [
+        "考研",
+        "定语从句",
+        "宾语从句",
+        "嵌套",
+        "冒号列举"
+      ]
+    },
+    {
+      "id": "bi-0061",
+      "kind": "sentence",
+      "en": "So accustomed have we become to instant answers that we rarely notice how much of our reasoning we have quietly handed over to search engines.",
+      "zh": "我们如此习惯于即时答案，以至于很少注意到自己已悄悄把多少推理交给了搜索引擎。",
+      "phonetic": "",
+      "pos": "六级长难句",
+      "exampleEn": "So accustomed have we become to instant answers that we rarely notice how much of our reasoning we have quietly handed over to search engines.",
+      "exampleZh": "我们如此习惯于即时答案，以至于很少注意到自己已悄悄把多少推理交给了搜索引擎。",
+      "sourceTitle": "仿真长难句 · 信息社会",
+      "url": "/sentences/",
+      "tags": [
+        "六级",
+        "倒装",
+        "结果状语从句",
+        "宾语从句"
+      ]
+    },
+    {
+      "id": "bi-0062",
+      "kind": "sentence",
+      "en": "It is not the amount of time spent studying but the quality of attention brought to it that separates those who improve from those who merely repeat what they already know.",
+      "zh": "把进步者与只是重复已知内容的人区分开来的，不是学习时间的长短，而是投入其中的注意力质量。",
+      "phonetic": "",
+      "pos": "考研长难句",
+      "exampleEn": "It is not the amount of time spent studying but the quality of attention brought to it that separates those who improve from those who merely repeat what they already know.",
+      "exampleZh": "把进步者与只是重复已知内容的人区分开来的，不是学习时间的长短，而是投入其中的注意力质量。",
+      "sourceTitle": "仿真长难句 · 学习方法",
+      "url": "/sentences/",
+      "tags": [
+        "考研",
+        "强调句",
+        "not...but...",
+        "定语从句"
+      ]
+    },
+    {
+      "id": "bi-0063",
+      "kind": "sentence",
+      "en": "By the time the policy took effect, thousands of small businesses — many of them already operating on thin margins — had either cut staff or postponed the expansion they had planned for years.",
+      "zh": "到该政策生效时，数千家小企业——其中许多本就利润微薄——要么已经裁员，要么推迟了筹划多年的扩张计划。",
+      "phonetic": "",
+      "pos": "六级长难句",
+      "exampleEn": "By the time the policy took effect, thousands of small businesses — many of them already operating on thin margins — had either cut staff or postponed the expansion they had planned for years.",
+      "exampleZh": "到该政策生效时，数千家小企业——其中许多本就利润微薄——要么已经裁员，要么推迟了筹划多年的扩张计划。",
+      "sourceTitle": "仿真长难句 · 政策影响",
+      "url": "/sentences/",
+      "tags": [
+        "六级",
+        "时间状语从句",
+        "过去完成时",
+        "独立主格"
+      ]
+    },
+    {
+      "id": "bi-0064",
+      "kind": "sentence",
+      "en": "What makes the finding surprising is not that the participants lied, but that they lied in ways that were consistent with the image they wanted to project.",
+      "zh": "这一发现之所以令人惊讶，不在于参与者撒了谎，而在于他们撒谎的方式与自己想要塑造的形象相一致。",
+      "phonetic": "",
+      "pos": "考研长难句",
+      "exampleEn": "What makes the finding surprising is not that the participants lied, but that they lied in ways that were consistent with the image they wanted to project.",
+      "exampleZh": "这一发现之所以令人惊讶，不在于参与者撒了谎，而在于他们撒谎的方式与自己想要塑造的形象相一致。",
+      "sourceTitle": "仿真长难句 · 行为研究",
+      "url": "/sentences/",
+      "tags": [
+        "考研",
+        "主语从句",
+        "表语从句",
+        "定语从句"
+      ]
+    },
+    {
+      "id": "bi-0065",
+      "kind": "sentence",
+      "en": "A book that claims to explain everything about a subject so complex is likely to be either superficial or dishonest, and in either case it deserves to be read with suspicion.",
+      "zh": "一本声称要把如此复杂学科的一切都解释清楚的书，很可能要么流于肤浅，要么并不诚实；无论哪种情况，它都值得带着怀疑去读。",
+      "phonetic": "",
+      "pos": "六级长难句",
+      "exampleEn": "A book that claims to explain everything about a subject so complex is likely to be either superficial or dishonest, and in either case it deserves to be read with suspicion.",
+      "exampleZh": "一本声称要把如此复杂学科的一切都解释清楚的书，很可能要么流于肤浅，要么并不诚实；无论哪种情况，它都值得带着怀疑去读。",
+      "sourceTitle": "仿真长难句 · 阅读评价",
+      "url": "/sentences/",
+      "tags": [
+        "六级",
+        "定语从句",
+        "either...or...",
+        "被动不定式"
+      ]
+    },
+    {
+      "id": "bi-0066",
+      "kind": "sentence",
+      "en": "Only when the costs of inaction become visible to ordinary people do governments find the political will to act on warnings scientists have issued for decades.",
+      "zh": "只有当不作为的代价对普通人变得显而易见时，政府才会拿出政治意愿，去落实科学家们数十年来发出的警告。",
+      "phonetic": "",
+      "pos": "考研长难句",
+      "exampleEn": "Only when the costs of inaction become visible to ordinary people do governments find the political will to act on warnings scientists have issued for decades.",
+      "exampleZh": "只有当不作为的代价对普通人变得显而易见时，政府才会拿出政治意愿，去落实科学家们数十年来发出的警告。",
+      "sourceTitle": "仿真长难句 · 环境政策",
+      "url": "/sentences/",
+      "tags": [
+        "考研",
+        "倒装",
+        "时间状语从句",
+        "省略关系词"
+      ]
+    },
+    {
+      "id": "bi-0067",
+      "kind": "sentence",
+      "en": "The Spring Festival is the most important traditional festival in China; no matter how far apart they are, family members will find a way to reunite on this day.",
+      "zh": "春节是中国最重要的传统节日，家人无论相隔多远，都会设法在这一天团聚。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "The Spring Festival is the most important traditional festival in China; no matter how far apart they are, family members will find a way to reunite on this day.",
+      "exampleZh": "春节是中国最重要的传统节日，家人无论相隔多远，都会设法在这一天团聚。",
+      "sourceTitle": "双向翻译训练 · 六级",
+      "url": "/translate/",
+      "tags": [
+        "六级",
+        "汉译英"
+      ]
+    },
+    {
+      "id": "bi-0068",
+      "kind": "sentence",
+      "en": "With the spread of artificial intelligence, how to protect personal privacy while improving efficiency has become a focus of public concern.",
+      "zh": "随着人工智能的普及，如何在提高效率的同时保护个人隐私，已成为社会关注的焦点。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "With the spread of artificial intelligence, how to protect personal privacy while improving efficiency has become a focus of public concern.",
+      "exampleZh": "随着人工智能的普及，如何在提高效率的同时保护个人隐私，已成为社会关注的焦点。",
+      "sourceTitle": "双向翻译训练 · 考研",
+      "url": "/translate/",
+      "tags": [
+        "考研",
+        "汉译英"
+      ]
+    },
+    {
+      "id": "bi-0069",
+      "kind": "sentence",
+      "en": "The ancient town, with a history of more than 800 years, still retains its well-preserved flagstone streets and wooden houses.",
+      "zh": "这座古镇已有八百多年历史，青石板街道和木质民居至今保存完好。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "The ancient town, with a history of more than 800 years, still retains its well-preserved flagstone streets and wooden houses.",
+      "exampleZh": "这座古镇已有八百多年历史，青石板街道和木质民居至今保存完好。",
+      "sourceTitle": "双向翻译训练 · 六级",
+      "url": "/translate/",
+      "tags": [
+        "六级",
+        "汉译英"
+      ]
+    },
+    {
+      "id": "bi-0070",
+      "kind": "sentence",
+      "en": "The value of reading lies not only in acquiring knowledge, but also in learning to think independently and to tell right from wrong.",
+      "zh": "读书的意义不仅在于获取知识，更在于学会独立思考、明辨是非。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "The value of reading lies not only in acquiring knowledge, but also in learning to think independently and to tell right from wrong.",
+      "exampleZh": "读书的意义不仅在于获取知识，更在于学会独立思考、明辨是非。",
+      "sourceTitle": "双向翻译训练 · 考研",
+      "url": "/translate/",
+      "tags": [
+        "考研",
+        "汉译英"
+      ]
+    },
+    {
+      "id": "bi-0071",
+      "kind": "sentence",
+      "en": "In the face of climate change, no country can manage on its own; only through closer cooperation can sustainable development be achieved.",
+      "zh": "面对气候变化，任何国家都无法独善其身，只有加强合作才能实现可持续发展。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "In the face of climate change, no country can manage on its own; only through closer cooperation can sustainable development be achieved.",
+      "exampleZh": "面对气候变化，任何国家都无法独善其身，只有加强合作才能实现可持续发展。",
+      "sourceTitle": "双向翻译训练 · 考研",
+      "url": "/translate/",
+      "tags": [
+        "考研",
+        "汉译英"
+      ]
+    },
+    {
+      "id": "bi-0072",
+      "kind": "sentence",
+      "en": "When choosing a career, many young people increasingly value whether the job matches their personal interests.",
+      "zh": "许多年轻人在选择职业时，越来越看重工作与个人兴趣是否契合。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "When choosing a career, many young people increasingly value whether the job matches their personal interests.",
+      "exampleZh": "许多年轻人在选择职业时，越来越看重工作与个人兴趣是否契合。",
+      "sourceTitle": "双向翻译训练 · 六级",
+      "url": "/translate/",
+      "tags": [
+        "六级",
+        "汉译英"
+      ]
+    },
+    {
+      "id": "bi-0073",
+      "kind": "sentence",
+      "en": "The value of a liberal education lies not in the facts it supplies, but in the habits of mind it cultivates.",
+      "zh": "通识教育的价值不在于它提供了多少事实，而在于它培养了多少思维习惯。",
+      "phonetic": "",
+      "pos": "英译汉",
+      "exampleEn": "The value of a liberal education lies not in the facts it supplies, but in the habits of mind it cultivates.",
+      "exampleZh": "通识教育的价值不在于它提供了多少事实，而在于它培养了多少思维习惯。",
+      "sourceTitle": "双向翻译训练 · 考研",
+      "url": "/translate/",
+      "tags": [
+        "考研",
+        "英译汉"
+      ]
+    },
+    {
+      "id": "bi-0074",
+      "kind": "sentence",
+      "en": "What we call luck is often the moment when preparation meets an opportunity that others failed to notice.",
+      "zh": "我们所谓的运气，往往只是准备与机会相遇的那一刻——而那个机会，别人并没有注意到。",
+      "phonetic": "",
+      "pos": "英译汉",
+      "exampleEn": "What we call luck is often the moment when preparation meets an opportunity that others failed to notice.",
+      "exampleZh": "我们所谓的运气，往往只是准备与机会相遇的那一刻——而那个机会，别人并没有注意到。",
+      "sourceTitle": "双向翻译训练 · 六级",
+      "url": "/translate/",
+      "tags": [
+        "六级",
+        "英译汉"
+      ]
+    },
+    {
+      "id": "bi-0075",
+      "kind": "sentence",
+      "en": "A society that measures success only by income will eventually find that it has priced curiosity out of existence.",
+      "zh": "一个只用收入衡量成功的社会，最终会发现：好奇心已经被它标上了过高的价格，以至于无处容身。",
+      "phonetic": "",
+      "pos": "英译汉",
+      "exampleEn": "A society that measures success only by income will eventually find that it has priced curiosity out of existence.",
+      "exampleZh": "一个只用收入衡量成功的社会，最终会发现：好奇心已经被它标上了过高的价格，以至于无处容身。",
+      "sourceTitle": "双向翻译训练 · 考研",
+      "url": "/translate/",
+      "tags": [
+        "考研",
+        "英译汉"
+      ]
+    },
+    {
+      "id": "bi-0076",
+      "kind": "sentence",
+      "en": "The most effective way to learn a language is not to memorize rules but to use it, badly at first, until it becomes a tool rather than a subject.",
+      "zh": "学一门语言最有效的方法不是背规则，而是去使用它——一开始用得很糟也没关系——直到它变成工具，而不是一门科目。",
+      "phonetic": "",
+      "pos": "英译汉",
+      "exampleEn": "The most effective way to learn a language is not to memorize rules but to use it, badly at first, until it becomes a tool rather than a subject.",
+      "exampleZh": "学一门语言最有效的方法不是背规则，而是去使用它——一开始用得很糟也没关系——直到它变成工具，而不是一门科目。",
+      "sourceTitle": "双向翻译训练 · 六级",
+      "url": "/translate/",
+      "tags": [
+        "六级",
+        "英译汉"
+      ]
+    },
+    {
+      "id": "bi-0077",
+      "kind": "sentence",
+      "en": "Technology has changed the speed at which information travels, but not the patience required to understand it.",
+      "zh": "技术改变了信息传播的速度，却没有改变理解信息所需的耐心。",
+      "phonetic": "",
+      "pos": "英译汉",
+      "exampleEn": "Technology has changed the speed at which information travels, but not the patience required to understand it.",
+      "exampleZh": "技术改变了信息传播的速度，却没有改变理解信息所需的耐心。",
+      "sourceTitle": "双向翻译训练 · 考研",
+      "url": "/translate/",
+      "tags": [
+        "考研",
+        "英译汉"
+      ]
+    },
+    {
+      "id": "bi-0078",
+      "kind": "sentence",
+      "en": "Institutions survive not because they never make mistakes, but because they are able to correct them before they become fatal.",
+      "zh": "机构之所以能够存续，不是因为它们从不犯错，而是因为它们能在错误变得致命之前纠正它。",
+      "phonetic": "",
+      "pos": "英译汉",
+      "exampleEn": "Institutions survive not because they never make mistakes, but because they are able to correct them before they become fatal.",
+      "exampleZh": "机构之所以能够存续，不是因为它们从不犯错，而是因为它们能在错误变得致命之前纠正它。",
+      "sourceTitle": "双向翻译训练 · 考研",
+      "url": "/translate/",
+      "tags": [
+        "考研",
+        "英译汉"
+      ]
+    },
+    {
+      "id": "bi-0079",
+      "kind": "sentence",
+      "en": "Although digital platforms have made it easier for small firms to reach customers far beyond their local markets, the very tools that expand their reach also expose them to comparison, imitation and price pressure that few had anticipated.",
+      "zh": "尽管数字平台让小企业更容易触达远超本地市场的客户，但正是这些扩大其触达范围的工具，也使它们面临比较、模仿和价格压力——这些是少有企业曾预料到的。",
+      "phonetic": "",
+      "pos": "长难句",
+      "exampleEn": "Although digital platforms have made it easier for small firms to reach customers far beyond their local markets, the very tools that expand their reach also expose them to comparison, imitation and price pressure that few had anticipated.",
+      "exampleZh": "尽管数字平台让小企业更容易触达远超本地市场的客户，但正是这些扩大其触达范围的工具，也使它们面临比较、模仿和价格压力——这些是少有企业曾预料到的。",
+      "sourceTitle": "长难句拆解示例",
+      "url": "/sentences/sample",
+      "tags": [
+        "长难句拆解"
+      ]
+    },
+    {
+      "id": "bi-0080",
+      "kind": "sentence",
+      "en": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
+      "zh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
+      "exampleZh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
+      "sourceTitle": "CET-6 汉译英 · 夜间经济与城市活力",
+      "url": "/translate/drill",
+      "tags": [
+        "互译实战"
+      ]
+    },
+    {
+      "id": "bi-0081",
+      "kind": "vocab",
+      "en": "night-time economy",
+      "zh": "夜间经济（也可写作 nighttime economy）",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
+      "exampleZh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
+      "sourceTitle": "CET-6 汉译英 · 夜间经济与城市活力",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0082",
+      "kind": "vocab",
+      "en": "flourished",
+      "zh": "蓬勃发展（比 developed fast 更地道，也可用 boomed）",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
+      "exampleZh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
+      "sourceTitle": "CET-6 汉译英 · 夜间经济与城市活力",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0083",
+      "kind": "vocab",
+      "en": "urban consumption",
+      "zh": "城市消费",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
+      "exampleZh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
+      "sourceTitle": "CET-6 汉译英 · 夜间经济与城市活力",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0084",
+      "kind": "vocab",
+      "en": "extending the opening hours",
+      "zh": "延长开放时间",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
+      "exampleZh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
+      "sourceTitle": "CET-6 汉译英 · 夜间经济与城市活力",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0085",
+      "kind": "vocab",
+      "en": "not only ... but also ...",
+      "zh": "不仅……而且……（注意前后动词时态一致）",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
+      "exampleZh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
+      "sourceTitle": "CET-6 汉译英 · 夜间经济与城市活力",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0086",
+      "kind": "vocab",
+      "en": "vitality",
+      "zh": "活力（城市活力的核心高频词）",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
+      "exampleZh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
+      "sourceTitle": "CET-6 汉译英 · 夜间经济与城市活力",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0087",
+      "kind": "sentence",
+      "en": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
+      "zh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
+      "phonetic": "",
+      "pos": "英译汉",
+      "exampleEn": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
+      "exampleZh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
+      "sourceTitle": "考研英语（一）· 英译汉长难句",
+      "url": "/translate/drill",
+      "tags": [
+        "互译实战"
+      ]
+    },
+    {
+      "id": "bi-0088",
+      "kind": "vocab",
+      "en": "automated tools",
+      "zh": "自动化工具",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
+      "exampleZh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
+      "sourceTitle": "考研英语（一）· 英译汉长难句",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0089",
+      "kind": "vocab",
+      "en": "vast amounts of information",
+      "zh": "海量信息",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
+      "exampleZh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
+      "sourceTitle": "考研英语（一）· 英译汉长难句",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0090",
+      "kind": "vocab",
+      "en": "contextual judgment",
+      "zh": "语境判断力",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
+      "exampleZh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
+      "sourceTitle": "考研英语（一）· 英译汉长难句",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0091",
+      "kind": "vocab",
+      "en": "weigh",
+      "zh": "权衡",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
+      "exampleZh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
+      "sourceTitle": "考研英语（一）· 英译汉长难句",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0092",
+      "kind": "vocab",
+      "en": "competing ethical values",
+      "zh": "相互冲突的伦理价值",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
+      "exampleZh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
+      "sourceTitle": "考研英语（一）· 英译汉长难句",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0093",
+      "kind": "vocab",
+      "en": "diverse communities",
+      "zh": "多元群体",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
+      "exampleZh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
+      "sourceTitle": "考研英语（一）· 英译汉长难句",
+      "url": "/translate/drill",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0094",
+      "kind": "sentence",
+      "en": "In recent years, more and more Chinese cities have begun to build pocket parks. These small green spaces, located near residential areas, provide places for people to take walks, exercise and socialize. They not only improve the urban environment but also make community life more colorful and diverse.",
+      "zh": "近年来，越来越多的中国城市开始建设“口袋公园”。这些小巧的绿地建在居民区附近，为人们提供了散步、锻炼和社交的场所。它们不仅改善了城市环境，也让社区生活更加丰富多彩。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "In recent years, more and more Chinese cities have begun to build pocket parks. These small green spaces, located near residential areas, provide places for people to take walks, exercise and socialize. They not only improve the urban environment but also make community life more colorful and diverse.",
+      "exampleZh": "近年来，越来越多的中国城市开始建设“口袋公园”。这些小巧的绿地建在居民区附近，为人们提供了散步、锻炼和社交的场所。它们不仅改善了城市环境，也让社区生活更加丰富多彩。",
+      "sourceTitle": "翻译自测示例",
+      "url": "/translation/cet6-sample",
+      "tags": [
+        "真题样板"
+      ]
+    },
+    {
+      "id": "bi-0095",
+      "kind": "sentence",
+      "en": "What makes the debate over remote work particularly instructive is not merely that it has reshaped where people do their jobs, but that it has forced organizations to reconsider how trust, autonomy and accountability are balanced in a setting where supervision is less visible.",
+      "zh": "远程办公之争之所以尤其具有启发性，不仅在于它重塑了人们的工作地点，更在于它迫使各类组织重新思考：在监督不那么显性的环境中，信任、自主权与问责制应如何平衡。",
+      "phonetic": "",
+      "pos": "英译汉",
+      "exampleEn": "What makes the debate over remote work particularly instructive is not merely that it has reshaped where people do their jobs, but that it has forced organizations to reconsider how trust, autonomy and accountability are balanced in a setting where supervision is less visible.",
+      "exampleZh": "远程办公之争之所以尤其具有启发性，不仅在于它重塑了人们的工作地点，更在于它迫使各类组织重新思考：在监督不那么显性的环境中，信任、自主权与问责制应如何平衡。",
+      "sourceTitle": "翻译自测示例",
+      "url": "/translation/cet6-sample",
+      "tags": [
+        "真题样板"
+      ]
+    },
+    {
+      "id": "bi-0096",
+      "kind": "vocab",
+      "en": "consensus",
+      "zh": "共识；一致意见",
+      "phonetic": "/kənˈsensəs/",
+      "pos": "n.",
+      "exampleEn": "Scientists have reached a broad consensus on the urgency of climate adaptation.",
+      "exampleZh": "科学家们已就气候适应的紧迫性达成了广泛共识。",
+      "sourceTitle": "单词闪卡与听写卡片",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "笔记词汇"
+      ]
+    },
+    {
+      "id": "bi-0097",
+      "kind": "vocab",
+      "en": "deteriorate",
+      "zh": "恶化；变坏",
+      "phonetic": "/dɪˈtɪəriəreɪt/",
+      "pos": "v.",
+      "exampleEn": "Air quality can deteriorate rapidly during winter temperature inversions.",
+      "exampleZh": "冬季逆温期间空气质量可能会迅速恶化。",
+      "sourceTitle": "单词闪卡与听写卡片",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "笔记词汇"
+      ]
+    },
+    {
+      "id": "bi-0098",
+      "kind": "vocab",
+      "en": "paradox",
+      "zh": "悖论；自相矛盾的现象",
+      "phonetic": "/ˈpærədɒks/",
+      "pos": "n.",
+      "exampleEn": "The paradox of choice suggests that too many options can reduce satisfaction.",
+      "exampleZh": "选择悖论指出，选项过多反而会降低满意度。",
+      "sourceTitle": "单词闪卡与听写卡片",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "笔记词汇"
+      ]
+    }
+  ]
+}

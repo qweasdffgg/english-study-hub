@@ -1,0 +1,703 @@
+/**
+ * 构建期中英双语索引生成脚本。
+ *
+ * 自动扫描：
+ * 1. docs/ 下所有本地词库 JSON 文件（如 docs/public/vocab/*.json）
+ * 2. docs/.vitepress/theme/data/ 下的词库、长难句与双向翻译题库
+ * 3. docs/ 下所有 Markdown 笔记中的双语对照块（VocabCard 内联词条、TranslationDrill、双语原句/译文块）
+ *
+ * 统一输出纯静态本地索引：docs/public/bilingual-index.json
+ * 若仓库内暂无任何词库文件，自动内置 20 条六级与考研高频双语词条兜底。
+ */
+import { existsSync } from 'node:fs'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, extname, join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
+
+const projectRoot = fileURLToPath(new URL('..', import.meta.url))
+const docsDir = join(projectRoot, 'docs')
+const dataDir = join(docsDir, '.vitepress', 'theme', 'data')
+const outFile = join(docsDir, 'public', 'bilingual-index.json')
+
+const IGNORED_DIRS = new Set(['.vitepress', 'node_modules', 'dist', 'cache'])
+const IGNORED_JSON = new Set(['bilingual-index.json', 'assets.generated.json'])
+
+/**
+ * 若当前目录完全没有词库文件时使用的 20 条六级/考研高频默认词条。
+ */
+const DEFAULT_FALLBACK_ENTRIES = [
+  {
+    kind: 'vocab',
+    en: 'sustainable',
+    zh: '可持续的；能长期维持的',
+    phonetic: '/səˈsteɪnəbl/',
+    pos: 'adj.',
+    exampleEn: 'Cities are investing in sustainable transit systems to reduce emissions.',
+    exampleZh: '各城市正投资建设可持续交通系统，以减少排放。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'incentive',
+    zh: '激励；刺激；动机',
+    phonetic: '/ɪnˈsentɪv/',
+    pos: 'n.',
+    exampleEn: 'Tax breaks offer a strong incentive for firms to adopt green energy.',
+    exampleZh: '税收减免为企业采用绿色能源提供了强有力的激励。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'vulnerable',
+    zh: '脆弱的；易受伤害的',
+    phonetic: '/ˈvʌlnərəbl/',
+    pos: 'adj.',
+    exampleEn: 'Coastal towns remain vulnerable to extreme weather events.',
+    exampleZh: '沿海城镇在极端天气事件面前依然很脆弱。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'alleviate',
+    zh: '缓解；减轻',
+    phonetic: '/əˈliːvieɪt/',
+    pos: 'v.',
+    exampleEn: 'Flexible schedules can alleviate commuting stress.',
+    exampleZh: '弹性时间表能够缓解通勤压力。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'scrutinize',
+    zh: '仔细审查；细查',
+    phonetic: '/ˈskruːtənaɪz/',
+    pos: 'v.',
+    exampleEn: 'Regulators closely scrutinize how algorithms recommend content.',
+    exampleZh: '监管机构严密审查算法推荐内容的方式。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'ambiguity',
+    zh: '模棱两可；歧义',
+    phonetic: '/ˌæmbɪˈɡjuːəti/',
+    pos: 'n.',
+    exampleEn: 'Clear wording removes ambiguity from legal agreements.',
+    exampleZh: '清晰的措辞可以消除法律协议中的歧义。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'pragmatic',
+    zh: '务实的；讲究实际的',
+    phonetic: '/præɡˈmætɪk/',
+    pos: 'adj.',
+    exampleEn: 'The team adopted a pragmatic strategy to solve the bottleneck.',
+    exampleZh: '团队采取了务实的策略来解决瓶颈问题。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'resilience',
+    zh: '韧性；恢复力；适应力',
+    phonetic: '/rɪˈzɪliəns/',
+    pos: 'n.',
+    exampleEn: 'Supply chain resilience has become a strategic priority.',
+    exampleZh: '供应链韧性已成为一项战略优先事项。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'undermine',
+    zh: '逐渐削弱；破坏',
+    phonetic: '/ˌʌndəˈmaɪn/',
+    pos: 'v.',
+    exampleEn: 'Misinformation can quickly undermine public trust.',
+    exampleZh: '虚假信息会迅速削弱公众信任。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'prevalent',
+    zh: '普遍存在的；盛行的',
+    phonetic: '/ˈprevələnt/',
+    pos: 'adj.',
+    exampleEn: 'Mobile payment has become prevalent across urban and rural areas.',
+    exampleZh: '移动支付在城乡地区都已非常普及。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'consensus',
+    zh: '共识；一致意见',
+    phonetic: '/kənˈsensəs/',
+    pos: 'n.',
+    exampleEn: 'Experts reached a consensus on the need for early intervention.',
+    exampleZh: '专家们就早期干预的必要性达成了共识。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'deteriorate',
+    zh: '恶化；变坏',
+    phonetic: '/dɪˈtɪəriəreɪt/',
+    pos: 'v.',
+    exampleEn: 'Without maintenance, public infrastructure will gradually deteriorate.',
+    exampleZh: '如果缺乏维护，公共基础设施将逐渐恶化。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'paradox',
+    zh: '悖论；自相矛盾的现象',
+    phonetic: '/ˈpærədɒks/',
+    pos: 'n.',
+    exampleEn: 'The paradox of choice shows that too many options can lower satisfaction.',
+    exampleZh: '选择悖论表明，过多选项反而可能降低满意度。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'allocate',
+    zh: '分配；拨出（资源/资金）',
+    phonetic: '/ˈæləkeɪt/',
+    pos: 'v.',
+    exampleEn: 'Local governments allocate more funding to vocational education.',
+    exampleZh: '地方政府向职业教育划拨了更多资金。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'coherent',
+    zh: '连贯的；有条理的',
+    phonetic: '/kəʊˈhɪərənt/',
+    pos: 'adj.',
+    exampleEn: 'A strong essay presents a coherent argument supported by evidence.',
+    exampleZh: '优秀的议论文会以论据支撑连贯的论点。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'fluctuate',
+    zh: '波动；起伏不定',
+    phonetic: '/ˈflʌktʃueɪt/',
+    pos: 'v.',
+    exampleEn: 'Energy prices tend to fluctuate with seasonal demand.',
+    exampleZh: '能源价格往往随季节性需求而波动。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'implicit',
+    zh: '含蓄的；隐含的',
+    phonetic: '/ɪmˈplɪsɪt/',
+    pos: 'adj.',
+    exampleEn: 'Readers must recognize the implicit assumptions behind the data.',
+    exampleZh: '读者必须识别数据背后隐含的前提假设。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'proliferate',
+    zh: '激增；迅速扩散',
+    phonetic: '/prəˈlɪfəreɪt/',
+    pos: 'v.',
+    exampleEn: 'Generative AI tools have proliferated across creative industries.',
+    exampleZh: '生成式人工智能工具已在创意产业中迅速普及。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['考研核心']
+  },
+  {
+    kind: 'vocab',
+    en: 'tangible',
+    zh: '有形的；切实的',
+    phonetic: '/ˈtændʒəbl/',
+    pos: 'adj.',
+    exampleEn: 'The reform brought tangible improvements in rural healthcare.',
+    exampleZh: '这项改革为农村医疗带来了切实改善。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  },
+  {
+    kind: 'vocab',
+    en: 'versatile',
+    zh: '多才多艺的；多用途的',
+    phonetic: '/ˈvɜːsətaɪl/',
+    pos: 'adj.',
+    exampleEn: 'Bamboo is a versatile and eco-friendly building material.',
+    exampleZh: '竹子是一种多用途且环保的建筑材料。',
+    sourceTitle: '默认六级/考研高频词库',
+    url: '/vocab/',
+    tags: ['六级高频']
+  }
+]
+
+function toPosix(filePath) {
+  return filePath.split(sep).join('/')
+}
+
+function toDocUrl(absPath) {
+  const rel = toPosix(relative(docsDir, absPath))
+  if (rel === 'index.md') return '/'
+  if (rel.endsWith('/index.md')) return '/' + rel.slice(0, -'index.md'.length)
+  return '/' + rel.replace(/\.md$/i, '')
+}
+
+function cleanText(str) {
+  return String(str ?? '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function extractPageTitle(mdContent, fallback) {
+  const fm = mdContent.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  if (fm) {
+    const titleMatch = fm[1].match(/^title\s*:\s*(.+?)\s*$/m)
+    if (titleMatch) return titleMatch[1].replace(/^['"]|['"]$/g, '').trim()
+  }
+  const h1 = mdContent.match(/^#\s+(.+?)\s*$/m)
+  if (h1) return h1[1].replace(/[`*_~]/g, '').trim()
+  return fallback
+}
+
+async function walkFiles(dir, exts, skipPublic = false) {
+  if (!existsSync(dir)) return []
+  const results = []
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (IGNORED_DIRS.has(entry.name)) continue
+      if (skipPublic && entry.name === 'public') continue
+      results.push(...(await walkFiles(full, exts, skipPublic)))
+    } else if (exts.includes(extname(entry.name).toLowerCase())) {
+      results.push(full)
+    }
+  }
+  return results
+}
+
+async function loadTsExport(fileName, exportName) {
+  const absPath = join(dataDir, fileName)
+  if (!existsSync(absPath)) return []
+  const source = await readFile(absPath, 'utf8')
+  const transpiled = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2022
+    },
+    fileName: absPath
+  })
+  const encoded = Buffer.from(transpiled.outputText, 'utf8').toString('base64')
+  const mod = await import(`data:text/javascript;base64,${encoded}`)
+  return Array.isArray(mod[exportName]) ? mod[exportName] : []
+}
+
+function parseSingleQuotedArray(raw) {
+  const items = []
+  const strRegex = /'([^']*)'|"([^"]*)"/g
+  let m
+  while ((m = strRegex.exec(raw)) !== null) {
+    items.push(m[1] ?? m[2] ?? '')
+  }
+  return items
+}
+
+function extractAttr(tag, name) {
+  const regex = new RegExp(`(?:^|\\s)${name}="([\\s\\S]*?)"`)
+  const m = tag.match(regex)
+  return m ? m[1].trim() : ''
+}
+
+function extractInlineVocabObjects(mdContent, sourceTitle, url) {
+  const found = []
+  const objRegex =
+    /\{\s*word:\s*['"]([^'"]+)['"][\s\S]*?meaning:\s*['"]([^'"]+)['"][\s\S]*?\}/g
+  let match
+  while ((match = objRegex.exec(mdContent)) !== null) {
+    const block = match[0]
+    const word = cleanText(match[1])
+    const meaning = cleanText(match[2])
+    const phonetic = block.match(/phonetic:\s*['"]([^'"]+)['"]/)?.[1] ?? ''
+    const pos = block.match(/pos:\s*['"]([^'"]+)['"]/)?.[1] ?? ''
+    const exampleEn = block.match(/example:\s*['"]([^'"]+)['"]/)?.[1] ?? ''
+    const exampleZh =
+      block.match(/example(?:Zh|Cn):\s*['"]([^'"]+)['"]/)?.[1] ?? ''
+    const audio = block.match(/audio:\s*['"]([^'"]+)['"]/)?.[1] ?? ''
+
+    if (word && meaning) {
+      found.push({
+        kind: 'vocab',
+        en: word,
+        zh: meaning,
+        phonetic: cleanText(phonetic),
+        pos: cleanText(pos),
+        exampleEn: cleanText(exampleEn),
+        exampleZh: cleanText(exampleZh),
+        audio: cleanText(audio),
+        sourceTitle,
+        url,
+        tags: ['笔记词汇']
+      })
+    }
+  }
+  return found
+}
+
+function extractMarkdownBilingualBlocks(mdContent, sourceTitle, url) {
+  const found = []
+  // 剔除 Markdown 代码围栏中的文档示例，避免把写法说明误当作真实词条/例句
+  const stripped = mdContent.replace(/```[\s\S]*?```/g, '')
+
+  // 1. <VocabCard :items="[...]" /> 内联词条
+  found.push(...extractInlineVocabObjects(stripped, sourceTitle, url))
+
+  // 2. <TranslationDrill ... /> 双语段落及核心词汇
+  const drillRegex = /<TranslationDrill\b([\s\S]*?)\/>/g
+  let drillMatch
+  while ((drillMatch = drillRegex.exec(stripped)) !== null) {
+    const attrs = drillMatch[1]
+    const direction = extractAttr(attrs, 'direction') || 'zh-en'
+    const title = extractAttr(attrs, 'title') || sourceTitle
+    const source = cleanText(extractAttr(attrs, 'source'))
+    const reference = cleanText(extractAttr(attrs, 'reference'))
+
+    if (source && reference) {
+      const en = direction === 'zh-en' ? reference : source
+      const zh = direction === 'zh-en' ? source : reference
+      found.push({
+        kind: 'sentence',
+        en,
+        zh,
+        phonetic: '',
+        pos: direction === 'zh-en' ? '汉译英' : '英译汉',
+        exampleEn: en,
+        exampleZh: zh,
+        sourceTitle: title,
+        url,
+        tags: ['互译实战']
+      })
+    }
+
+    const keyVocabMatch = attrs.match(/:key-vocab="\[([\s\S]*?)\]"/)
+    if (keyVocabMatch) {
+      for (const rawPair of parseSingleQuotedArray(keyVocabMatch[1])) {
+        const pair = rawPair.match(/^([^｜|]+)[｜|]([\s\S]*)$/)
+        if (!pair) continue
+        const left = cleanText(pair[1])
+        const right = cleanText(pair[2])
+        const leftIsEn = /[A-Za-z]{2,}/.test(left) && !/[\u4e00-\u9fff]/.test(left)
+        const rightHasEn = /[A-Za-z]{2,}/.test(right)
+        if (leftIsEn && right) {
+          found.push({
+            kind: 'vocab',
+            en: left,
+            zh: right,
+            phonetic: '',
+            pos: '词块',
+            exampleEn: direction === 'zh-en' ? reference : source,
+            exampleZh: direction === 'zh-en' ? source : reference,
+            sourceTitle: title,
+            url,
+            tags: ['核心得分词']
+          })
+        } else if (!leftIsEn && rightHasEn) {
+          const enPart = cleanText(right.replace(/（.*?）|\(.*?\)/g, ''))
+          if (enPart) {
+            found.push({
+              kind: 'vocab',
+              en: enPart,
+              zh: left,
+              phonetic: '',
+              pos: '词块',
+              exampleEn: direction === 'zh-en' ? reference : source,
+              exampleZh: direction === 'zh-en' ? source : reference,
+              sourceTitle: title,
+              url,
+              tags: ['核心得分词']
+            })
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Markdown 引用原句 + **一句话译文** 对照块（例如 sentences/sample.md）
+  const quoteZhRegex = />\s*([A-Z][^>\n]{30,})\r?\n\s*\r?\n\*\*一句话译文\*\*[：:]\s*(.+)/g
+  let qMatch
+  while ((qMatch = quoteZhRegex.exec(stripped)) !== null) {
+    const en = cleanText(qMatch[1])
+    const zh = cleanText(qMatch[2])
+    if (en && zh) {
+      found.push({
+        kind: 'sentence',
+        en,
+        zh,
+        phonetic: '',
+        pos: '长难句',
+        exampleEn: en,
+        exampleZh: zh,
+        sourceTitle,
+        url,
+        tags: ['长难句拆解']
+      })
+    }
+  }
+
+  // 4. 页面 <script setup> 中的 xxxSource / xxxReference 翻译模板（例如 translation/cet6-sample.md）
+  const scriptMatch = stripped.match(/<script\s+setup[^>]*>([\s\S]*?)<\/script>/)
+  if (scriptMatch) {
+    const scriptBody = scriptMatch[1]
+    const sources = new Map()
+    const refs = new Map()
+    for (const m of scriptBody.matchAll(/const\s+([A-Za-z0-9_]+)Source\s*=\s*`([\s\S]*?)`/g)) {
+      sources.set(m[1], cleanText(m[2]))
+    }
+    for (const m of scriptBody.matchAll(/const\s+([A-Za-z0-9_]+)Reference\s*=\s*`([\s\S]*?)`/g)) {
+      refs.set(m[1], cleanText(m[2]))
+    }
+    for (const [prefix, src] of sources.entries()) {
+      const refText = refs.get(prefix)
+      if (!src || !refText) continue
+      const srcIsEn = /^[A-Za-z]/.test(src)
+      const en = srcIsEn ? src : refText
+      const zh = srcIsEn ? refText : src
+      found.push({
+        kind: 'sentence',
+        en,
+        zh,
+        phonetic: '',
+        pos: srcIsEn ? '英译汉' : '汉译英',
+        exampleEn: en,
+        exampleZh: zh,
+        sourceTitle,
+        url,
+        tags: ['真题样板']
+      })
+    }
+  }
+
+  return found
+}
+
+async function buildIndex() {
+  const rawEntries = []
+
+  // 1. 扫描 docs/ 下的词库 JSON 文件（优先保留带本地音频/JSON 路径的词条）
+  const jsonFiles = await walkFiles(docsDir, ['.json'], false)
+  let jsonCount = 0
+  for (const file of jsonFiles) {
+    const name = file.split(sep).pop() ?? ''
+    if (IGNORED_JSON.has(name)) continue
+    try {
+      const parsed = JSON.parse(await readFile(file, 'utf8'))
+      if (!Array.isArray(parsed)) continue
+      const rel = toPosix(relative(docsDir, file))
+      for (const item of parsed) {
+        if (!item || typeof item !== 'object') continue
+        const en = cleanText(item.word || item.en)
+        const zh = cleanText(item.meaning || item.zh)
+        if (!en || !zh) continue
+        jsonCount += 1
+        rawEntries.push({
+          kind: 'vocab',
+          en,
+          zh,
+          phonetic: cleanText(item.phonetic),
+          pos: cleanText(item.pos),
+          exampleEn: cleanText(item.example || item.exampleEn),
+          exampleZh: cleanText(item.exampleZh || item.exampleCn),
+          audio: cleanText(item.audio || item.audioUs || item.audioUk),
+          sourceTitle: `本地 JSON 词库（${rel.replace(/^public\//, '')}）`,
+          url: '/vocab/card-drill',
+          tags: Array.isArray(item.tags) ? item.tags.map(cleanText).filter(Boolean) : ['JSON词库']
+        })
+      }
+    } catch {
+      // 忽略非词库格式 JSON
+    }
+  }
+
+  // 2. 扫描 docs/.vitepress/theme/data/ 下的结构化学习数据
+  const tsWords = await loadTsExport('words.ts', 'words')
+  for (const w of tsWords) {
+    if (!w?.word || !w?.meaning) continue
+    rawEntries.push({
+      kind: 'vocab',
+      en: cleanText(w.word),
+      zh: cleanText(w.meaning),
+      phonetic: cleanText(w.phonetic),
+      pos: cleanText(w.pos),
+      exampleEn: cleanText(w.example),
+      exampleZh: cleanText(w.exampleZh),
+      audio: '',
+      sourceTitle: w.level === 'cet6' ? '六级核心词表' : '考研核心词表',
+      url: w.level === 'cet6' ? '/vocab/cet6' : '/vocab/kaoyan',
+      tags: [w.level === 'cet6' ? '六级' : '考研', ...(Array.isArray(w.tags) ? w.tags : [])]
+    })
+  }
+
+  const tsSentences = await loadTsExport('sentences.ts', 'sentences')
+  for (const s of tsSentences) {
+    if (!s?.en || !s?.zh) continue
+    rawEntries.push({
+      kind: 'sentence',
+      en: cleanText(s.en),
+      zh: cleanText(s.zh),
+      phonetic: '',
+      pos: s.level === 'cet6' ? '六级长难句' : '考研长难句',
+      exampleEn: cleanText(s.en),
+      exampleZh: cleanText(s.zh),
+      audio: '',
+      sourceTitle: cleanText(s.source || '长难句精读'),
+      url: '/sentences/',
+      tags: [s.level === 'cet6' ? '六级' : '考研', ...(Array.isArray(s.tags) ? s.tags : [])]
+    })
+  }
+
+  const tsTranslations = await loadTsExport('translations.ts', 'translations')
+  for (const t of tsTranslations) {
+    if (!t?.source || !t?.reference) continue
+    const isZhEn = t.direction === 'zh-en'
+    const en = cleanText(isZhEn ? t.reference : t.source)
+    const zh = cleanText(isZhEn ? t.source : t.reference)
+    rawEntries.push({
+      kind: 'sentence',
+      en,
+      zh,
+      phonetic: '',
+      pos: isZhEn ? '汉译英' : '英译汉',
+      exampleEn: en,
+      exampleZh: zh,
+      audio: '',
+      sourceTitle: `双向翻译训练 · ${t.level === 'cet6' ? '六级' : '考研'}`,
+      url: '/translate/',
+      tags: [t.level === 'cet6' ? '六级' : '考研', isZhEn ? '汉译英' : '英译汉']
+    })
+  }
+
+  // 3. 扫描 docs/ 下所有 Markdown 笔记中的双语对照块
+  const mdFiles = await walkFiles(docsDir, ['.md'], true)
+  let mdExtractedCount = 0
+  for (const file of mdFiles) {
+    const fileName = file.split(sep).pop() ?? ''
+    if (fileName === 'README.md') continue
+    const content = await readFile(file, 'utf8')
+    const url = toDocUrl(file)
+    const title = extractPageTitle(content, fileName.replace(/\.md$/i, ''))
+    const extracted = extractMarkdownBilingualBlocks(content, title, url)
+    mdExtractedCount += extracted.length
+    rawEntries.push(...extracted)
+  }
+
+  // 4. 兜底：若未扫描到任何词条，使用内置 20 条六级/考研高频词条
+  if (rawEntries.length === 0) {
+    rawEntries.push(...DEFAULT_FALLBACK_ENTRIES)
+  }
+
+  // 5. 去重合并（保留信息更完整的一条，合并 tags）
+  const map = new Map()
+  for (const entry of rawEntries) {
+    const key = `${entry.kind}:${entry.en.toLowerCase()}`
+    const existing = map.get(key)
+    if (!existing) {
+      map.set(key, {
+        ...entry,
+        tags: [...new Set((entry.tags ?? []).filter(Boolean))]
+      })
+      continue
+    }
+    map.set(key, {
+      ...existing,
+      zh: existing.zh.length >= entry.zh.length ? existing.zh : entry.zh,
+      phonetic: existing.phonetic || entry.phonetic,
+      pos: existing.pos || entry.pos,
+      exampleEn: existing.exampleEn || entry.exampleEn,
+      exampleZh: existing.exampleZh || entry.exampleZh,
+      audio: existing.audio || entry.audio,
+      tags: [...new Set([...(existing.tags ?? []), ...(entry.tags ?? [])].filter(Boolean))]
+    })
+  }
+
+  const items = Array.from(map.values()).map((item, idx) => ({
+    id: `bi-${String(idx + 1).padStart(4, '0')}`,
+    kind: item.kind,
+    en: item.en,
+    zh: item.zh,
+    phonetic: item.phonetic || '',
+    pos: item.pos || '',
+    exampleEn: item.exampleEn || '',
+    exampleZh: item.exampleZh || '',
+    sourceTitle: item.sourceTitle || '英语自习室',
+    url: item.url || '/',
+    ...(item.audio ? { audio: item.audio } : {}),
+    tags: item.tags ?? []
+  }))
+
+  const vocabTotal = items.filter((i) => i.kind === 'vocab').length
+  const sentenceTotal = items.filter((i) => i.kind === 'sentence').length
+
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    stats: {
+      total: items.length,
+      vocab: vocabTotal,
+      sentence: sentenceTotal,
+      sources: {
+        jsonVocab: jsonCount,
+        tsWords: tsWords.length,
+        tsSentences: tsSentences.length,
+        tsTranslations: tsTranslations.length,
+        markdownBlocks: mdExtractedCount
+      }
+    },
+    items
+  }
+
+  await mkdir(dirname(outFile), { recursive: true })
+  await writeFile(outFile, JSON.stringify(payload, null, 2) + '\n', 'utf8')
+
+  console.log(
+    `[bilingual-index] 共索引 ${items.length} 条（核心词汇 ${vocabTotal} 条，真题例句 ${sentenceTotal} 条） -> ${toPosix(relative(projectRoot, outFile))}`
+  )
+}
+
+await buildIndex()

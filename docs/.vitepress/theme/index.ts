@@ -1,7 +1,9 @@
+import { h } from 'vue'
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './styles/custom.css'
 
+import BilingualSearch from './components/BilingualSearch.vue'
 import BiTranslate from './components/BiTranslate.vue'
 import ExamCountdown from './components/ExamCountdown.vue'
 import HomeDashboard from './components/HomeDashboard.vue'
@@ -18,6 +20,11 @@ import WordTable from './components/WordTable.vue'
 
 export default {
   extends: DefaultTheme,
+  Layout() {
+    return h(DefaultTheme.Layout, null, {
+      'nav-bar-content-after': () => h(BilingualSearch)
+    })
+  },
   enhanceApp({ app }) {
     app.component('HomeDashboard', HomeDashboard)
     app.component('ExamCountdown', ExamCountdown)
@@ -29,6 +36,7 @@ export default {
     app.component('VocabTrainer', VocabTrainer)
     app.component('VocabCard', VocabCard)
     app.component('MediaViewer', MediaViewer)
+    app.component('BilingualSearch', BilingualSearch)
     app.component('BiTranslate', BiTranslate)
     app.component('ResourceExplorer', ResourceExplorer)
     app.component('ProgressBackup', ProgressBackup)
