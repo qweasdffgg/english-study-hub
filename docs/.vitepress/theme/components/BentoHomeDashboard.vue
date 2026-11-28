@@ -235,7 +235,7 @@ onMounted(() => {
         <div class="bento-quick-links">
           <a :href="withBase('/vocab/card-drill')" class="bento-pill-link">🗂️ 闪卡与听写</a>
           <a :href="withBase('/translate/drill')" class="bento-pill-link">✍️ 双栏互译实战</a>
-          <a :href="withBase('/sentences/sample')" class="bento-pill-link">🔍 拆句模板</a>
+          <a :href="withBase('/writing/')" class="bento-pill-link">📝 限时写作台</a>
           <a :href="withBase('/guide/playground')" class="bento-pill-link">✨ 功能演练页</a>
         </div>
       </article>

@@ -115,12 +115,12 @@ export const sidebar: DefaultTheme.Sidebar = {
       "text": "学习支持",
       "items": [
         {
-          "text": "长难句精读",
-          "link": "/sentences/"
+          "text": "限时写作训练",
+          "link": "/writing/"
         },
         {
-          "text": "背词方法",
-          "link": "/vocab/method"
+          "text": "长难句精读",
+          "link": "/sentences/"
         },
         {
           "text": "站点指南",
@@ -155,16 +155,52 @@ export const sidebar: DefaultTheme.Sidebar = {
       "text": "学习支持",
       "items": [
         {
+          "text": "限时写作训练",
+          "link": "/writing/"
+        },
+        {
           "text": "长难句精读",
           "link": "/sentences/"
         },
         {
-          "text": "背词方法",
-          "link": "/vocab/method"
-        },
-        {
           "text": "站点指南",
           "link": "/guide/"
+        }
+      ]
+    }
+  ],
+  "/writing/": [
+    {
+      "text": "写作训练",
+      "items": [
+        {
+          "text": "写作训练总览",
+          "link": "/writing/"
+        },
+        {
+          "text": "六级写作（CET-6）",
+          "link": "/writing/cet6"
+        },
+        {
+          "text": "考研写作（大小作文）",
+          "link": "/writing/kaoyan"
+        }
+      ]
+    },
+    {
+      "text": "学习支持",
+      "items": [
+        {
+          "text": "双向翻译实战",
+          "link": "/translate/drill"
+        },
+        {
+          "text": "长难句精读",
+          "link": "/sentences/"
+        },
+        {
+          "text": "功能演练与模板",
+          "link": "/guide/playground"
         }
       ]
     }

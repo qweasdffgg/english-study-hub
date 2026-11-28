@@ -18,6 +18,7 @@ import VocabCard from './components/VocabCard.vue'
 import VocabTrainer from './components/VocabTrainer.vue'
 import WordFlashcards from './components/WordFlashcards.vue'
 import WordTable from './components/WordTable.vue'
+import WritingDrill from './components/WritingDrill.vue'
 
 export default {
   extends: DefaultTheme,
@@ -42,6 +43,7 @@ export default {
     app.component('BiTranslate', BiTranslate)
     app.component('ResourceExplorer', ResourceExplorer)
     app.component('ProgressBackup', ProgressBackup)
+    app.component('WritingDrill', WritingDrill)
 
     // 生产环境客户端注册离线 Service Worker（SSR 安全，不影响 dev 热更新）
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {

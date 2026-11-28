@@ -69,9 +69,25 @@ const SECTIONS = [
     support: {
       text: '学习支持',
       items: [
+        { text: '限时写作训练', link: '/writing/' },
         { text: '长难句精读', link: '/sentences/' },
-        { text: '背词方法', link: '/vocab/method' },
         { text: '站点指南', link: '/guide/' }
+      ]
+    }
+  },
+  {
+    route: '/writing/',
+    dirs: ['writing'],
+    text: '写作训练',
+    indexLabel: '写作训练总览',
+    priority: ['index.md', 'cet6.md', 'kaoyan.md'],
+    pdfSubdir: null,
+    support: {
+      text: '学习支持',
+      items: [
+        { text: '双向翻译实战', link: '/translate/drill' },
+        { text: '长难句精读', link: '/sentences/' },
+        { text: '功能演练与模板', link: '/guide/playground' }
       ]
     }
   },

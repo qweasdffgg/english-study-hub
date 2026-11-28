@@ -179,11 +179,12 @@ export default defineConfig({
 
     nav: [
       { text: '首页', link: '/' },
-      { text: '在线背单词', link: '/vocab/' },
-      { text: '长难句库', link: '/sentences/' },
+      { text: '背单词', link: '/vocab/' },
+      { text: '长难句', link: '/sentences/' },
       { text: '双向翻译', link: '/translate/' },
-      { text: '六级资料馆', link: '/cet6/' },
-      { text: '考研资料馆', link: '/kaoyan/' }
+      { text: '写作训练', link: '/writing/' },
+      { text: '六级', link: '/cet6/' },
+      { text: '考研', link: '/kaoyan/' }
     ],
 
     sidebar,
