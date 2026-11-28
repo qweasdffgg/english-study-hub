@@ -16,6 +16,12 @@ export interface DrillPointItem {
   detail?: string
 }
 
+export interface DrillPatternItem {
+  pattern: string
+  usage?: string
+  example?: string
+}
+
 interface TextSegment {
   text: string
   highlighted: boolean
@@ -35,6 +41,8 @@ const props = withDefaults(
     keyVocab?: Array<string | DrillVocabItem>
     /** 得分点提示（支持 "要点｜说明" 字符串或对象） */
     scoringPoints?: Array<string | DrillPointItem>
+    /** 高分句型解析（支持 "句型结构｜用法与迁移说明" 字符串或对象） */
+    sentencePatterns?: Array<string | DrillPatternItem>
     /** 可选草稿本地存储键 */
     storageKey?: string
   }>(),
@@ -43,6 +51,7 @@ const props = withDefaults(
     title: '中英互译练习',
     keyVocab: () => [],
     scoringPoints: () => [],
+    sentencePatterns: () => [],
     storageKey: ''
   }
 )
@@ -99,6 +108,22 @@ const normalizedPoints = computed(() =>
       }
     })
     .filter((item) => item.title.length > 0)
+)
+
+const normalizedPatterns = computed(() =>
+  props.sentencePatterns
+    .map((item) => {
+      if (typeof item === 'string') {
+        const [pattern, usage] = splitPair(item)
+        return { pattern, usage, example: '' }
+      }
+      return {
+        pattern: item.pattern.trim(),
+        usage: (item.usage ?? '').trim(),
+        example: (item.example ?? '').trim()
+      }
+    })
+    .filter((item) => item.pattern.length > 0)
 )
 
 const wordCount = computed(() => {
@@ -347,6 +372,17 @@ onMounted(() => {
         </ul>
       </div>
 
+      <div v-if="normalizedPatterns.length" class="td-section">
+        <h4 class="td-section-title">高分句型与结构解析</h4>
+        <div class="td-pattern-list">
+          <div v-for="item in normalizedPatterns" :key="item.pattern" class="td-pattern-card">
+            <code class="td-pattern-code">{{ item.pattern }}</code>
+            <p v-if="item.usage" class="td-pattern-usage">{{ item.usage }}</p>
+            <p v-if="item.example" class="td-pattern-ex">{{ item.example }}</p>
+          </div>
+        </div>
+      </div>
+
       <div v-if="normalizedPoints.length" class="td-section">
         <h4 class="td-section-title">得分点与避坑提示</h4>
         <ol class="td-points">
@@ -362,10 +398,10 @@ onMounted(() => {
 
 <style scoped>
 .td-shell {
-  margin: 22px 0;
-  padding: 20px;
+  margin: 24px 0;
+  padding: 22px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--vp-c-bg-soft);
   box-shadow: var(--study-shadow-sm);
 }
@@ -717,6 +753,47 @@ onMounted(() => {
   font-size: 13px !important;
   line-height: 1.6 !important;
   color: var(--vp-c-text-2);
+}
+
+.td-pattern-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.td-pattern-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--study-surface-elevated);
+  border: 1px solid var(--vp-c-divider);
+  border-left: 3.5px solid var(--study-grammar-border);
+}
+
+.td-pattern-code {
+  display: inline-block;
+  font-family: var(--en-mono-font);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--study-grammar-title);
+  background: var(--study-key-bg);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.td-pattern-usage {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.65 !important;
+  color: var(--vp-c-text-2);
+}
+
+.td-pattern-ex {
+  margin: 6px 0 0 !important;
+  font-family: var(--en-serif-font);
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: var(--vp-c-text-1);
 }
 
 .td-points {

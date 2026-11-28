@@ -252,6 +252,10 @@ export const sidebar: DefaultTheme.Sidebar = {
         {
           "text": "维护与部署",
           "link": "/guide/maintenance"
+        },
+        {
+          "text": "功能演练与模板",
+          "link": "/guide/playground"
         }
       ]
     },

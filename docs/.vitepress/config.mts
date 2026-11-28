@@ -56,6 +56,85 @@ function tokenize(text: string): string[] {
   return Array.from(tokenSet)
 }
 
+/**
+ * 注册自定义 Markdown 容器（零第三方依赖），支持：
+ *   ::: grammar 语法拆解
+ *   ::: vocab 核心词汇
+ */
+function registerCustomContainer(
+  md: any,
+  name: string,
+  defaultTitle: string
+): void {
+  const minMarkers = 3
+
+  md.block.ruler.before(
+    'fence',
+    `container_${name}`,
+    (state: any, startLine: number, endLine: number, silent: boolean) => {
+      let pos = state.bMarks[startLine] + state.tShift[startLine]
+      let max = state.eMarks[startLine]
+      if (state.src.charCodeAt(pos) !== 0x3a) return false
+
+      let next = pos
+      while (next < max && state.src.charCodeAt(next) === 0x3a) next += 1
+      const markerCount = next - pos
+      if (markerCount < minMarkers) return false
+
+      const params = state.src.slice(next, max).trim()
+      const match = params.match(new RegExp(`^${name}(?:\\s+(.*))?$`))
+      if (!match) return false
+      if (silent) return true
+
+      let nextLine = startLine
+      let autoClosed = false
+      while (nextLine + 1 < endLine) {
+        nextLine += 1
+        pos = state.bMarks[nextLine] + state.tShift[nextLine]
+        max = state.eMarks[nextLine]
+        if (pos < max && state.sCount[nextLine] < state.blkIndent) break
+        if (state.src.charCodeAt(pos) !== 0x3a) continue
+        if (state.sCount[nextLine] - state.blkIndent >= 4) continue
+
+        let closeEnd = pos
+        while (closeEnd < max && state.src.charCodeAt(closeEnd) === 0x3a) closeEnd += 1
+        if (closeEnd - pos < markerCount) continue
+        if (state.src.slice(closeEnd, max).trim() !== '') continue
+        autoClosed = true
+        break
+      }
+
+      const oldParent = state.parentType
+      const oldLineMax = state.lineMax
+      state.parentType = 'container'
+      state.lineMax = nextLine
+
+      const openToken = state.push(`container_${name}_open`, 'div', 1)
+      openToken.markup = ':'.repeat(markerCount)
+      openToken.block = true
+      openToken.info = (match[1] ?? '').trim() || defaultTitle
+      openToken.map = [startLine, nextLine]
+
+      state.md.block.tokenize(state, startLine + 1, nextLine)
+
+      const closeToken = state.push(`container_${name}_close`, 'div', -1)
+      closeToken.markup = ':'.repeat(markerCount)
+      closeToken.block = true
+
+      state.parentType = oldParent
+      state.lineMax = oldLineMax
+      state.line = nextLine + (autoClosed ? 1 : 0)
+      return true
+    }
+  )
+
+  md.renderer.rules[`container_${name}_open`] = (tokens: any[], idx: number) => {
+    const title = md.utils.escapeHtml(tokens[idx].info || defaultTitle)
+    return `<div class="custom-block ${name}"><p class="custom-block-title">${title}</p>\n`
+  }
+  md.renderer.rules[`container_${name}_close`] = () => '</div>\n'
+}
+
 export default defineConfig({
   lang: 'zh-CN',
   title: '英语自习室',
@@ -65,6 +144,13 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ['**/README.md', '**/_*.md'],
+
+  markdown: {
+    config(md) {
+      registerCustomContainer(md, 'grammar', '语法拆解')
+      registerCustomContainer(md, 'vocab', '核心词汇')
+    }
+  },
 
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],

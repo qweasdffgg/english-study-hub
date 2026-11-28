@@ -1,8 +1,9 @@
 import { h } from 'vue'
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import './styles/custom.css'
+import './custom.css'
 
+import BentoHomeDashboard from './components/BentoHomeDashboard.vue'
 import BilingualSearch from './components/BilingualSearch.vue'
 import BiTranslate from './components/BiTranslate.vue'
 import ExamCountdown from './components/ExamCountdown.vue'
@@ -26,6 +27,7 @@ export default {
     })
   },
   enhanceApp({ app }) {
+    app.component('BentoHomeDashboard', BentoHomeDashboard)
     app.component('HomeDashboard', HomeDashboard)
     app.component('ExamCountdown', ExamCountdown)
     app.component('WordFlashcards', WordFlashcards)

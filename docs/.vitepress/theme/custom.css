@@ -1,0 +1,491 @@
+/**
+ * 英语自习室 · 全局高级感视觉主题（深海蓝 / 靛青渐变 + 精致暗黑模式）
+ * 包含：品牌色彩系统、英文长文阅读排版、自定义 Markdown 容器（::: grammar / ::: vocab）、
+ * 词汇高亮语义令牌与 iPhone Safari 移动端体验优化。
+ */
+
+:root {
+  /* 字体栈：优雅英文衬线 + 清晰无衬线双语混排 */
+  --vp-font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --en-serif-font: 'Newsreader', 'Charter', 'Iowan Old Style', Georgia, 'Times New Roman',
+    'Songti SC', 'Noto Serif SC', serif;
+  --en-mono-font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* 品牌主色：深海蓝 → 靛青渐变 */
+  --vp-c-brand-1: #1e40af;
+  --vp-c-brand-2: #3730a3;
+  --vp-c-brand-3: #1e3a8a;
+  --vp-c-brand-soft: rgba(30, 64, 175, 0.11);
+
+  --vp-c-tip-1: #0f766e;
+  --vp-c-tip-2: #0d9488;
+  --vp-c-tip-soft: rgba(13, 148, 136, 0.12);
+
+  /* 高级感表面与层级 */
+  --vp-c-bg: #fafbfd;
+  --vp-c-bg-alt: #f3f6fb;
+  --vp-c-bg-soft: #f1f5fb;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-divider: rgba(15, 23, 42, 0.09);
+
+  /* Hero 深海蓝靛青渐变 */
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(125deg, #1d4ed8 0%, #4338ca 52%, #0d9488 100%);
+  --vp-home-hero-image-background-image: linear-gradient(135deg, rgba(29, 78, 216, 0.22), rgba(13, 148, 136, 0.22));
+  --vp-home-hero-image-filter: blur(56px);
+
+  --vp-custom-block-tip-border: var(--vp-c-tip-1);
+  --vp-custom-block-tip-text: var(--vp-c-text-1);
+  --vp-custom-block-tip-bg: var(--vp-c-tip-soft);
+
+  /* 学习语义高亮令牌（浅色） */
+  --study-mark-bg: #fef3c7;
+  --study-mark-text: #78350f;
+  --study-mark-border: #f59e0b;
+
+  --study-key-bg: rgba(55, 48, 163, 0.1);
+  --study-key-text: #312e81;
+  --study-key-border: rgba(67, 56, 202, 0.34);
+
+  --study-trap-bg: rgba(225, 29, 72, 0.09);
+  --study-trap-text: #9f1239;
+  --study-trap-border: rgba(225, 29, 72, 0.32);
+
+  --study-ok-bg: rgba(5, 150, 105, 0.11);
+  --study-ok-text: #065f46;
+  --study-ok-border: rgba(5, 150, 105, 0.34);
+
+  /* 自定义容器令牌：语法拆解 & 核心词汇 */
+  --study-grammar-bg: linear-gradient(135deg, rgba(67, 56, 202, 0.07), rgba(30, 64, 175, 0.04));
+  --study-grammar-border: #4f46e5;
+  --study-grammar-title: #3730a3;
+
+  --study-vocab-bg: linear-gradient(135deg, rgba(13, 148, 136, 0.08), rgba(6, 182, 212, 0.04));
+  --study-vocab-border: #0d9488;
+  --study-vocab-title: #0f766e;
+
+  --study-surface-elevated: #ffffff;
+  --study-gradient-ocean: linear-gradient(135deg, #1e3a8a 0%, #3730a3 55%, #0f766e 100%);
+  --study-gradient-kaoyan: linear-gradient(135deg, #0f172a 0%, #312e81 58%, #115e59 100%);
+  --study-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --study-shadow-md: 0 14px 34px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --study-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.dark {
+  /* 深海夜色暗黑主题：低眩光、层次通透 */
+  --vp-c-bg: #0b1120;
+  --vp-c-bg-alt: #080d18;
+  --vp-c-bg-soft: #121a2d;
+  --vp-c-bg-elv: #172136;
+  --vp-c-text-1: #edf2ff;
+  --vp-c-text-2: #a8b6d0;
+  --vp-c-text-3: #7585a3;
+  --vp-c-divider: rgba(148, 163, 184, 0.16);
+
+  --vp-c-brand-1: #818cf8;
+  --vp-c-brand-2: #6366f1;
+  --vp-c-brand-3: #4f46e5;
+  --vp-c-brand-soft: rgba(129, 140, 248, 0.16);
+
+  --vp-c-tip-1: #2dd4bf;
+  --vp-c-tip-2: #14b8a6;
+  --vp-c-tip-soft: rgba(45, 212, 191, 0.13);
+
+  --vp-home-hero-name-background: linear-gradient(125deg, #93c5fd 0%, #818cf8 50%, #2dd4bf 100%);
+
+  /* 学习语义高亮令牌（暗黑） */
+  --study-mark-bg: rgba(251, 191, 36, 0.2);
+  --study-mark-text: #fde68a;
+  --study-mark-border: rgba(251, 191, 36, 0.48);
+
+  --study-key-bg: rgba(129, 140, 248, 0.19);
+  --study-key-text: #c7d2fe;
+  --study-key-border: rgba(129, 140, 248, 0.42);
+
+  --study-trap-bg: rgba(251, 113, 133, 0.18);
+  --study-trap-text: #fecdd3;
+  --study-trap-border: rgba(251, 113, 133, 0.44);
+
+  --study-ok-bg: rgba(52, 211, 153, 0.16);
+  --study-ok-text: #a7f3d0;
+  --study-ok-border: rgba(52, 211, 153, 0.38);
+
+  --study-grammar-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(30, 58, 138, 0.12));
+  --study-grammar-border: #818cf8;
+  --study-grammar-title: #c7d2fe;
+
+  --study-vocab-bg: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(6, 182, 212, 0.1));
+  --study-vocab-border: #2dd4bf;
+  --study-vocab-title: #99f6e4;
+
+  --study-surface-elevated: #141e33;
+  --study-shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.32);
+  --study-shadow-md: 0 16px 38px rgba(0, 0, 0, 0.48);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 吸底音频播放器激活时为正文与页脚留出安全区，绝不遮挡内容 */
+body.has-sticky-audio-player .VPDoc,
+body.has-sticky-audio-player .VPFooter {
+  padding-bottom: calc(96px + var(--study-safe-bottom));
+}
+
+/* ---------- 导航栏玻璃拟态与首页 Hero ---------- */
+
+.VPNavBar:not(.top) {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.VPHero {
+  padding-bottom: 24px !important;
+}
+
+.VPHero .name {
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.VPHero .text {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.VPHero .tagline {
+  max-width: 48ch;
+  line-height: 1.75;
+  color: var(--vp-c-text-2);
+}
+
+.VPHero .actions .VPButton.brand {
+  border-radius: 12px;
+  background: var(--study-gradient-ocean);
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(30, 64, 175, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.VPHero .actions .VPButton.brand:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(30, 64, 175, 0.34);
+}
+
+.VPHero .actions .VPButton.alt {
+  border-radius: 12px;
+}
+
+.VPFeatures .box {
+  border-radius: 16px;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+
+.VPFeatures .box:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+  box-shadow: var(--study-shadow-md);
+}
+
+.VPFeature .icon {
+  background: var(--vp-c-brand-soft) !important;
+  border-radius: 10px;
+}
+
+/* ---------- 英文与双语长文阅读排版 ---------- */
+
+.vp-doc {
+  font-feature-settings: 'kern' 1, 'liga' 1;
+  text-rendering: optimizeLegibility;
+}
+
+.vp-doc h1 {
+  letter-spacing: -0.02em;
+}
+
+.vp-doc h2 {
+  border-top: 1px solid var(--vp-c-divider);
+  padding-top: 28px;
+  margin-top: 44px;
+  letter-spacing: -0.015em;
+}
+
+.vp-doc h3 {
+  margin-top: 28px;
+}
+
+.vp-doc p {
+  font-size: 16px;
+  line-height: 1.88;
+  letter-spacing: 0.012em;
+  margin: 16px 0;
+}
+
+.vp-doc li {
+  line-height: 1.84;
+}
+
+.vp-doc blockquote {
+  border-left: 3.5px solid var(--vp-c-brand-1);
+  background: var(--vp-c-bg-soft);
+  border-radius: 0 14px 14px 0;
+  padding: 14px 20px;
+  color: var(--vp-c-text-1);
+  font-family: var(--en-serif-font);
+  font-size: 17px;
+  line-height: 1.85;
+}
+
+.vp-doc blockquote > p {
+  margin: 6px 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* 英文长文精读容器 */
+.vp-doc .en-passage {
+  margin: 22px 0;
+  padding: 22px 26px;
+  border: 1px solid var(--vp-c-divider);
+  border-left: 4px solid var(--vp-c-brand-1);
+  border-radius: 14px;
+  background: var(--study-surface-elevated);
+  box-shadow: var(--study-shadow-sm);
+  font-family: var(--en-serif-font);
+  font-size: 17.5px;
+  line-height: 1.88;
+  letter-spacing: 0.008em;
+  color: var(--vp-c-text-1);
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.vp-doc .en-passage p {
+  max-width: 68ch;
+  font-size: inherit;
+  line-height: inherit;
+  margin: 0 0 16px;
+}
+
+.vp-doc .en-passage p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 自定义 Markdown 提示框：::: grammar / ::: vocab ---------- */
+
+.vp-doc .custom-block {
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin: 20px 0;
+}
+
+.vp-doc .custom-block.grammar {
+  background: var(--study-grammar-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-left: 4px solid var(--study-grammar-border);
+  box-shadow: var(--study-shadow-sm);
+}
+
+.vp-doc .custom-block.grammar > .custom-block-title {
+  color: var(--study-grammar-title);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.vp-doc .custom-block.grammar > .custom-block-title::before {
+  content: 'GRAMMAR';
+  font-family: var(--en-mono-font);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--study-grammar-border);
+  color: #ffffff;
+}
+
+.vp-doc .custom-block.vocab {
+  background: var(--study-vocab-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-left: 4px solid var(--study-vocab-border);
+  box-shadow: var(--study-shadow-sm);
+}
+
+.vp-doc .custom-block.vocab > .custom-block-title {
+  color: var(--study-vocab-title);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.vp-doc .custom-block.vocab > .custom-block-title::before {
+  content: 'VOCAB';
+  font-family: var(--en-mono-font);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--study-vocab-border);
+  color: #ffffff;
+}
+
+/* ---------- 单词、词块与易错点高亮 ---------- */
+
+.vp-doc mark,
+.en-vocab {
+  background: var(--study-mark-bg);
+  color: var(--study-mark-text);
+  border-bottom: 1.5px solid var(--study-mark-border);
+  border-radius: 4px;
+  padding: 0.06em 0.34em;
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.en-key,
+.en-phrase {
+  background: var(--study-key-bg);
+  color: var(--study-key-text);
+  border-bottom: 1.5px dashed var(--study-key-border);
+  border-radius: 4px;
+  padding: 0.05em 0.34em;
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.en-trap {
+  background: var(--study-trap-bg);
+  color: var(--study-trap-text);
+  border-bottom: 1.5px solid var(--study-trap-border);
+  border-radius: 4px;
+  padding: 0.05em 0.34em;
+  font-weight: 600;
+}
+
+.en-phonetic {
+  font-family: var(--en-mono-font);
+  font-size: 0.9em;
+  color: var(--vp-c-text-2);
+  letter-spacing: 0.01em;
+}
+
+/* ---------- 折叠解析块 (<details>) ---------- */
+
+.vp-doc details {
+  margin: 18px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.vp-doc details[open] > summary {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--vp-c-divider);
+}
+
+/* ---------- 表格与代码 ---------- */
+
+.vp-doc table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+}
+
+.vp-doc tr:nth-child(2n) {
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc th {
+  white-space: nowrap;
+}
+
+.sentence-sample .vp-doc table td:first-child {
+  white-space: nowrap;
+}
+
+.vp-doc code {
+  border-radius: 5px;
+}
+
+.vp-doc a {
+  text-underline-offset: 3px;
+}
+
+/* 首页正文在 hero 之后自然衔接 Bento Grid */
+.VPHome,
+.VPHome .VPHomeContent {
+  padding-bottom: 0;
+}
+
+/* ---------- 移动端与 iPhone Safari 优化 ---------- */
+
+@media (max-width: 768px) {
+  .VPHero .tagline {
+    max-width: 34ch;
+  }
+
+  .vp-doc h2 {
+    margin-top: 32px;
+  }
+
+  .vp-doc p {
+    font-size: 15.5px;
+    line-height: 1.84;
+  }
+
+  .vp-doc .en-passage {
+    padding: 16px;
+    font-size: 16px;
+    line-height: 1.84;
+  }
+
+  .vp-doc blockquote {
+    padding: 12px 15px;
+    font-size: 15.5px;
+  }
+
+  .vp-doc .custom-block {
+    padding: 14px 15px;
+  }
+
+  /* 防止 iOS Safari 聚焦输入框自动放大 */
+  .vp-doc input,
+  .vp-doc textarea,
+  .vp-doc select {
+    font-size: 16px;
+  }
+
+  .vp-doc details > summary {
+    min-height: 44px;
+  }
+}

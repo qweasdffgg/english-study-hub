@@ -95,6 +95,9 @@ const masteredCount = computed(
 const reviewCount = computed(
   () => rawEntries.value.filter((item) => getStatus(item) === 'review').length
 )
+const masteryPercent = computed(() =>
+  rawEntries.value.length ? Math.round((masteredCount.value / rawEntries.value.length) * 100) : 0
+)
 
 const deck = computed<VocabCardItem[]>(() => {
   let list = rawEntries.value
@@ -493,13 +496,21 @@ onBeforeUnmount(() => {
 
     <template v-else-if="current">
       <div class="vc-progress-row">
-        <span class="vc-counter">{{ currentIndex + 1 }} / {{ deck.length }}</span>
-        <div class="vc-progress-track">
+        <span class="vc-counter">第 {{ currentIndex + 1 }} / {{ deck.length }} 词</span>
+        <div
+          class="vc-progress-track"
+          role="progressbar"
+          :aria-valuenow="masteryPercent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :title="`已掌握 ${masteredCount} / ${rawEntries.length}（${masteryPercent}%）`"
+        >
           <span
             class="vc-progress-fill"
-            :style="{ width: `${Math.round(((currentIndex + 1) / deck.length) * 100)}%` }"
+            :style="{ width: `${Math.max(masteryPercent, Math.round(((currentIndex + 1) / deck.length) * 100))}%` }"
           />
         </div>
+        <span class="vc-mastery-pct">掌握 {{ masteryPercent }}%</span>
         <span v-if="currentStatus === 'mastered'" class="vc-status-tag is-ok">已掌握</span>
         <span v-else-if="currentStatus === 'review'" class="vc-status-tag is-warn">需复习</span>
       </div>
@@ -648,10 +659,10 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .vc-shell {
-  margin: 22px 0;
-  padding: 20px;
+  margin: 24px 0;
+  padding: 22px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--vp-c-bg-soft);
   box-shadow: var(--study-shadow-sm);
 }
@@ -813,8 +824,16 @@ onBeforeUnmount(() => {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--vp-c-brand-1), var(--vp-c-tip-1));
-  transition: width 0.25s ease;
+  background: var(--study-gradient-ocean);
+  transition: width 0.28s ease;
+}
+
+.vc-mastery-pct {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-brand-1);
+  white-space: nowrap;
 }
 
 .vc-status-tag {

@@ -390,9 +390,9 @@ onBeforeUnmount(() => {
 .mv-pdf-card,
 .mv-audio-anchor {
   border: 1px solid var(--vp-c-divider);
-  border-radius: 16px;
-  background: var(--vp-c-bg-soft);
-  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--study-surface-elevated);
+  padding: 18px 20px;
   box-shadow: var(--study-shadow-sm);
 }
 
@@ -612,10 +612,11 @@ onBeforeUnmount(() => {
 }
 
 .mv-ctrl-btn--play {
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
+  background: var(--study-gradient-ocean);
+  border-color: transparent;
   color: #ffffff;
   font-size: 15px;
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.28);
 }
 
 .mv-ctrl-btn--min {

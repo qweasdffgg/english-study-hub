@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-11-28T13:07:48.390Z",
+  "generatedAt": "2026-11-28T13:42:47.740Z",
   "stats": {
-    "total": 98,
-    "vocab": 71,
-    "sentence": 27,
+    "total": 104,
+    "vocab": 76,
+    "sentence": 28,
     "sources": {
       "jsonVocab": 10,
       "tsWords": 48,
       "tsSentences": 10,
       "tsTranslations": 12,
-      "markdownBlocks": 20
+      "markdownBlocks": 26
     }
   },
   "items": [
@@ -1336,6 +1336,96 @@
     {
       "id": "bi-0079",
       "kind": "sentence",
+      "en": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
+      "zh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
+      "phonetic": "",
+      "pos": "汉译英",
+      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
+      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
+      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
+      "url": "/guide/playground",
+      "tags": [
+        "互译实战"
+      ]
+    },
+    {
+      "id": "bi-0080",
+      "kind": "vocab",
+      "en": "widespread adoption",
+      "zh": "普及；广泛采用",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
+      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
+      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
+      "url": "/guide/playground",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0081",
+      "kind": "vocab",
+      "en": "quality educational resources",
+      "zh": "优质教育资源",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
+      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
+      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
+      "url": "/guide/playground",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0082",
+      "kind": "vocab",
+      "en": "accessible",
+      "zh": "触手可及的；易获取的",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
+      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
+      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
+      "url": "/guide/playground",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0083",
+      "kind": "vocab",
+      "en": "remote areas",
+      "zh": "偏远地区",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
+      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
+      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
+      "url": "/guide/playground",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0084",
+      "kind": "vocab",
+      "en": "narrowing the educational gap",
+      "zh": "缩小教育差距",
+      "phonetic": "",
+      "pos": "词块",
+      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
+      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
+      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
+      "url": "/guide/playground",
+      "tags": [
+        "核心得分词"
+      ]
+    },
+    {
+      "id": "bi-0085",
+      "kind": "sentence",
       "en": "Although digital platforms have made it easier for small firms to reach customers far beyond their local markets, the very tools that expand their reach also expose them to comparison, imitation and price pressure that few had anticipated.",
       "zh": "尽管数字平台让小企业更容易触达远超本地市场的客户，但正是这些扩大其触达范围的工具，也使它们面临比较、模仿和价格压力——这些是少有企业曾预料到的。",
       "phonetic": "",
@@ -1349,7 +1439,7 @@
       ]
     },
     {
-      "id": "bi-0080",
+      "id": "bi-0086",
       "kind": "sentence",
       "en": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
       "zh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
@@ -1364,7 +1454,7 @@
       ]
     },
     {
-      "id": "bi-0081",
+      "id": "bi-0087",
       "kind": "vocab",
       "en": "night-time economy",
       "zh": "夜间经济（也可写作 nighttime economy）",
@@ -1379,7 +1469,7 @@
       ]
     },
     {
-      "id": "bi-0082",
+      "id": "bi-0088",
       "kind": "vocab",
       "en": "flourished",
       "zh": "蓬勃发展（比 developed fast 更地道，也可用 boomed）",
@@ -1394,7 +1484,7 @@
       ]
     },
     {
-      "id": "bi-0083",
+      "id": "bi-0089",
       "kind": "vocab",
       "en": "urban consumption",
       "zh": "城市消费",
@@ -1409,7 +1499,7 @@
       ]
     },
     {
-      "id": "bi-0084",
+      "id": "bi-0090",
       "kind": "vocab",
       "en": "extending the opening hours",
       "zh": "延长开放时间",
@@ -1424,7 +1514,7 @@
       ]
     },
     {
-      "id": "bi-0085",
+      "id": "bi-0091",
       "kind": "vocab",
       "en": "not only ... but also ...",
       "zh": "不仅……而且……（注意前后动词时态一致）",
@@ -1439,7 +1529,7 @@
       ]
     },
     {
-      "id": "bi-0086",
+      "id": "bi-0092",
       "kind": "vocab",
       "en": "vitality",
       "zh": "活力（城市活力的核心高频词）",
@@ -1454,7 +1544,7 @@
       ]
     },
     {
-      "id": "bi-0087",
+      "id": "bi-0093",
       "kind": "sentence",
       "en": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
       "zh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
@@ -1469,7 +1559,7 @@
       ]
     },
     {
-      "id": "bi-0088",
+      "id": "bi-0094",
       "kind": "vocab",
       "en": "automated tools",
       "zh": "自动化工具",
@@ -1484,7 +1574,7 @@
       ]
     },
     {
-      "id": "bi-0089",
+      "id": "bi-0095",
       "kind": "vocab",
       "en": "vast amounts of information",
       "zh": "海量信息",
@@ -1499,7 +1589,7 @@
       ]
     },
     {
-      "id": "bi-0090",
+      "id": "bi-0096",
       "kind": "vocab",
       "en": "contextual judgment",
       "zh": "语境判断力",
@@ -1514,7 +1604,7 @@
       ]
     },
     {
-      "id": "bi-0091",
+      "id": "bi-0097",
       "kind": "vocab",
       "en": "weigh",
       "zh": "权衡",
@@ -1529,7 +1619,7 @@
       ]
     },
     {
-      "id": "bi-0092",
+      "id": "bi-0098",
       "kind": "vocab",
       "en": "competing ethical values",
       "zh": "相互冲突的伦理价值",
@@ -1544,7 +1634,7 @@
       ]
     },
     {
-      "id": "bi-0093",
+      "id": "bi-0099",
       "kind": "vocab",
       "en": "diverse communities",
       "zh": "多元群体",
@@ -1559,7 +1649,7 @@
       ]
     },
     {
-      "id": "bi-0094",
+      "id": "bi-0100",
       "kind": "sentence",
       "en": "In recent years, more and more Chinese cities have begun to build pocket parks. These small green spaces, located near residential areas, provide places for people to take walks, exercise and socialize. They not only improve the urban environment but also make community life more colorful and diverse.",
       "zh": "近年来，越来越多的中国城市开始建设“口袋公园”。这些小巧的绿地建在居民区附近，为人们提供了散步、锻炼和社交的场所。它们不仅改善了城市环境，也让社区生活更加丰富多彩。",
@@ -1574,7 +1664,7 @@
       ]
     },
     {
-      "id": "bi-0095",
+      "id": "bi-0101",
       "kind": "sentence",
       "en": "What makes the debate over remote work particularly instructive is not merely that it has reshaped where people do their jobs, but that it has forced organizations to reconsider how trust, autonomy and accountability are balanced in a setting where supervision is less visible.",
       "zh": "远程办公之争之所以尤其具有启发性，不仅在于它重塑了人们的工作地点，更在于它迫使各类组织重新思考：在监督不那么显性的环境中，信任、自主权与问责制应如何平衡。",
@@ -1589,7 +1679,7 @@
       ]
     },
     {
-      "id": "bi-0096",
+      "id": "bi-0102",
       "kind": "vocab",
       "en": "consensus",
       "zh": "共识；一致意见",
@@ -1604,7 +1694,7 @@
       ]
     },
     {
-      "id": "bi-0097",
+      "id": "bi-0103",
       "kind": "vocab",
       "en": "deteriorate",
       "zh": "恶化；变坏",
@@ -1619,7 +1709,7 @@
       ]
     },
     {
-      "id": "bi-0098",
+      "id": "bi-0104",
       "kind": "vocab",
       "en": "paradox",
       "zh": "悖论；自相矛盾的现象",
