@@ -27,11 +27,13 @@ interface BackupProgress {
   translateStats: TranslateStats
   vocabNotebook: string[]
   vocabSettings: VocabSettings | null
+  /** 新版组件（VocabCard / SRS / TranslationDrill / WritingDrill 等）所有 english-study-hub:* 记录 */
+  hubRecords?: Record<string, unknown>
 }
 
 interface BackupFile {
   app: 'english-study-hub'
-  version: 1
+  version: 1 | 2
   exportedAt: string
   progress: BackupProgress
 }
@@ -49,6 +51,7 @@ const MASTERED_KEY = 'english-studio:sentences-mastered'
 const STATS_KEY = 'english-studio:translate-stats'
 const NOTEBOOK_KEY = 'english-studio:vocab-trainer:notebook'
 const SETTINGS_KEY = 'english-studio:vocab-trainer:settings'
+const HUB_PREFIX = 'english-study-hub:'
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024
 const validExamIds = new Set(exams.map((exam) => exam.id))
@@ -59,6 +62,20 @@ const busy = ref(false)
 const status = ref<StatusMessage | null>(null)
 const snapshot = ref<BackupProgress | null>(null)
 
+function countHubMastered(hubRecords?: Record<string, unknown>): number {
+  if (!hubRecords) return 0
+  const set = new Set<string>()
+  for (const [key, val] of Object.entries(hubRecords)) {
+    if (!key.startsWith('english-study-hub:vocab-card:') || !isRecord(val)) continue
+    for (const [word, entry] of Object.entries(val)) {
+      if (entry === 'mastered' || (isRecord(entry) && entry.status === 'mastered')) {
+        set.add(word.toLowerCase())
+      }
+    }
+  }
+  return set.size
+}
+
 const summary = computed(() => {
   const progress = snapshot.value
   const attempts = progress
@@ -67,12 +84,13 @@ const summary = computed(() => {
   const exam = progress?.examTarget
     ? exams.find((item) => item.id === progress.examTarget)?.short
     : '默认'
+  const mastered = (progress?.vocabKnown.length ?? 0) + countHubMastered(progress?.hubRecords)
 
   return [
+    { label: '已掌握词', value: mastered },
     { label: '生词本', value: progress?.vocabNotebook.length ?? 0 },
     { label: '已掌握句子', value: progress?.sentencesMastered.length ?? 0 },
-    { label: '翻译练习', value: attempts },
-    { label: '目标考试', value: exam ?? '默认' }
+    { label: '翻译 / 目标', value: `${attempts}次 · ${exam ?? '默认'}` }
   ]
 })
 
@@ -116,6 +134,27 @@ function normalizeSettings(value: unknown): VocabSettings | null {
   return { bank, mode, autoSpeak: value.autoSpeak }
 }
 
+function readHubRecords(): Record<string, unknown> {
+  const records: Record<string, unknown> = {}
+  if (typeof window === 'undefined') return records
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i)
+      if (!key || !key.startsWith(HUB_PREFIX)) continue
+      const raw = window.localStorage.getItem(key)
+      if (raw === null) continue
+      try {
+        records[key] = JSON.parse(raw)
+      } catch {
+        records[key] = raw
+      }
+    }
+  } catch {
+    /* 隐私模式忽略 */
+  }
+  return records
+}
+
 function readProgress(): BackupProgress {
   const savedExam = readJSON<string | null>(EXAM_KEY, null)
   return {
@@ -124,7 +163,8 @@ function readProgress(): BackupProgress {
     sentencesMastered: readArray(MASTERED_KEY),
     translateStats: normalizeStats(readJSON<unknown>(STATS_KEY, null)),
     vocabNotebook: readArray(NOTEBOOK_KEY),
-    vocabSettings: normalizeSettings(readJSON<unknown>(SETTINGS_KEY, null))
+    vocabSettings: normalizeSettings(readJSON<unknown>(SETTINGS_KEY, null)),
+    hubRecords: readHubRecords()
   }
 }
 
@@ -170,7 +210,7 @@ function exportBackup() {
     const progress = readProgress()
     const backup: BackupFile = {
       app: 'english-study-hub',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       progress
     }
@@ -208,7 +248,7 @@ function validateBackup(raw: unknown): BackupProgress {
   const errors: string[] = []
   if (!isRecord(raw)) throw new Error('JSON 根节点必须是一个对象。')
   if (raw.app !== 'english-study-hub') errors.push('app 必须是 english-study-hub')
-  if (raw.version !== 1) errors.push('version 必须是 1')
+  if (raw.version !== 1 && raw.version !== 2) errors.push('version 必须是 1 或 2')
   if (typeof raw.exportedAt !== 'string' || Number.isNaN(Date.parse(raw.exportedAt))) {
     errors.push('exportedAt 必须是 ISO 时间字符串')
   }
@@ -287,6 +327,19 @@ function validateBackup(raw: unknown): BackupProgress {
     }
   }
 
+  let hubRecords: Record<string, unknown> = {}
+  if (progress.hubRecords !== undefined) {
+    if (!isRecord(progress.hubRecords)) {
+      errors.push('progress.hubRecords 必须是对象')
+    } else {
+      for (const [k, v] of Object.entries(progress.hubRecords)) {
+        if (k.startsWith(HUB_PREFIX)) {
+          hubRecords[k] = v
+        }
+      }
+    }
+  }
+
   if (errors.length > 0) {
     throw new Error(errors.join('；'))
   }
@@ -297,7 +350,8 @@ function validateBackup(raw: unknown): BackupProgress {
     sentencesMastered,
     translateStats: progress.translateStats as TranslateStats,
     vocabNotebook,
-    vocabSettings
+    vocabSettings,
+    hubRecords
   }
 }
 
@@ -312,6 +366,14 @@ function applyProgress(progress: BackupProgress) {
     [NOTEBOOK_KEY, progress.vocabNotebook],
     [SETTINGS_KEY, progress.vocabSettings]
   ]
+
+  if (progress.hubRecords) {
+    for (const [k, v] of Object.entries(progress.hubRecords)) {
+      if (k.startsWith(HUB_PREFIX)) {
+        entries.push([k, v])
+      }
+    }
+  }
 
   const previous = new Map<string, string | null>()
   for (const [key] of entries) previous.set(key, window.localStorage.getItem(key))
