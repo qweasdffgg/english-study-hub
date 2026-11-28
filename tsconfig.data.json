@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": []
+  },
+  "include": [
+    "docs/.vitepress/theme/data/words.ts",
+    "docs/.vitepress/theme/data/sentences.ts",
+    "docs/.vitepress/theme/data/translations.ts",
+    "docs/.vitepress/theme/data/exams.ts"
+  ]
+}

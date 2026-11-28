@@ -1,0 +1,29 @@
+{
+  "name": "english-study-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "全内置个人英语学习站：背单词、长难句、双向翻译、六级/考研资料",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "assets": "node scripts/scan-assets.mjs && node scripts/validate-data.mjs",
+    "sidebar": "node scripts/gen-sidebar.mjs",
+    "validate:data": "node scripts/validate-data.mjs",
+    "typecheck": "tsc -p tsconfig.data.json --noEmit",
+    "predev": "npm run assets && npm run sidebar",
+    "dev": "vitepress dev docs",
+    "docs:dev": "npm run dev",
+    "prebuild": "npm run assets && npm run sidebar && npm run typecheck",
+    "build": "vitepress build docs",
+    "docs:build": "npm run build",
+    "preview": "vitepress preview docs",
+    "docs:preview": "npm run preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.46"
+  }
+}

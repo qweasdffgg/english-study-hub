@@ -1,0 +1,92 @@
+[
+  {
+    "word": "sustainable",
+    "phonetic": "/səˈsteɪnəbl/",
+    "pos": "adj.",
+    "meaning": "可持续的；能长期维持的",
+    "example": "Cities are investing in sustainable transit systems to lower carbon emissions.",
+    "exampleZh": "各城市正投资建设可持续交通系统，以降低碳排放。",
+    "tags": ["六级高频", "环保"]
+  },
+  {
+    "word": "incentive",
+    "phonetic": "/ɪnˈsentɪv/",
+    "pos": "n.",
+    "meaning": "激励；刺激；动机",
+    "example": "Tax breaks provide a strong financial incentive for firms to adopt clean energy.",
+    "exampleZh": "税收减免为企业采用清洁能源提供了强有力的经济激励。",
+    "tags": ["六级高频", "经济"]
+  },
+  {
+    "word": "vulnerable",
+    "phonetic": "/ˈvʌlnərəbl/",
+    "pos": "adj.",
+    "meaning": "脆弱的；易受伤害的",
+    "example": "Coastal communities remain especially vulnerable to extreme weather events.",
+    "exampleZh": "沿海社区在极端天气事件面前依然尤为脆弱。",
+    "tags": ["六级高频", "阅读"]
+  },
+  {
+    "word": "alleviate",
+    "phonetic": "/əˈliːvieɪt/",
+    "pos": "v.",
+    "meaning": "缓解；减轻（痛苦或压力）",
+    "example": "Flexible working hours can help alleviate commuting stress during rush hour.",
+    "exampleZh": "弹性工作制有助于缓解高峰期通勤带来的压力。",
+    "tags": ["六级高频", "写作"]
+  },
+  {
+    "word": "scrutinize",
+    "phonetic": "/ˈskruːtənaɪz/",
+    "pos": "v.",
+    "meaning": "仔细审查；细查",
+    "example": "Regulators closely scrutinize how algorithms rank content for young users.",
+    "exampleZh": "监管机构严格审查算法向年轻用户排序推荐内容的方式。",
+    "tags": ["考研核心", "科技"]
+  },
+  {
+    "word": "ambiguity",
+    "phonetic": "/ˌæmbɪˈɡjuːəti/",
+    "pos": "n.",
+    "meaning": "模棱两可；含糊不清",
+    "example": "Clear contract language eliminates ambiguity and prevents costly disputes.",
+    "exampleZh": "清晰的合同措辞可以消除歧义，避免代价高昂的纠纷。",
+    "tags": ["考研核心", "学术"]
+  },
+  {
+    "word": "pragmatic",
+    "phonetic": "/præɡˈmætɪk/",
+    "pos": "adj.",
+    "meaning": "务实的；讲究实际的",
+    "example": "The committee took a pragmatic approach to balancing innovation with privacy.",
+    "exampleZh": "委员会采取了务实的方法来平衡创新与隐私保护。",
+    "tags": ["考研核心", "态度词"]
+  },
+  {
+    "word": "resilience",
+    "phonetic": "/rɪˈzɪliəns/",
+    "pos": "n.",
+    "meaning": "韧性；恢复力；适应力",
+    "example": "Supply chain resilience became a top priority for global manufacturers.",
+    "exampleZh": "供应链韧性已成为全球制造商的首要关切。",
+    "tags": ["六级高频", "商业"]
+  },
+  {
+    "word": "undermine",
+    "phonetic": "/ˌʌndəˈmaɪn/",
+    "pos": "v.",
+    "meaning": "逐渐削弱；破坏（信心、基础等）",
+    "example": "Spreading unverified claims can quickly undermine public trust in science.",
+    "exampleZh": "传播未经核实的说法会迅速削弱公众对科学的信任。",
+    "tags": ["考研核心", "写作"]
+  },
+  {
+    "word": "prevalent",
+    "phonetic": "/ˈprevələnt/",
+    "pos": "adj.",
+    "meaning": "普遍存在的；盛行的",
+    "example": "Short-form video learning has become increasingly prevalent among college students.",
+    "exampleZh": "短视频学习在大学生群体中变得越来越普遍。",
+    "tags": ["六级高频", "社会"]
+  }
+]
