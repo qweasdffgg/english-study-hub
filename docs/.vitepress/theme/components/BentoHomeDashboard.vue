@@ -7,6 +7,7 @@ import { sentenceStats } from '../data/sentences'
 import { translationStats } from '../data/translations'
 import { wordStats } from '../data/words'
 import { readJSON } from '../utils/storage'
+import { collectGlobalSrsStats } from '../utils/srs'
 import BilingualSearch from './BilingualSearch.vue'
 import ExamCountdown from './ExamCountdown.vue'
 
@@ -17,6 +18,7 @@ interface TranslateStat {
 
 const mounted = ref(false)
 const masteredWords = ref(0)
+const dueWords = ref(0)
 const reviewWords = ref(0)
 const translateAttempts = ref(0)
 const translateBest = ref(0)
@@ -50,27 +52,9 @@ const kaoyanCountdown = computed(() => daysUntil('kaoyan'))
 function collectLocalProgress(): void {
   if (typeof window === 'undefined') return
 
-  const masteredSet = new Set<string>()
-  const reviewSet = new Set<string>()
+  const { masteredSet, reviewSet, dueSet } = collectGlobalSrsStats(nowMs.value || Date.now())
 
-  // 1. 汇总新版 <VocabCard> 持久化记录（所有词库去重统计）
-  try {
-    for (let i = 0; i < window.localStorage.length; i += 1) {
-      const key = window.localStorage.key(i)
-      if (!key || !key.startsWith('english-study-hub:vocab-card:')) continue
-      const map = readJSON<Record<string, string>>(key, {})
-      for (const [word, status] of Object.entries(map)) {
-        const normalized = word.trim().toLowerCase()
-        if (!normalized) continue
-        if (status === 'mastered') masteredSet.add(normalized)
-        else if (status === 'review') reviewSet.add(normalized)
-      }
-    }
-  } catch {
-    /* 隐私模式忽略 */
-  }
-
-  // 2. 兼容旧版 <WordFlashcards> 与 <VocabTrainer> 记录
+  // 兼容旧版 <WordFlashcards> 与 <VocabTrainer> 记录
   const knownIds = readJSON<string[]>('english-studio:vocab-known', [])
   for (const id of knownIds) {
     const clean = id.replace(/^(cet6|kaoyan)-/i, '').toLowerCase()
@@ -80,10 +64,13 @@ function collectLocalProgress(): void {
   const notebookKeys = readJSON<string[]>('english-studio:vocab-trainer:notebook', [])
   for (const entryKey of notebookKeys) {
     const word = entryKey.split(':').pop()?.toLowerCase()
-    if (word && !masteredSet.has(word)) reviewSet.add(word)
+    if (word && !masteredSet.has(word)) {
+      reviewSet.add(word)
+      dueSet.add(word)
+    }
   }
 
-  // 3. 汇总翻译练习次数与最高贴合度
+  // 汇总翻译练习次数与最高贴合度
   const tStats = readJSON<Record<string, TranslateStat>>('english-studio:translate-stats', {})
   let attempts = 0
   let best = 0
@@ -94,6 +81,7 @@ function collectLocalProgress(): void {
 
   masteredWords.value = masteredSet.size
   reviewWords.value = reviewSet.size
+  dueWords.value = dueSet.size
   translateAttempts.value = attempts
   translateBest.value = best
 }
@@ -142,8 +130,10 @@ onMounted(() => {
       <!-- 卡片 2：本地学习进度统计（读取 localStorage） -->
       <article class="bento-card bento-card--progress bento-span-5">
         <div class="bento-card-head">
-          <span class="bento-eyebrow bento-eyebrow--soft">LOCAL PROGRESS</span>
-          <span class="bento-offline-dot">纯本地存储</span>
+          <span class="bento-eyebrow bento-eyebrow--soft">SRS PROGRESS</span>
+          <span class="bento-offline-dot" :class="{ 'is-due': mounted && dueWords > 0 }">
+            {{ mounted ? (dueWords > 0 ? `今日到期 ${dueWords} 词` : '今日复习已清空') : '遗忘曲线' }}
+          </span>
         </div>
 
         <div class="bento-progress-body">
@@ -172,8 +162,8 @@ onMounted(() => {
             </p>
             <div class="bento-mini-metrics">
               <div>
-                <span>待复习生词</span>
-                <strong>{{ mounted ? reviewWords : '--' }}</strong>
+                <span>今日到期</span>
+                <strong>{{ mounted ? `${dueWords} 词` : '--' }}</strong>
               </div>
               <div>
                 <span>翻译练习</span>
@@ -188,7 +178,12 @@ onMounted(() => {
         </div>
 
         <div class="bento-progress-foot">
-          <a :href="withBase('/vocab/card-drill')" class="bento-cta">继续刷词卡 →</a>
+          <a
+            :href="withBase(mounted && dueWords > 0 ? '/vocab/card-drill?filter=due' : '/vocab/card-drill')"
+            class="bento-cta"
+          >
+            {{ mounted && dueWords > 0 ? `立刻复习 ${dueWords} 词 →` : '开始今日刷词 →' }}
+          </a>
           <a :href="withBase('/guide/#备份与恢复学习进度')" class="bento-sub-link">备份进度</a>
         </div>
       </article>
@@ -420,11 +415,17 @@ onMounted(() => {
 /* 本地进度统计卡 */
 .bento-offline-dot {
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--study-ok-text);
   background: var(--study-ok-bg);
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
+}
+
+.bento-offline-dot.is-due {
+  color: var(--study-mark-text);
+  background: var(--study-mark-bg);
+  border: 1px solid var(--study-mark-border);
 }
 
 .bento-progress-body {

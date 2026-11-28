@@ -2,6 +2,15 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { readJSON, writeJSON } from '../utils/storage'
+import {
+  applySrsReview,
+  formatNextReviewLabel,
+  isRecordDue,
+  normalizeWordRecord,
+  type SrsWordRecord,
+  type StoredWordValue,
+  type WordStatus
+} from '../utils/srs'
 
 export interface VocabCardItem {
   word: string
@@ -20,7 +29,7 @@ export interface VocabCardItem {
 
 type StudyMode = 'flashcard' | 'dictation'
 type Accent = 'en-US' | 'en-GB'
-type WordStatus = 'mastered' | 'review'
+type FilterMode = 'all' | 'due' | 'review'
 
 const props = withDefaults(
   defineProps<{
@@ -51,12 +60,13 @@ const loadedItems = ref<VocabCardItem[]>([])
 
 const mode = ref<StudyMode>('flashcard')
 const accent = ref<Accent>(props.defaultAccent)
-const onlyReview = ref(false)
+const filterMode = ref<FilterMode>('all')
 const flipped = ref(false)
 const currentIndex = ref(0)
 const shuffleSeed = ref(0)
+const nowTs = ref(0)
 
-const statusMap = ref<Record<string, WordStatus>>({})
+const statusMap = ref<Record<string, StoredWordValue>>({})
 
 const spellInput = ref('')
 const spellSubmitted = ref(false)
@@ -85,8 +95,12 @@ function wordKey(item: VocabCardItem): string {
   return item.word.trim().toLowerCase()
 }
 
+function getRecord(item: VocabCardItem): SrsWordRecord | null {
+  return normalizeWordRecord(statusMap.value[wordKey(item)])
+}
+
 function getStatus(item: VocabCardItem): WordStatus | null {
-  return statusMap.value[wordKey(item)] ?? null
+  return getRecord(item)?.status ?? null
 }
 
 const masteredCount = computed(
@@ -95,14 +109,21 @@ const masteredCount = computed(
 const reviewCount = computed(
   () => rawEntries.value.filter((item) => getStatus(item) === 'review').length
 )
+const dueCount = computed(() =>
+  mounted.value
+    ? rawEntries.value.filter((item) => isRecordDue(getRecord(item), nowTs.value)).length
+    : 0
+)
 const masteryPercent = computed(() =>
   rawEntries.value.length ? Math.round((masteredCount.value / rawEntries.value.length) * 100) : 0
 )
 
 const deck = computed<VocabCardItem[]>(() => {
   let list = rawEntries.value
-  if (onlyReview.value) {
+  if (filterMode.value === 'review') {
     list = list.filter((item) => getStatus(item) === 'review')
+  } else if (filterMode.value === 'due') {
+    list = list.filter((item) => isRecordDue(getRecord(item), nowTs.value))
   }
   if (!shuffleSeed.value) return list
 
@@ -120,8 +141,12 @@ const deck = computed<VocabCardItem[]>(() => {
 })
 
 const current = computed<VocabCardItem | null>(() => deck.value[currentIndex.value] ?? null)
-const currentStatus = computed<WordStatus | null>(() =>
-  current.value ? getStatus(current.value) : null
+const currentRecord = computed<SrsWordRecord | null>(() =>
+  current.value ? getRecord(current.value) : null
+)
+const currentStatus = computed<WordStatus | null>(() => currentRecord.value?.status ?? null)
+const currentSrsLabel = computed(() =>
+  mounted.value ? formatNextReviewLabel(currentRecord.value, nowTs.value) : ''
 )
 const currentExampleZh = computed(
   () => current.value?.exampleZh || current.value?.exampleCn || ''
@@ -165,12 +190,21 @@ function persistStatus(): void {
 
 function setWordStatus(status: WordStatus): void {
   if (!current.value) return
+  const now = Date.now()
+  nowTs.value = now
   const key = wordKey(current.value)
-  statusMap.value = { ...statusMap.value, [key]: status }
-  persistStatus()
-  showToast(status === 'mastered' ? `已标记「${current.value.word}」为已掌握` : `已将「${current.value.word}」加入需复习`)
+  const prev = normalizeWordRecord(statusMap.value[key])
+  const { record, intervalDays } = applySrsReview(prev, status === 'mastered', now)
 
-  if (onlyReview.value && status === 'mastered') {
+  statusMap.value = { ...statusMap.value, [key]: record }
+  persistStatus()
+  showToast(
+    status === 'mastered'
+      ? `已掌握「${current.value.word}」，艾宾浩斯排期：${intervalDays} 天后复习`
+      : `已将「${current.value.word}」加入今日待复习（重置为 Lv.0）`
+  )
+
+  if ((filterMode.value === 'review' || filterMode.value === 'due') && status === 'mastered') {
     if (currentIndex.value >= deck.value.length) {
       currentIndex.value = Math.max(0, deck.value.length - 1)
     }
@@ -207,8 +241,8 @@ function switchMode(next: StudyMode): void {
   }
 }
 
-function toggleOnlyReview(): void {
-  onlyReview.value = !onlyReview.value
+function setFilterMode(next: FilterMode): void {
+  filterMode.value = filterMode.value === next ? 'all' : next
   currentIndex.value = 0
   resetCardInteraction()
 }
@@ -223,7 +257,7 @@ function shuffleDeck(): void {
 function resetProgress(): void {
   statusMap.value = {}
   persistStatus()
-  onlyReview.value = false
+  filterMode.value = 'all'
   currentIndex.value = 0
   resetCardInteraction()
   showToast('已清空本词表记忆记录')
@@ -243,18 +277,21 @@ function checkDictation(): void {
     return
   }
 
+  const now = Date.now()
+  nowTs.value = now
+  const key = wordKey(current.value)
+  const prev = normalizeWordRecord(statusMap.value[key])
+
   spellSubmitted.value = true
   if (typed === normalizedAnswer.value) {
     spellPassed.value = true
-    const key = wordKey(current.value)
-    if (statusMap.value[key] !== 'mastered') {
-      statusMap.value = { ...statusMap.value, [key]: 'mastered' }
-      persistStatus()
-    }
+    const { record } = applySrsReview(prev, true, now)
+    statusMap.value = { ...statusMap.value, [key]: record }
+    persistStatus()
   } else {
     spellPassed.value = false
-    const key = wordKey(current.value)
-    statusMap.value = { ...statusMap.value, [key]: 'review' }
+    const { record } = applySrsReview(prev, false, now)
+    statusMap.value = { ...statusMap.value, [key]: record }
     persistStatus()
   }
 }
@@ -380,7 +417,7 @@ watch(
   () => props.src,
   () => {
     if (mounted.value && props.src) {
-      statusMap.value = readJSON<Record<string, WordStatus>>(resolvedStorageKey.value, {})
+      statusMap.value = readJSON<Record<string, StoredWordValue>>(resolvedStorageKey.value, {})
       fetchJsonBank()
     }
   }
@@ -397,8 +434,17 @@ watch(
 
 onMounted(() => {
   mounted.value = true
+  nowTs.value = Date.now()
   speechSupported.value = 'speechSynthesis' in window
-  statusMap.value = readJSON<Record<string, WordStatus>>(resolvedStorageKey.value, {})
+  statusMap.value = readJSON<Record<string, StoredWordValue>>(resolvedStorageKey.value, {})
+
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('filter') === 'due') {
+    filterMode.value = 'due'
+  } else if (params.get('filter') === 'review') {
+    filterMode.value = 'review'
+  }
+
   if (props.src) {
     fetchJsonBank()
   }
@@ -424,7 +470,7 @@ onBeforeUnmount(() => {
 
       <div class="vc-stats" aria-live="polite">
         <span class="vc-pill vc-pill--ok">已掌握 {{ masteredCount }}</span>
-        <span class="vc-pill vc-pill--warn">需复习 {{ reviewCount }}</span>
+        <span class="vc-pill vc-pill--warn">今日到期 {{ dueCount }}</span>
         <span class="vc-pill">共 {{ rawEntries.length }} 词</span>
       </div>
     </header>
@@ -465,10 +511,19 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="vc-chip"
-          :class="{ 'is-filter-on': onlyReview }"
-          @click="toggleOnlyReview"
+          :class="{ 'is-filter-on': filterMode === 'due' }"
+          @click="setFilterMode('due')"
         >
-          {{ onlyReview ? '查看全部词' : `只看错题 (${reviewCount})` }}
+          {{ filterMode === 'due' ? '查看全部词' : `今日到期 (${dueCount})` }}
+        </button>
+
+        <button
+          type="button"
+          class="vc-chip"
+          :class="{ 'is-filter-on': filterMode === 'review' }"
+          @click="setFilterMode('review')"
+        >
+          {{ filterMode === 'review' ? '退出错词' : `错词 (${reviewCount})` }}
         </button>
 
         <button type="button" class="vc-chip" @click="shuffleDeck">乱序</button>
@@ -487,9 +542,10 @@ onBeforeUnmount(() => {
     <div v-else-if="loadError" class="vc-state vc-state--error">{{ loadError }}</div>
 
     <div v-else-if="!deck.length" class="vc-state">
-      <p v-if="onlyReview">当前没有标记为「需复习」的生词或错题，干得漂亮！</p>
+      <p v-if="filterMode === 'due'">本词表今日到期复习的单词已经全部清空，干得漂亮！</p>
+      <p v-else-if="filterMode === 'review'">当前没有标记为「需复习」的生词或错题！</p>
       <p v-else>当前词库为空，请通过 <code>src</code> 指定本地 JSON 路径或传入 <code>items</code> 数组。</p>
-      <button v-if="onlyReview" type="button" class="vc-btn vc-btn--primary" @click="toggleOnlyReview">
+      <button v-if="filterMode !== 'all'" type="button" class="vc-btn vc-btn--primary" @click="filterMode = 'all'">
         返回全部词表
       </button>
     </div>
@@ -511,8 +567,9 @@ onBeforeUnmount(() => {
           />
         </div>
         <span class="vc-mastery-pct">掌握 {{ masteryPercent }}%</span>
-        <span v-if="currentStatus === 'mastered'" class="vc-status-tag is-ok">已掌握</span>
-        <span v-else-if="currentStatus === 'review'" class="vc-status-tag is-warn">需复习</span>
+        <span v-if="currentSrsLabel" class="vc-status-tag" :class="currentStatus === 'mastered' && !isRecordDue(currentRecord, nowTs) ? 'is-ok' : 'is-warn'">
+          {{ currentSrsLabel }}
+        </span>
       </div>
 
       <!-- 模式一：闪卡翻转 -->
