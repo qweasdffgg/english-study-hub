@@ -1,5 +1,5 @@
 import { h } from 'vue'
-import type { Theme } from 'vitepress'
+import { withBase, type Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './custom.css'
 
@@ -42,5 +42,14 @@ export default {
     app.component('BiTranslate', BiTranslate)
     app.component('ResourceExplorer', ResourceExplorer)
     app.component('ProgressBackup', ProgressBackup)
+
+    // 生产环境客户端注册离线 Service Worker（SSR 安全，不影响 dev 热更新）
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register(withBase('/sw.js')).catch(() => {
+          /* 注册失败时静默降级为常规在线访问 */
+        })
+      })
+    }
   }
 } satisfies Theme

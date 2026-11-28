@@ -154,8 +154,13 @@ export default defineConfig({
 
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
-    ['link', { rel: 'apple-touch-icon', href: '/favicon.svg' }],
-    ['meta', { name: 'theme-color', content: '#2f5bd7' }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }],
+    ['link', { rel: 'manifest', href: '/manifest.webmanifest' }],
+    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#1e40af' }],
+    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#0b1120' }],
+    ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
+    ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' }],
+    ['meta', { name: 'apple-mobile-web-app-title', content: '英语自习室' }],
     ['meta', { name: 'format-detection', content: 'telephone=no' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: '英语自习室' }],
@@ -163,7 +168,7 @@ export default defineConfig({
       'meta',
       {
         property: 'og:description',
-        content: '背单词、长难句、双向翻译与六级/考研资料馆，全部内置在一个静态站点里。'
+        content: '背单词、长难句、双向翻译、写作训练与六级/考研资料馆，全部内置在一个纯静态站点里。'
       }
     ]
   ],

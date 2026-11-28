@@ -1,0 +1,26 @@
+{
+  "name": "英语自习室 · English Study Hub",
+  "short_name": "英语自习室",
+  "description": "纯静态全本地化的六级与考研英语备考站：遗忘曲线背词、双栏互译、长难句精读、写作训练与本地 PDF/听力随身听。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#1e40af",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/icons/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
