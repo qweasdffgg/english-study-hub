@@ -43,12 +43,17 @@ export default {
     app.component('ProgressBackup', ProgressBackup)
     app.component('WritingDrill', WritingDrill)
 
-    // 生产环境客户端注册离线 Service Worker（SSR 安全，不影响 dev 热更新）
+    // 生产环境客户端注册离线 Service Worker（SSR 安全，主动触发更新以便 iOS Safari 及时切换新 SW）
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register(withBase('/sw.js')).catch(() => {
-          /* 注册失败时静默降级为常规在线访问 */
-        })
+        navigator.serviceWorker
+          .register(withBase('/sw.js'))
+          .then((reg) => {
+            reg.update().catch(() => undefined)
+          })
+          .catch(() => {
+            /* 注册失败时静默降级为常规在线访问 */
+          })
       })
     }
   }

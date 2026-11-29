@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter, withBase } from 'vitepress'
+import { fetchJsonWithTimeout, resolveStaticAssetUrl } from '../utils/fetchJson'
 
 export interface BilingualEntry {
   id: string
@@ -25,16 +26,37 @@ interface IndexedEntry extends BilingualEntry {
   _meta: string
 }
 
-interface BilingualIndexPayload {
-  generatedAt: string
-  stats: {
-    total: number
-    vocab: number
-    sentence: number
-    note?: number
-  }
-  items: BilingualEntry[]
+type CompactIndexRow = [
+  number,
+  string,
+  string,
+  number,
+  number,
+  number[]?,
+  number?,
+  string?,
+  string?,
+  string?,
+  string?
+]
+
+interface BilingualIndexPayloadV1 {
+  v?: 1
+  generatedAt?: string
+  items?: BilingualEntry[]
 }
+
+interface BilingualIndexPayloadV2 {
+  v: 2
+  generatedAt?: string
+  u: string[]
+  s: string[]
+  t: string[]
+  p: string[]
+  r: CompactIndexRow[]
+}
+
+type BilingualIndexPayload = BilingualIndexPayloadV1 | BilingualIndexPayloadV2
 
 interface HighlightSegment {
   text: string
@@ -44,7 +66,120 @@ interface HighlightSegment {
 type FilterTab = 'all' | 'vocab' | 'sentence' | 'note'
 type Accent = 'en-US' | 'en-GB'
 
+const INDEX_ASSET_PATH = '/bilingual-index.json'
+const FETCH_TIMEOUT_MS = 10_000
+const SEARCH_DEBOUNCE_MS = 300
 const MAX_RENDER_RESULTS = 30
+
+const KIND_BY_CODE: ReadonlyArray<BilingualEntry['kind']> = ['vocab', 'sentence', 'note']
+
+/** 跨组件实例共享（顶栏与首页内联搜索框共享同一份已解析索引，避免重复拉取） */
+let sharedIndexedEntries: IndexedEntry[] | null = null
+
+/** 懒初始化中文分词器，严格 try/catch 兼容各版本 iOS Safari */
+let segmenterChecked = false
+let cachedZhSegmenter: { segment: (input: string) => Iterable<{ segment: string; isWordLike?: boolean }> } | null =
+  null
+
+function getZhSegmenter() {
+  if (segmenterChecked) return cachedZhSegmenter
+  segmenterChecked = true
+  try {
+    const intlAny = Intl as unknown as {
+      Segmenter?: new (
+        locale: string,
+        opts: { granularity: 'word' }
+      ) => { segment: (input: string) => Iterable<{ segment: string; isWordLike?: boolean }> }
+    }
+    if (typeof Intl !== 'undefined' && typeof intlAny.Segmenter === 'function') {
+      cachedZhSegmenter = new intlAny.Segmenter('zh-CN', { granularity: 'word' })
+    }
+  } catch {
+    cachedZhSegmenter = null
+  }
+  return cachedZhSegmenter
+}
+
+function toIndexedEntry(item: BilingualEntry): IndexedEntry {
+  const en = item.en || ''
+  const zh = item.zh || ''
+  const exampleEn = item.exampleEn || ''
+  const exampleZh = item.exampleZh || ''
+  const tags = Array.isArray(item.tags) ? item.tags : []
+  return {
+    ...item,
+    tags,
+    _en: en.toLowerCase(),
+    _zh: zh.toLowerCase(),
+    _exEn: exampleEn.toLowerCase(),
+    _exZh: exampleZh.toLowerCase(),
+    _meta: `${tags.join(' ')} ${item.sourceTitle || ''}`.toLowerCase()
+  }
+}
+
+function decodeIndexPayload(data: BilingualIndexPayload): IndexedEntry[] {
+  if (!data || typeof data !== 'object') {
+    throw new Error('索引数据结构无效（非 JSON 对象）')
+  }
+
+  if ('v' in data && data.v === 2 && Array.isArray((data as BilingualIndexPayloadV2).r)) {
+    const v2 = data as BilingualIndexPayloadV2
+    const urls = Array.isArray(v2.u) ? v2.u : []
+    const sources = Array.isArray(v2.s) ? v2.s : []
+    const tagsTable = Array.isArray(v2.t) ? v2.t : []
+    const poses = Array.isArray(v2.p) ? v2.p : []
+    const out: IndexedEntry[] = new Array(v2.r.length)
+
+    for (let i = 0; i < v2.r.length; i += 1) {
+      const row = v2.r[i]!
+      const kind = KIND_BY_CODE[row[0]] ?? 'vocab'
+      const en = row[1] || ''
+      const zh = row[2] || ''
+      const url = urls[row[3]] || '/'
+      const sourceTitle = sources[row[4]] || '英语自习室'
+      const rawTagIdxs = Array.isArray(row[5]) ? row[5] : []
+      const tags: string[] = []
+      for (let j = 0; j < rawTagIdxs.length; j += 1) {
+        const tag = tagsTable[rawTagIdxs[j]!]
+        if (tag) tags.push(tag)
+      }
+      const posIdx = typeof row[6] === 'number' ? row[6] : -1
+      const pos = posIdx >= 0 ? poses[posIdx] || '' : ''
+      const phonetic = row[7] || ''
+      const exampleEn = row[8] || ''
+      const exampleZh = row[9] || ''
+      const audio = row[10] || ''
+
+      out[i] = {
+        id: `b${i + 1}`,
+        kind,
+        en,
+        zh,
+        url,
+        sourceTitle,
+        tags,
+        pos: pos || undefined,
+        phonetic: phonetic || undefined,
+        exampleEn: exampleEn || undefined,
+        exampleZh: exampleZh || undefined,
+        audio: audio || undefined,
+        _en: en.toLowerCase(),
+        _zh: zh.toLowerCase(),
+        _exEn: exampleEn.toLowerCase(),
+        _exZh: exampleZh.toLowerCase(),
+        _meta: `${tags.join(' ')} ${sourceTitle}`.toLowerCase()
+      }
+    }
+    return out
+  }
+
+  const v1 = data as BilingualIndexPayloadV1
+  if (Array.isArray(v1.items)) {
+    return v1.items.map(toIndexedEntry)
+  }
+
+  throw new Error('索引缺少有效词条字段（v2.r 或 v1.items）')
+}
 
 const props = withDefaults(
   defineProps<{
@@ -62,8 +197,9 @@ const mounted = ref(false)
 const isOpen = ref(false)
 const loading = ref(false)
 const loadError = ref('')
-const entries = ref<IndexedEntry[]>([])
-const indexLoaded = ref(false)
+/** 使用 shallowRef 避免 Vue 3 对近万条索引对象做深度响应式代理，大幅降低 iOS Safari 内存与卡顿 */
+const entries = shallowRef<IndexedEntry[]>(sharedIndexedEntries ?? [])
+const indexLoaded = ref(Boolean(sharedIndexedEntries && sharedIndexedEntries.length > 0))
 
 const query = ref('')
 const debouncedQuery = ref('')
@@ -75,6 +211,8 @@ const speechSupported = ref(false)
 const inputRef = ref<HTMLInputElement | null>(null)
 let activeAudio: HTMLAudioElement | null = null
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
+let activeFetchController: AbortController | null = null
+let fetchSeq = 0
 
 watch(query, (val) => {
   if (debounceTimer) clearTimeout(debounceTimer)
@@ -84,8 +222,14 @@ watch(query, (val) => {
   }
   debounceTimer = setTimeout(() => {
     debouncedQuery.value = val
-  }, 110)
+  }, SEARCH_DEBOUNCE_MS)
 })
+
+function applyImmediateQuery(val: string): void {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  query.value = val
+  debouncedQuery.value = val
+}
 
 const trimmedQuery = computed(() => debouncedQuery.value.trim())
 
@@ -112,16 +256,20 @@ const queryTokens = computed<string[]>(() => {
   const parts = q.split(/\s+/).filter(Boolean)
   const tokens = new Set<string>(parts)
 
-  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
-    const seg = new Intl.Segmenter('zh-CN', { granularity: 'word' })
-    for (const part of parts) {
-      if (/[\u3400-\u4dbf\u4e00-\u9fff]/.test(part) && part.length > 2) {
-        for (const item of seg.segment(part)) {
-          if (item.isWordLike && item.segment.length >= 1) {
-            tokens.add(item.segment)
+  const seg = getZhSegmenter()
+  if (seg) {
+    try {
+      for (const part of parts) {
+        if (/[\u3400-\u4dbf\u4e00-\u9fff]/.test(part) && part.length > 2) {
+          for (const item of seg.segment(part)) {
+            if (item.isWordLike && item.segment.length >= 1) {
+              tokens.add(item.segment)
+            }
           }
         }
       }
+    } catch {
+      // iOS Safari 旧版分词降级为完整短语匹配
     }
   }
 
@@ -146,7 +294,8 @@ function scoreEntry(entry: IndexedEntry, qLower: string, tokens: string[]): numb
 
   if (score === 0 && tokens.length > 1) {
     let matchedTokens = 0
-    for (const tok of tokens) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      const tok = tokens[i]!
       if (
         entry._en.includes(tok) ||
         entry._zh.includes(tok) ||
@@ -165,12 +314,14 @@ function scoreEntry(entry: IndexedEntry, qLower: string, tokens: string[]): numb
 }
 
 const matchedAll = computed<IndexedEntry[]>(() => {
+  const list = entries.value
   const qLower = trimmedQuery.value.toLowerCase()
-  if (!qLower) return entries.value
+  if (!qLower) return list
 
   const tokens = queryTokens.value
   const scored: Array<{ entry: IndexedEntry; score: number }> = []
-  for (const entry of entries.value) {
+  for (let i = 0; i < list.length; i += 1) {
+    const entry = list[i]!
     const s = scoreEntry(entry, qLower, tokens)
     if (s > 0) scored.push({ entry, score: s })
   }
@@ -179,16 +330,18 @@ const matchedAll = computed<IndexedEntry[]>(() => {
 })
 
 const tabCounts = computed(() => {
+  const list = matchedAll.value
   let vocab = 0
   let sentence = 0
   let note = 0
-  for (const item of matchedAll.value) {
-    if (item.kind === 'vocab') vocab += 1
-    else if (item.kind === 'sentence') sentence += 1
+  for (let i = 0; i < list.length; i += 1) {
+    const k = list[i]!.kind
+    if (k === 'vocab') vocab += 1
+    else if (k === 'sentence') sentence += 1
     else note += 1
   }
   return {
-    all: matchedAll.value.length,
+    all: list.length,
     vocab,
     sentence,
     note
@@ -201,67 +354,128 @@ const filteredTotal = computed(() => {
 })
 
 const filteredResults = computed<IndexedEntry[]>(() => {
-  const base =
-    activeTab.value === 'all'
-      ? matchedAll.value
-      : matchedAll.value.filter((item) => item.kind === activeTab.value)
-  return base.slice(0, MAX_RENDER_RESULTS)
+  const list = matchedAll.value
+  if (activeTab.value === 'all') {
+    return list.slice(0, MAX_RENDER_RESULTS)
+  }
+  const out: IndexedEntry[] = []
+  for (let i = 0; i < list.length && out.length < MAX_RENDER_RESULTS; i += 1) {
+    if (list[i]!.kind === activeTab.value) {
+      out.push(list[i]!)
+    }
+  }
+  return out
 })
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-function highlightText(text: string): HighlightSegment[] {
-  if (!text) return []
+/** 每次查询仅编译一次基础标准正则（无后行断言等 Safari 兼容风险），避免列表渲染期重复构造 RegExp */
+const highlightMatcher = computed<{ regex: RegExp | null; lowerSet: Set<string> }>(() => {
   const q = trimmedQuery.value
-  if (!q) return [{ text, hit: false }]
+  if (!q) return { regex: null, lowerSet: new Set<string>() }
 
-  const patterns = Array.from(new Set([q, ...queryTokens.value]))
+  const rawPatterns = Array.from(new Set([q, ...queryTokens.value]))
     .filter((p) => p.length > 0)
     .sort((a, b) => b.length - a.length)
-    .map(escapeRegExp)
+    .slice(0, 12)
 
-  if (!patterns.length) return [{ text, hit: false }]
+  if (!rawPatterns.length) return { regex: null, lowerSet: new Set<string>() }
 
-  const regex = new RegExp(`(${patterns.join('|')})`, 'gi')
-  return text
-    .split(regex)
-    .filter(Boolean)
-    .map((part) => ({
-      text: part,
-      hit: patterns.some((p) => new RegExp(`^${p}$`, 'i').test(part))
-    }))
+  const lowerSet = new Set(rawPatterns.map((p) => p.toLowerCase()))
+  try {
+    const pattern = rawPatterns.map(escapeRegExp).join('|')
+    return { regex: new RegExp(`(${pattern})`, 'gi'), lowerSet }
+  } catch {
+    return { regex: null, lowerSet }
+  }
+})
+
+function highlightText(text: string): HighlightSegment[] {
+  if (!text) return []
+  const { regex, lowerSet } = highlightMatcher.value
+  if (!regex) return [{ text, hit: false }]
+
+  try {
+    const parts = text.split(regex)
+    const result: HighlightSegment[] = []
+    for (let i = 0; i < parts.length; i += 1) {
+      const part = parts[i]
+      if (!part) continue
+      result.push({
+        text: part,
+        hit: lowerSet.has(part.toLowerCase())
+      })
+    }
+    return result
+  } catch {
+    return [{ text, hit: false }]
+  }
 }
 
-async function ensureIndexLoaded(): Promise<void> {
-  if (indexLoaded.value || loading.value || typeof window === 'undefined') return
+async function ensureIndexLoaded(forceReload = false): Promise<void> {
+  if (typeof window === 'undefined') return
+
+  if (!forceReload && sharedIndexedEntries && sharedIndexedEntries.length > 0) {
+    entries.value = sharedIndexedEntries
+    indexLoaded.value = true
+    loadError.value = ''
+    loading.value = false
+    return
+  }
+
+  if (!forceReload && (indexLoaded.value || loading.value)) return
+
+  if (activeFetchController) {
+    activeFetchController.abort()
+    activeFetchController = null
+  }
+
+  const currentSeq = ++fetchSeq
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+  activeFetchController = controller
+
   loading.value = true
   loadError.value = ''
+
   try {
-    const res = await fetch(withBase('/bilingual-index.json'))
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const data = (await res.json()) as BilingualIndexPayload
-    const rawList = Array.isArray(data.items) ? data.items : []
-    entries.value = rawList.map((item) => ({
-      ...item,
-      _en: (item.en || '').toLowerCase(),
-      _zh: (item.zh || '').toLowerCase(),
-      _exEn: (item.exampleEn || '').toLowerCase(),
-      _exZh: (item.exampleZh || '').toLowerCase(),
-      _meta: `${(item.tags ?? []).join(' ')} ${item.sourceTitle || ''}`.toLowerCase()
-    }))
+    const { data, url } = await fetchJsonWithTimeout<BilingualIndexPayload>(INDEX_ASSET_PATH, {
+      timeoutMs: FETCH_TIMEOUT_MS,
+      signal: controller?.signal,
+      bustCache: forceReload
+    })
+
+    if (currentSeq !== fetchSeq) return
+
+    const decoded = decodeIndexPayload(data)
+    if (!decoded.length) {
+      throw new Error(`索引文件为空（路径：${url}），请重新构建站点。`)
+    }
+
+    sharedIndexedEntries = decoded
+    entries.value = decoded
     indexLoaded.value = true
+    loadError.value = ''
   } catch (err) {
-    loadError.value = `索引加载失败：${err instanceof Error ? err.message : '请重新构建站点'}`
+    if (currentSeq !== fetchSeq) return
+    if (err instanceof Error && err.name === 'AbortError') return
+
+    const detail = err instanceof Error ? err.message : String(err)
+    loadError.value = detail || `索引加载失败（路径：${resolveStaticAssetUrl(INDEX_ASSET_PATH)}）`
   } finally {
-    loading.value = false
+    if (currentSeq === fetchSeq) {
+      loading.value = false
+      if (activeFetchController === controller) {
+        activeFetchController = null
+      }
+    }
   }
 }
 
 function openModal(): void {
   isOpen.value = true
-  ensureIndexLoaded()
+  void ensureIndexLoaded(false)
   nextTick(() => {
     inputRef.value?.focus()
   })
@@ -319,7 +533,7 @@ function playEntryAudio(entry: BilingualEntry, speakExample = false): void {
   stopAudio()
 
   if (!speakExample && entry.audio) {
-    const src = entry.audio.startsWith('http') ? entry.audio : withBase(entry.audio)
+    const src = resolveStaticAssetUrl(entry.audio)
     const audio = new Audio(src)
     activeAudio = audio
     speakingId.value = targetId
@@ -374,6 +588,11 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopAudio()
   if (debounceTimer) clearTimeout(debounceTimer)
+  if (activeFetchController) {
+    activeFetchController.abort()
+    activeFetchController = null
+  }
+  loading.value = false
   if (typeof document !== 'undefined') {
     document.body.style.overflow = ''
   }
@@ -430,7 +649,7 @@ onBeforeUnmount(() => {
                 type="button"
                 class="bs-clear-btn"
                 aria-label="清空输入"
-                @click="query = ''"
+                @click="applyImmediateQuery('')"
               >
                 ✕
               </button>
@@ -506,15 +725,27 @@ onBeforeUnmount(() => {
               :key="word"
               type="button"
               class="bs-quick-chip"
-              @click="query = word"
+              @click="applyImmediateQuery(word)"
             >
               {{ word }}
             </button>
           </div>
 
           <div class="bs-body">
-            <div v-if="loading" class="bs-empty">正在加载本地双语索引…</div>
-            <div v-else-if="loadError" class="bs-empty bs-empty--err">{{ loadError }}</div>
+            <div v-if="loading" class="bs-empty">
+              <p>正在加载本地双语索引…</p>
+              <p class="bs-empty-sub">若超过 10 秒未响应将自动中止并提示原因</p>
+            </div>
+            <div v-else-if="loadError" class="bs-empty bs-empty--err" role="alert">
+              <p class="bs-err-msg">{{ loadError }}</p>
+              <button
+                type="button"
+                class="bs-retry-btn"
+                @click="ensureIndexLoaded(true)"
+              >
+                ↻ 重试加载索引
+              </button>
+            </div>
             <div v-else-if="!filteredResults.length" class="bs-empty">
               <p>未找到与「<strong>{{ trimmedQuery }}</strong>」匹配的双语词条或例句。</p>
               <p class="bs-empty-sub">可以试试更短的关键词，或切换回「全部」标签。</p>
@@ -1118,6 +1349,33 @@ onBeforeUnmount(() => {
 
 .bs-empty--err {
   color: var(--study-trap-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.bs-err-msg {
+  margin: 0;
+  max-width: 520px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.bs-retry-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-brand-1);
+  background: var(--vp-c-brand-1);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-retry-btn:hover {
+  opacity: 0.92;
 }
 
 .bs-empty-sub {
@@ -1154,6 +1412,8 @@ onBeforeUnmount(() => {
 
   .bs-modal {
     max-width: 100%;
+    height: 100vh;
+    max-height: 100vh;
     height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;

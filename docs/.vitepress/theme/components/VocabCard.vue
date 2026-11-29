@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { withBase } from 'vitepress'
+import { fetchJsonWithTimeout, resolveStaticAssetUrl } from '../utils/fetchJson'
 import { readJSON, writeJSON } from '../utils/storage'
 import {
   applySrsReview,
@@ -90,7 +91,8 @@ const loadError = ref('')
 
 const manifestBooks = ref<VocabBookMeta[]>([])
 const activeBookId = ref(props.defaultBook)
-const loadedBookItems = ref<VocabCardItem[]>([])
+/** 使用 shallowRef 避免对数千词条做深度响应式代理，保持 iPhone Safari 顺畅 */
+const loadedBookItems = shallowRef<VocabCardItem[]>([])
 const activeUnit = ref(1)
 
 const mode = ref<StudyMode>('flashcard')
@@ -114,6 +116,9 @@ const toast = ref('')
 
 let activeAudio: HTMLAudioElement | null = null
 let toastTimer: ReturnType<typeof setTimeout> | undefined
+let activeFetchController: AbortController | null = null
+let fetchSeq = 0
+const FETCH_TIMEOUT_MS = 10_000
 
 const activeBookMeta = computed<VocabBookMeta | null>(
   () => manifestBooks.value.find((b) => b.id === activeBookId.value) ?? manifestBooks.value[0] ?? null
@@ -456,39 +461,66 @@ function playPronunciation(textOverride?: string): void {
   speakWithTTS(current.value.word)
 }
 
-async function loadBookFromPath(path: string): Promise<void> {
+async function loadBookFromPath(path: string, forceReload = false): Promise<void> {
   loadError.value = ''
-  const cached = bookCache.get(path)
-  if (cached) {
-    loadedBookItems.value = cached
-    currentIndex.value = 0
-    resetCardInteraction()
-    return
+  const normalizedPath = resolveStaticAssetUrl(path)
+  if (!forceReload) {
+    const cached = bookCache.get(normalizedPath)
+    if (cached) {
+      loadedBookItems.value = cached
+      currentIndex.value = 0
+      resetCardInteraction()
+      return
+    }
   }
+
+  if (activeFetchController) {
+    activeFetchController.abort()
+    activeFetchController = null
+  }
+  const currentSeq = ++fetchSeq
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+  activeFetchController = controller
 
   loading.value = true
   try {
-    const res = await fetch(withBase(path))
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const data = (await res.json()) as unknown
-    if (!Array.isArray(data)) throw new Error('词库 JSON 格式无效')
+    const { data, url } = await fetchJsonWithTimeout<unknown>(normalizedPath, {
+      timeoutMs: FETCH_TIMEOUT_MS,
+      signal: controller?.signal,
+      bustCache: forceReload
+    })
+    if (currentSeq !== fetchSeq) return
+    if (!Array.isArray(data)) throw new Error(`词库 JSON 格式无效（路径：${url}）`)
     const valid = data.filter(
       (entry): entry is VocabCardItem =>
         Boolean(entry && typeof entry === 'object' && 'word' in entry && ('zh' in entry || 'meaning' in entry))
     )
-    bookCache.set(path, valid)
+    if (!valid.length) throw new Error(`词书内容为空（路径：${url}）`)
+    bookCache.set(normalizedPath, valid)
     loadedBookItems.value = valid
     currentIndex.value = 0
     resetCardInteraction()
   } catch (err) {
-    loadError.value = `无法加载词书 ${path}（${err instanceof Error ? err.message : '网络异常'}）`
+    if (currentSeq !== fetchSeq) return
+    if (err instanceof Error && err.name === 'AbortError') return
+    loadError.value =
+      err instanceof Error ? err.message : `无法加载词书 ${normalizedPath}（网络异常）`
     loadedBookItems.value = []
   } finally {
-    loading.value = false
+    if (currentSeq === fetchSeq) {
+      loading.value = false
+      if (activeFetchController === controller) {
+        activeFetchController = null
+      }
+    }
   }
 }
 
-async function selectBook(bookId: string, preferredUnit?: number): Promise<void> {
+async function selectBook(
+  bookId: string,
+  preferredUnit?: number,
+  forceReload = false
+): Promise<void> {
   const target = manifestBooks.value.find((b) => b.id === bookId) ?? manifestBooks.value[0]
   if (!target) return
   stopAudio()
@@ -498,7 +530,7 @@ async function selectBook(bookId: string, preferredUnit?: number): Promise<void>
     `english-study-hub:vocab-card:${target.id}`,
     {}
   )
-  await loadBookFromPath(target.path)
+  await loadBookFromPath(target.path, forceReload)
 
   const savedUnit = readJSON<number>(`english-study-hub:vocab-last-unit:${target.id}`, 1)
   const nextUnit = preferredUnit ?? savedUnit
@@ -506,13 +538,24 @@ async function selectBook(bookId: string, preferredUnit?: number): Promise<void>
   shuffleSeed.value = 0
 }
 
-async function loadManifestAndInit(): Promise<void> {
+async function loadManifestAndInit(forceReload = false): Promise<void> {
+  if (activeFetchController) {
+    activeFetchController.abort()
+    activeFetchController = null
+  }
+  const currentSeq = ++fetchSeq
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+  activeFetchController = controller
+
   loading.value = true
   loadError.value = ''
   try {
-    const res = await fetch(withBase('/vocab/manifest.json'))
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const manifest = (await res.json()) as VocabManifest
+    const { data: manifest } = await fetchJsonWithTimeout<VocabManifest>('/vocab/manifest.json', {
+      timeoutMs: FETCH_TIMEOUT_MS,
+      signal: controller?.signal,
+      bustCache: forceReload
+    })
+    if (currentSeq !== fetchSeq) return
     manifestBooks.value = Array.isArray(manifest.books) ? manifest.books : []
     if (!manifestBooks.value.length) {
       loadError.value = '未找到词书清单，请将 JSON 词书放入 docs/public/vocab/ 后重新构建。'
@@ -529,13 +572,33 @@ async function loadManifestAndInit(): Promise<void> {
       (queryBook && manifestBooks.value.some((b) => b.id === queryBook) ? queryBook : null) ||
       (manifestBooks.value.some((b) => b.id === savedBook) ? savedBook : manifestBooks.value[0]!.id)
 
-    await selectBook(initialBook, queryUnit > 0 ? queryUnit : undefined)
+    await selectBook(initialBook, queryUnit > 0 ? queryUnit : undefined, forceReload)
     if (queryFilter === 'due') filterMode.value = 'due'
     else if (queryFilter === 'review') filterMode.value = 'review'
   } catch (err) {
-    loadError.value = `无法加载词书清单（${err instanceof Error ? err.message : '请重新构建'}）`
+    if (currentSeq !== fetchSeq) return
+    if (err instanceof Error && err.name === 'AbortError') return
+    loadError.value =
+      err instanceof Error ? err.message : '无法加载词书清单（请检查网络或重新构建）'
   } finally {
-    loading.value = false
+    if (currentSeq === fetchSeq) {
+      loading.value = false
+      if (activeFetchController === controller) {
+        activeFetchController = null
+      }
+    }
+  }
+}
+
+function retryLoad(): void {
+  if (isMultiBookMode.value) {
+    if (manifestBooks.value.length && activeBookMeta.value) {
+      void selectBook(activeBookMeta.value.id, activeUnit.value, true)
+    } else {
+      void loadManifestAndInit(true)
+    }
+  } else if (props.src) {
+    void loadBookFromPath(props.src, true)
   }
 }
 
@@ -590,6 +653,11 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopAudio()
   if (toastTimer) clearTimeout(toastTimer)
+  if (activeFetchController) {
+    activeFetchController.abort()
+    activeFetchController = null
+  }
+  loading.value = false
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', onKeydown)
   }
@@ -705,8 +773,13 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-if="loading" class="vc-state">正在按需加载词书…</div>
-    <div v-else-if="loadError" class="vc-state vc-state--err">{{ loadError }}</div>
+    <div v-if="loading" class="vc-state">正在按需加载词书…（超时 10 秒自动中止）</div>
+    <div v-else-if="loadError" class="vc-state vc-state--err" role="alert">
+      <p>{{ loadError }}</p>
+      <button type="button" class="vc-btn vc-btn--primary" @click="retryLoad">
+        ↻ 重试加载
+      </button>
+    </div>
 
     <div v-else-if="!deck.length" class="vc-state">
       <p v-if="filterMode === 'due'">本词书今日到期的词已全部复习完毕。</p>

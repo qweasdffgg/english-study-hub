@@ -835,32 +835,80 @@ async function buildIndex() {
     })
   }
 
-  const items = Array.from(map.values()).map((item, idx) => {
-    const out = {
-      id: `b${idx + 1}`,
-      kind: item.kind,
-      en: item.en,
-      zh: item.zh,
-      sourceTitle: item.sourceTitle || '英语自习室',
-      url: item.url || '/'
+  const KIND_CODE = { vocab: 0, sentence: 1, note: 2 }
+  const urls = []
+  const urlMap = new Map()
+  const sources = []
+  const sourceMap = new Map()
+  const tags = []
+  const tagMap = new Map()
+  const poses = []
+  const posMap = new Map()
+
+  function intern(arr, idxMap, val) {
+    if (!val) return -1
+    let idx = idxMap.get(val)
+    if (idx === undefined) {
+      idx = arr.length
+      arr.push(val)
+      idxMap.set(val, idx)
     }
-    if (item.phonetic) out.phonetic = item.phonetic
-    if (item.pos) out.pos = item.pos
-    if (item.exampleEn) out.exampleEn = item.exampleEn
-    if (item.exampleZh) out.exampleZh = item.exampleZh
-    if (item.audio) out.audio = item.audio
-    if (item.tags?.length) out.tags = item.tags.slice(0, 4)
-    return out
+    return idx
+  }
+
+  let vocabTotal = 0
+  let sentenceTotal = 0
+  let noteTotal = 0
+
+  // v2 紧凑字典 + 行数组格式：大幅削减重复键名/URL/标签，降低 iOS Safari 移动端加载与解析耗时
+  // row = [kindCode, en, zh, urlIdx, srcIdx, tagIdxs?, posIdx?, phonetic?, exampleEn?, exampleZh?, audio?]
+  const rows = Array.from(map.values()).map((item) => {
+    const kindCode = KIND_CODE[item.kind] ?? 0
+    if (kindCode === 0) vocabTotal += 1
+    else if (kindCode === 1) sentenceTotal += 1
+    else noteTotal += 1
+
+    const urlIdx = intern(urls, urlMap, item.url || '/')
+    const srcIdx = intern(sources, sourceMap, item.sourceTitle || '英语自习室')
+    const tagIdxs = (item.tags ?? [])
+      .slice(0, 4)
+      .map((t) => intern(tags, tagMap, t))
+      .filter((i) => i >= 0)
+    const posIdx = intern(poses, posMap, item.pos || '')
+    const phonetic = item.phonetic || ''
+    const exampleEn = item.exampleEn && item.exampleEn !== item.en ? item.exampleEn : ''
+    const exampleZh = item.exampleZh && item.exampleZh !== item.zh ? item.exampleZh : ''
+    const audio = item.audio || ''
+
+    const row = [
+      kindCode,
+      item.en,
+      item.zh,
+      urlIdx,
+      srcIdx,
+      tagIdxs,
+      posIdx,
+      phonetic,
+      exampleEn,
+      exampleZh,
+      audio
+    ]
+    while (
+      row.length > 5 &&
+      (row[row.length - 1] === '' ||
+        row[row.length - 1] === -1 ||
+        (Array.isArray(row[row.length - 1]) && row[row.length - 1].length === 0))
+    ) {
+      row.pop()
+    }
+    return row
   })
 
-  const vocabTotal = items.filter((i) => i.kind === 'vocab').length
-  const sentenceTotal = items.filter((i) => i.kind === 'sentence').length
-  const noteTotal = items.filter((i) => i.kind === 'note').length
-
   const payload = {
+    v: 2,
     generatedAt: new Date().toISOString(),
     stats: {
-      total: items.length,
+      total: rows.length,
       vocab: vocabTotal,
       sentence: sentenceTotal,
       note: noteTotal,
@@ -873,16 +921,20 @@ async function buildIndex() {
         markdownNotes: mdNotesCount
       }
     },
-    items
+    u: urls,
+    s: sources,
+    t: tags,
+    p: poses,
+    r: rows
   }
 
   await mkdir(dirname(outFile), { recursive: true })
-  // 万级词条使用紧凑序列化，显著缩小静态体积并加速前端解析
-  await writeFile(outFile, JSON.stringify(payload), 'utf8')
+  const jsonText = JSON.stringify(payload)
+  await writeFile(outFile, jsonText, 'utf8')
 
-  const kb = Math.round(Buffer.byteLength(JSON.stringify(payload), 'utf8') / 1024)
+  const kb = Math.round(Buffer.byteLength(jsonText, 'utf8') / 1024)
   console.log(
-    `[bilingual-index] 共索引 ${items.length} 条（词汇 ${vocabTotal}，例句 ${sentenceTotal}，笔记 ${noteTotal}，${kb} KB） -> ${toPosix(relative(projectRoot, outFile))}`
+    `[bilingual-index] 共索引 ${rows.length} 条（词汇 ${vocabTotal}，例句 ${sentenceTotal}，笔记 ${noteTotal}，v2 紧凑格式 ${kb} KB） -> ${toPosix(relative(projectRoot, outFile))}`
   )
 }
 

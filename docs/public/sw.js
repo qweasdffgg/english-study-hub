@@ -1,11 +1,10 @@
 /**
- * 英语自习室 · 轻量级 PWA Service Worker（离线可读、不卡更新、兼容 iOS Safari 音频 Range 流）。
+ * 英语自习室 · 轻量级 PWA Service Worker（兼容 iOS Safari，杜绝大体积 JSON 流死锁）。
  */
-const CACHE_NAME = 'english-study-hub-v3'
+const CACHE_NAME = 'english-study-hub-v4'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
-  '/vocab/manifest.json',
   '/favicon.svg',
   '/logo.svg'
 ]
@@ -40,6 +39,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
+  // 关键修复：所有 JSON 索引与词书直通浏览器原生网络与 HTTP Cache-Control，
+  // 彻底规避 iOS Safari WebKit 对大响应体 res.clone() + cache.put() 的流死锁与 HTML 误兜底问题。
+  if (url.pathname.endsWith('.json')) return
+
   // 1. 带内容哈希的构建静态资源：缓存优先，离线秒开
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
@@ -49,7 +52,12 @@ self.addEventListener('fetch', (event) => {
           fetch(request).then((res) => {
             if (res && res.status === 200) {
               const copy = res.clone()
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+              event.waitUntil(
+                caches
+                  .open(CACHE_NAME)
+                  .then((cache) => cache.put(request, copy))
+                  .catch(() => undefined)
+              )
             }
             return res
           })
@@ -58,18 +66,19 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 2. HTML 导航与本地 JSON 词库/双语索引：网络优先，离线时平滑降级到缓存
-  if (
-    request.mode === 'navigate' ||
-    url.pathname.endsWith('.json') ||
-    url.pathname.endsWith('.html')
-  ) {
+  // 2. HTML 页面导航：网络优先，离线时平滑降级到缓存
+  if (request.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(request)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone()
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+            event.waitUntil(
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(request, copy))
+                .catch(() => undefined)
+            )
           }
           return res
         })
@@ -80,19 +89,30 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // 3. 图标与轻量静态文件：缓存优先后台刷新
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone()
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
-          }
-          return res
-        })
-        .catch(() => cached)
-      return cached || networkFetch
-    })
-  )
+  // 3. 轻量图标与清单：缓存优先后台刷新
+  if (
+    url.pathname.endsWith('.svg') ||
+    url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.webmanifest')
+  ) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone()
+              event.waitUntil(
+                caches
+                  .open(CACHE_NAME)
+                  .then((cache) => cache.put(request, copy))
+                  .catch(() => undefined)
+              )
+            }
+            return res
+          })
+          .catch(() => cached)
+        return cached || networkFetch
+      })
+    )
+  }
 })
