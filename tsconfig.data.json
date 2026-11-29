@@ -12,7 +12,6 @@
   },
   "include": [
     "docs/.vitepress/theme/env.d.ts",
-    "docs/.vitepress/theme/data/words.ts",
     "docs/.vitepress/theme/data/sentences.ts",
     "docs/.vitepress/theme/data/translations.ts",
     "docs/.vitepress/theme/data/exams.ts",

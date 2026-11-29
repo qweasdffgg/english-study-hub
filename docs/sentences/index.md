@@ -26,8 +26,5 @@ aside: false
 - [长难句拆解示例](/sentences/sample)：一条句子的完整拆解排版，可直接当笔记模板。
 - [拆句四步法](/sentences/method)：拿到任何句子都能套的流程。
 - [语法速查](/sentences/grammar)：从句、非谓语、倒装、强调的识别标志。
-- [双向翻译](/translate/)：把拆懂的句子真正译出来，检验理解是否准确。
-
-## 句子从哪来
-
-当前内置 10 条仿真长难句，覆盖主语从句、表语从句、倒装、强调句、独立主格、省略关系词等高频结构。要补充自己的句子，编辑 `docs/.vitepress/theme/data/sentences.ts`，按 `LongSentence` 的字段追加即可。
+- [考研长难句精析（24 句）](/kaoyan/sentences/attributive)：按定语从句、名词性从句、非谓语、倒装四类专项突破。
+- [翻译训练](/translate/)：把拆懂的句子真正译出来，检验理解是否准确。

@@ -62,3 +62,23 @@ order: 1
   ]"
   :sample-essay="`Dear Professor Smith,\n\nI am writing to extend my sincerest apology for having to cancel our scheduled meeting tomorrow afternoon to discuss my graduation thesis.\n\nUnfortunately, an urgent family matter has unexpectedly arisen that requires my immediate return home. I truly regret any inconvenience this last-minute change may cause. To make up for this, I would be grateful if we could reschedule our appointment for either Thursday afternoon or Friday morning—or any other time that fits your schedule.\n\nThank you very much for your patience and understanding. I look forward to your reply.\n\nYours sincerely,\nLi Ming`"
 />
+
+## 加练 · 给图书馆馆长的建议信
+
+<WritingDrill
+  exam="kaoyan-partA"
+  title="考研小作文 · 给图书馆馆长的自习室改进建议信"
+  storage-key="kaoyan-parta-library"
+  prompt="Directions: Suppose you are a university student. Write a letter to the head librarian suggesting ways to improve the study environment in the campus library during exam season. You should write about 100 words neatly."
+  :outline="[
+    '称呼与首段：礼貌问候，肯定图书馆的服务，说明写信旨在就考试季自习环境提出两点建议。',
+    '主体段：建议一（延长开放时间并引入线上预约座位，减少占座）；建议二（划分静音阅读区与轻声讨论区）。',
+    '结尾段：表达感谢与期待，规范落款（Yours sincerely, Li Ming）。'
+  ]"
+  :upgraded-expressions="[
+    'give some advice｜put forward two constructive suggestions｜应用文高分动宾',
+    'many students go there｜the library experiences peak demand｜书面化表达',
+    'solve the problem｜alleviate seat shortages｜alleviate 精准地道'
+  ]"
+  :sample-essay="`Dear Head Librarian,\n\nAs a regular visitor to the campus library, I deeply appreciate the supportive study atmosphere your team provides. With final exams approaching, I am writing to put forward two constructive suggestions to further improve our reading experience.\n\nFirst, introducing an online seat-reservation system could effectively alleviate seat shortages and prevent unattended belongings from occupying desks for hours. Second, designating clearly separated quiet zones and discussion rooms would allow students preparing for group projects to collaborate without disturbing those engaged in silent review.\n\nI sincerely hope these proposals will prove helpful. Thank you for your time and consideration.\n\nYours sincerely,\nLi Ming`"
+/>

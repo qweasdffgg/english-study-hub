@@ -121,4 +121,4 @@ pageClass: sentence-sample
 - [长难句精读卡片](/sentences/)：内置 10 条仿真长难句，可逐条展开结构。
 - [拆句四步法](/sentences/method)：把上面的动作固化成流程。
 - [语法速查](/sentences/grammar)：从句、非谓语、倒装、强调的识别标志。
-- [翻译自测示例](/translation/cet6-sample)：把拆懂的句子真正译出来，提交后对照参考译文。
+- [翻译训练](/translate/)：把拆懂的句子真正译出来，提交后对照参考译文。

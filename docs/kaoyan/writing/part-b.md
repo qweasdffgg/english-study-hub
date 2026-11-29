@@ -57,3 +57,23 @@ order: 2
   ]"
   :sample-essay="`As is vividly depicted in the drawing, a young hiker pauses halfway up a steep mountain trail, catching his breath while gazing at a wooden signpost that reads, 'Every steady step brings the summit closer.' Simple as the scene appears, it conveys a timeless truth: perseverance and incremental progress are the true keys to overcoming daunting goals.\n\nTwo reasons explain why this message resonates so deeply today. First and foremost, worthwhile achievements—whether mastering an academic discipline or advancing scientific research—rarely emerge overnight; rather, they are the cumulative reward of steady daily effort. Equally important, when confronted with an intimidating distance ahead, breaking a grand objective into manageable steps alleviates anxiety and prevents us from faltering midway through a demanding journey.\n\nIn an era obsessed with instant gratification, this cartoon serves as a timely reminder for young people. Instead of seeking shortcuts or losing heart at temporary plateaus, we should anchor ourselves in patience and keep moving forward—for every disciplined step we take today quietly shapes tomorrow's summit.`"
 />
+
+## 加练 · 跨学科选修趋势（图表作文）
+
+<WritingDrill
+  exam="kaoyan-partB"
+  title="考研大作文 · 高校毕业生跨学科选修趋势分析"
+  storage-key="kaoyan-partb-interdisciplinary"
+  prompt="Directions: Write an essay based on a chart showing that the proportion of university students taking interdisciplinary courses rose steadily from 28% in 2019 to 64% in 2025. You should: 1) interpret the chart, and 2) give your comments. (160–200 words)"
+  :outline="[
+    '首段（数据描述）：概括图表主趋势——2019 至 2025 年高校跨学科选修比例由 28% 稳步攀升至 64%，增长逾一倍。',
+    '主体段（原因剖析）：① 职场对复合型人才（versatile talents）的需求；② 高校打破院系壁垒、提供数字化交叉课程。',
+    '尾段（趋势预判与建议）：肯定该趋势的积极意义，同时提醒学生兼顾专业深度与跨学科广度。'
+  ]"
+  :upgraded-expressions="[
+    'go up fast｜witness a steady surge / more than double｜图表作文必背动态动词',
+    'the main reason is｜two underlying factors account for this remarkable shift｜高分因果衔接',
+    'complex problems｜multifaceted real-world challenges｜考研高分形容词'
+  ]"
+  :sample-essay="`As is vividly illustrated in the chart, the proportion of university students enrolling in interdisciplinary courses has witnessed a steady surge over the past six years, climbing from 28% in 2019 to 64% in 2025—more than doubling in a relatively short span.\n\nTwo underlying factors largely account for this remarkable shift. First and foremost, rapid technological and industrial transformation has rendered single-discipline knowledge insufficient for tackling multifaceted real-world challenges, prompting employers to favor versatile graduates who bridge fields such as data science, economics, and humanities. Equally important, universities have actively dismantled rigid departmental boundaries, offering flexible minor programs and digital courses that make cross-disciplinary exploration far more accessible.\n\nOverall, this upward trajectory reflects a healthy evolution in higher education. While expanding intellectual breadth is undoubtedly rewarding, students should still anchor themselves in solid foundational expertise so that interdisciplinary study truly amplifies their long-term competitiveness.`"
+/>

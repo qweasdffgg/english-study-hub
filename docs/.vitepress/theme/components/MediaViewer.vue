@@ -176,121 +176,75 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="mv-shell" aria-label="本地学习资料阅读与听力播放器">
-    <!-- 纯文本页尚未放入可选 PDF/音频时，只渲染极简一行挂载提示，不打断正文阅读 -->
-    <div
-      v-if="(pdfSrc || audioSrc) && !pdfExistsInManifest && !audioExistsInManifest"
-      class="mv-pending-bar"
-    >
-      <span class="mv-file-status is-pending">可选媒体挂载</span>
-      <span class="mv-pending-text">
-        将本地
-        <code v-if="pdfSrc">docs/public{{ pdfSrc }}</code>
-        <template v-if="pdfSrc && audioSrc"> 或 </template>
-        <code v-if="audioSrc">docs/public{{ audioSrc }}</code>
-        放入仓库并重新构建，即可在此直接预览 PDF 与倍速精听。
-      </span>
+  <section
+    v-if="pdfExistsInManifest || audioExistsInManifest"
+    class="mv-shell"
+    aria-label="真题 PDF 阅读与听力播放器"
+  >
+    <!-- PDF 资料阅读模块（仅在文件真实存在时渲染，学习者不会看到占位提示） -->
+    <div v-if="pdfSrc && pdfExistsInManifest" class="mv-pdf-card">
+      <header class="mv-pdf-head">
+        <div class="mv-pdf-title-wrap">
+          <span class="mv-badge">PDF</span>
+          <h4 class="mv-pdf-title">{{ pdfTitle }}</h4>
+        </div>
+
+        <div class="mv-pdf-actions">
+          <a
+            :href="pdfUrl"
+            target="_blank"
+            rel="noopener"
+            class="mv-action-btn mv-action-btn--primary"
+          >
+            ↗ 全屏打开
+          </a>
+          <a :href="pdfUrl" download class="mv-action-btn">
+            ⬇ 下载 PDF
+          </a>
+          <button
+            type="button"
+            class="mv-action-btn mv-action-btn--ghost"
+            @click="showInlinePdf = !showInlinePdf"
+          >
+            {{ showInlinePdf ? '收起预览' : '页内预览' }}
+          </button>
+        </div>
+      </header>
+
+      <div v-if="mounted && isMobile && !showInlinePdf" class="mv-mobile-pdf-banner">
+        <p>手机上用系统阅读器全屏打开，滑动缩放更流畅。</p>
+      </div>
+
+      <div v-if="showInlinePdf" class="mv-iframe-wrap" :style="{ height }">
+        <iframe
+          :src="`${pdfUrl}#view=FitH`"
+          :title="pdfTitle"
+          class="mv-iframe"
+          loading="lazy"
+        />
+      </div>
     </div>
 
-    <template v-else>
-      <!-- PDF 资料阅读模块 -->
-      <div v-if="pdfSrc" class="mv-pdf-card">
-        <header class="mv-pdf-head">
-          <div class="mv-pdf-title-wrap">
-            <span class="mv-badge">PDF 讲义</span>
-            <h4 class="mv-pdf-title">{{ pdfTitle }}</h4>
-            <span class="mv-file-status" :class="pdfExistsInManifest ? 'is-ready' : 'is-pending'">
-              {{ pdfExistsInManifest ? '本地文件就绪' : '待放入本地文件' }}
-            </span>
-          </div>
-
-          <div v-if="pdfExistsInManifest" class="mv-pdf-actions">
-            <a
-              :href="pdfUrl"
-              target="_blank"
-              rel="noopener"
-              class="mv-action-btn mv-action-btn--primary"
-            >
-              ↗ 新标签页全屏打开
-            </a>
-            <a :href="pdfUrl" download class="mv-action-btn">
-              ⬇ 下载 PDF
-            </a>
-            <button
-              type="button"
-              class="mv-action-btn mv-action-btn--ghost"
-              @click="showInlinePdf = !showInlinePdf"
-            >
-              {{ showInlinePdf ? '收起预览' : '内嵌预览' }}
-            </button>
-          </div>
-        </header>
-
-        <div v-if="!pdfExistsInManifest" class="mv-placeholder">
-          <p>
-            尚未在本地仓库检测到 <code>docs/public{{ pdfSrc }}</code>。
-          </p>
-          <p class="mv-placeholder-sub">
-            请将对应的 PDF 讲义放入该路径后重新运行 <code>npm run docs:build</code>（或重启开发服务器），即可直接在线预览与下载。
-          </p>
-        </div>
-
-        <template v-else>
-          <div v-if="mounted && isMobile && !showInlinePdf" class="mv-mobile-pdf-banner">
-            <p>移动端（特别是 iPhone Safari）推荐使用系统原生全屏阅读器打开 PDF，滑动缩放更流畅。</p>
-            <div class="mv-mobile-pdf-btns">
-              <a
-                :href="pdfUrl"
-                target="_blank"
-                rel="noopener"
-                class="mv-action-btn mv-action-btn--primary"
-              >
-                全屏打开 PDF
-              </a>
-              <button type="button" class="mv-action-btn" @click="showInlinePdf = true">
-                页内嵌入查看
-              </button>
-            </div>
-          </div>
-
-          <div v-if="showInlinePdf" class="mv-iframe-wrap" :style="{ height }">
-            <iframe
-              :src="`${pdfUrl}#view=FitH`"
-              :title="pdfTitle"
-              class="mv-iframe"
-              loading="lazy"
-            />
-          </div>
-        </template>
+    <!-- 听力音频模块：正文入口 + 轻量级吸底播放器 -->
+    <div v-if="audioSrc && audioExistsInManifest" class="mv-audio-anchor">
+      <div class="mv-audio-anchor-info">
+        <span class="mv-badge mv-badge--audio">听力</span>
+        <strong>{{ audioTitle }}</strong>
       </div>
-
-      <!-- 本地听力音频模块：正文占位提示 + 轻量级吸底播放器 -->
-      <div v-if="audioSrc" class="mv-audio-anchor">
-        <div class="mv-audio-anchor-info">
-          <span class="mv-badge mv-badge--audio">LISTENING MP3</span>
-          <strong>{{ audioTitle }}</strong>
-          <span class="mv-file-status" :class="audioExistsInManifest ? 'is-ready' : 'is-pending'">
-            {{ audioExistsInManifest ? '本地音频就绪' : '待放入本地文件' }}
-          </span>
-        </div>
-        <p v-if="!audioExistsInManifest" class="mv-audio-hint">
-          将音频放入 <code>docs/public{{ audioSrc }}</code> 后即可在下方吸底播放器中倍速精听（支持 0.8x / 1.0x / 1.25x 与 ±5 秒快进/快退）。
-        </p>
-        <div v-else class="mv-audio-inline-controls">
-          <button type="button" class="mv-action-btn mv-action-btn--primary" @click="togglePlay">
-            {{ isPlaying ? '⏸ 暂停播放' : '▶ 开始播放听力' }}
-          </button>
-          <button
-            v-if="stickyAudio && playerMinimized"
-            type="button"
-            class="mv-action-btn"
-            @click="playerMinimized = false"
-          >
-            展开吸底控制条
-          </button>
-        </div>
+      <div class="mv-audio-inline-controls">
+        <button type="button" class="mv-action-btn mv-action-btn--primary" @click="togglePlay">
+          {{ isPlaying ? '⏸ 暂停播放' : '▶ 开始播放听力' }}
+        </button>
+        <button
+          v-if="stickyAudio && playerMinimized"
+          type="button"
+          class="mv-action-btn"
+          @click="playerMinimized = false"
+        >
+          展开播放条
+        </button>
       </div>
-    </template>
+    </div>
 
     <!-- 隐藏的原生 audio 节点（仅文件存在时挂载，避免 404 请求） -->
     <audio
@@ -453,26 +407,8 @@ onBeforeUnmount(() => {
   line-height: 1.3;
 }
 
-.mv-file-status {
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.mv-file-status.is-ready {
-  background: var(--study-ok-bg);
-  color: var(--study-ok-text);
-}
-
-.mv-file-status.is-pending {
-  background: var(--study-mark-bg);
-  color: var(--study-mark-text);
-}
-
 .mv-pdf-actions,
-.mv-audio-inline-controls,
-.mv-mobile-pdf-btns {
+.mv-audio-inline-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -510,9 +446,8 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-2) !important;
 }
 
-.mv-placeholder,
 .mv-mobile-pdf-banner {
-  padding: 16px;
+  padding: 14px 16px;
   border-radius: 12px;
   background: var(--vp-c-bg);
   border: 1px dashed var(--vp-c-divider);
@@ -520,35 +455,10 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-2);
 }
 
-.mv-pending-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--vp-c-bg-soft);
-  border: 1px dashed var(--vp-c-divider);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--vp-c-text-2);
-}
-
-.mv-pending-text code {
-  font-size: 12px;
-}
-
-.mv-placeholder p,
 .mv-mobile-pdf-banner p {
-  margin: 0 0 8px !important;
+  margin: 0 !important;
   font-size: 14px !important;
   line-height: 1.7 !important;
-}
-
-.mv-placeholder-sub {
-  margin-bottom: 0 !important;
-  font-size: 13px !important;
-  color: var(--vp-c-text-3);
 }
 
 .mv-iframe-wrap {
@@ -564,12 +474,6 @@ onBeforeUnmount(() => {
   height: 100%;
   border: 0;
   display: block;
-}
-
-.mv-audio-hint {
-  margin: 10px 0 0 !important;
-  font-size: 13.5px !important;
-  color: var(--vp-c-text-2);
 }
 
 .mv-audio-inline-controls {
@@ -733,18 +637,6 @@ onBeforeUnmount(() => {
 
   .mv-pdf-actions .mv-action-btn--primary {
     grid-column: 1 / -1;
-  }
-
-  .mv-mobile-pdf-btns {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-  }
-
-  .mv-mobile-pdf-btns .mv-action-btn {
-    width: 100%;
-    min-height: 44px;
   }
 
   .mv-sticky-controls {

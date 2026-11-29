@@ -77,7 +77,7 @@ npm run preview    # 本地预览构建产物
 
 | 数据 | 文件 | 追加到 |
 | --- | --- | --- |
-| 单词 | `docs/.vitepress/theme/data/words.ts` | `words` 数组 |
+| 单词书 | `docs/public/vocab/*.json`（或 `npm run vocab:csv`） | JSON 数组，构建时自动切分 100 词分片 |
 | 长难句 | `docs/.vitepress/theme/data/sentences.ts` | `sentences` 数组 |
 | 翻译题 | `docs/.vitepress/theme/data/translations.ts` | `translations` 数组 |
 | 考试日期 | `docs/.vitepress/theme/data/exams.ts` | `exams` 数组 |

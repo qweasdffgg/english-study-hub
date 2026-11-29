@@ -33,8 +33,8 @@ const SECTIONS = [
     route: '/vocab/',
     dirs: ['vocab'],
     text: '背单词',
-    indexLabel: '经典词卡',
-    priority: ['card-drill.md', 'cet6.md', 'kaoyan.md', 'index.md', 'method.md']
+    indexLabel: '背单词',
+    priority: ['card-drill.md', 'method.md']
   },
   {
     route: '/sentences/',
@@ -45,18 +45,17 @@ const SECTIONS = [
   },
   {
     route: '/translate/',
-    extraRoutes: ['/translation/'],
-    dirs: ['translate', 'translation'],
+    dirs: ['translate'],
     text: '翻译',
-    indexLabel: '短句快练',
-    priority: ['translate/drill.md', 'translate/index.md', 'translation/cet6-sample.md', 'translate/notes.md']
+    indexLabel: '翻译训练',
+    priority: ['index.md', 'notes.md']
   },
   {
     route: '/writing/',
     dirs: ['writing'],
     text: '写作',
-    indexLabel: '写作总览',
-    priority: ['index.md', 'cet6.md', 'kaoyan.md']
+    indexLabel: '限时写作',
+    priority: ['index.md']
   },
   {
     route: '/cet6/',
@@ -76,8 +75,8 @@ const SECTIONS = [
     route: '/guide/',
     dirs: ['guide'],
     text: '指南与备份',
-    indexLabel: '使用指南',
-    priority: ['index.md', 'maintenance.md']
+    indexLabel: '使用指南与进度备份',
+    priority: ['index.md']
   }
 ]
 

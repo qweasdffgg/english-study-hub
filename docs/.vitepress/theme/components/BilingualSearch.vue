@@ -985,7 +985,13 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="bs-subbar-right">
-              <span class="bs-dir-badge" :class="`is-${queryDirection}`">{{ directionLabel }}</span>
+              <span
+                v-if="queryDirection !== 'idle'"
+                class="bs-dir-badge"
+                :class="`is-${queryDirection}`"
+              >
+                {{ directionLabel }}
+              </span>
               <button
                 type="button"
                 class="bs-accent-btn"
@@ -1012,8 +1018,7 @@ onBeforeUnmount(() => {
 
           <div class="bs-body" @touchmove.passive="dismissMobileKeyboard">
             <div v-if="loading" class="bs-empty">
-              <p>正在加载核心双语索引…</p>
-              <p class="bs-empty-sub">若超过 10 秒未响应将自动中止并提示原因</p>
+              <p>正在加载词典…</p>
             </div>
             <div v-else-if="loadError" class="bs-empty bs-empty--err" role="alert">
               <p class="bs-err-msg">{{ loadError }}</p>
@@ -1062,10 +1067,6 @@ onBeforeUnmount(() => {
                   </button>
                 </div>
               </div>
-
-              <p class="bs-idle-hint">
-                支持中英双向检索 · 词汇例句按需从 100 词超轻分片加载，零流量浪费。
-              </p>
             </div>
             <div v-else-if="!filteredResults.length" class="bs-empty">
               <p>未找到与「<strong>{{ trimmedQuery }}</strong>」匹配的双语词条或例句。</p>
@@ -1173,9 +1174,9 @@ onBeforeUnmount(() => {
                   >
                     {{
                       loadingExampleId === item.id
-                        ? '正在加载分片例句…'
+                        ? '加载中…'
                         : exampleErrorId === item.id
-                          ? '↻ 例句加载失败，点击重试'
+                          ? '↻ 加载失败，点击重试'
                           : '查看例句'
                     }}
                   </button>
@@ -1194,14 +1195,13 @@ onBeforeUnmount(() => {
           <footer class="bs-modal-foot">
             <span class="bs-foot-status">
               <template v-if="trimmedQuery && filteredTotal > MAX_RENDER_RESULTS">
-                显示最匹配的前 {{ MAX_RENDER_RESULTS }} 条（共命中 {{ filteredTotal }} 条）
+                显示前 {{ MAX_RENDER_RESULTS }} 条（共 {{ filteredTotal }} 条）
               </template>
-              <template v-else-if="indexTier === 'lite'">
-                核心词库 {{ entries.length }} 条已就绪
-                <template v-if="fullLoading"> · 后台同步全库 {{ fullTotalCount || '' }} 条…</template>
+              <template v-else-if="indexTier === 'lite' && fullLoading">
+                正在同步完整词库…
               </template>
               <template v-else>
-                本地全库索引 · 共 {{ entries.length }} 条
+                共 {{ entries.length }} 条词句
               </template>
               <button
                 v-if="indexTier === 'lite' && fullError && !fullLoading"
@@ -1209,7 +1209,7 @@ onBeforeUnmount(() => {
                 class="bs-foot-retry"
                 @click="loadFullIndexInBackground(true)"
               >
-                补全全库重试
+                加载完整词库
               </button>
             </span>
             <span class="bs-foot-hint">快捷键 <code>Alt + S</code> / <code>Esc</code></span>

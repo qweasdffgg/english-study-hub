@@ -12,18 +12,6 @@ export const sidebar: DefaultTheme.Sidebar = {
           "link": "/vocab/card-drill"
         },
         {
-          "text": "六级核心词",
-          "link": "/vocab/cet6"
-        },
-        {
-          "text": "考研核心词",
-          "link": "/vocab/kaoyan"
-        },
-        {
-          "text": "经典词卡",
-          "link": "/vocab/"
-        },
-        {
           "text": "背词方法",
           "link": "/vocab/method"
         }
@@ -58,39 +46,8 @@ export const sidebar: DefaultTheme.Sidebar = {
       "text": "翻译",
       "items": [
         {
-          "text": "双栏互译实战",
-          "link": "/translate/drill"
-        },
-        {
-          "text": "短句快练",
+          "text": "翻译训练",
           "link": "/translate/"
-        },
-        {
-          "text": "翻译自测示例",
-          "link": "/translation/cet6-sample"
-        },
-        {
-          "text": "翻译笔记",
-          "link": "/translate/notes"
-        }
-      ]
-    }
-  ],
-  "/translation/": [
-    {
-      "text": "翻译",
-      "items": [
-        {
-          "text": "双栏互译实战",
-          "link": "/translate/drill"
-        },
-        {
-          "text": "短句快练",
-          "link": "/translate/"
-        },
-        {
-          "text": "翻译自测示例",
-          "link": "/translation/cet6-sample"
         },
         {
           "text": "翻译笔记",
@@ -104,16 +61,8 @@ export const sidebar: DefaultTheme.Sidebar = {
       "text": "写作",
       "items": [
         {
-          "text": "写作总览",
+          "text": "限时写作",
           "link": "/writing/"
-        },
-        {
-          "text": "六级写作（CET-6）",
-          "link": "/writing/cet6"
-        },
-        {
-          "text": "考研写作（大小作文）",
-          "link": "/writing/kaoyan"
         }
       ]
     }
@@ -209,7 +158,7 @@ export const sidebar: DefaultTheme.Sidebar = {
           "link": "/kaoyan/plan"
         },
         {
-          "text": "考研资料索引与书单",
+          "text": "核心笔记与书单",
           "link": "/kaoyan/guide"
         }
       ]
@@ -218,7 +167,7 @@ export const sidebar: DefaultTheme.Sidebar = {
       "text": "历年套卷",
       "items": [
         {
-          "text": "套卷使用说明",
+          "text": "套卷总览",
           "link": "/kaoyan/papers/"
         },
         {
@@ -304,12 +253,8 @@ export const sidebar: DefaultTheme.Sidebar = {
       "text": "指南与备份",
       "items": [
         {
-          "text": "使用指南",
+          "text": "使用指南与进度备份",
           "link": "/guide/"
-        },
-        {
-          "text": "维护与部署",
-          "link": "/guide/maintenance"
         }
       ]
     }

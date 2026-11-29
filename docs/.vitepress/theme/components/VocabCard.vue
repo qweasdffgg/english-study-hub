@@ -848,7 +848,7 @@ async function loadManifestAndInit(forceReload = false): Promise<void> {
     if (currentSeq !== fetchSeq) return
     manifestBooks.value = Array.isArray(manifest.books) ? manifest.books : []
     if (!manifestBooks.value.length) {
-      loadError.value = '未找到词书清单，请将 JSON 词书放入 docs/public/vocab/ 后重新构建。'
+      loadError.value = '暂时没有可用的词书，请稍后刷新重试。'
       return
     }
 
@@ -1207,7 +1207,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-if="loading" class="vc-card vc-skeleton" aria-busy="true" aria-label="正在加载分片词库">
+    <div v-if="loading" class="vc-card vc-skeleton" aria-busy="true" aria-label="正在加载词库">
       <div class="vc-skel-top">
         <span class="vc-skel-pill" />
         <span class="vc-skel-pill vc-skel-pill--sm" />
@@ -1215,7 +1215,7 @@ onBeforeUnmount(() => {
       <div class="vc-skel-stage">
         <span class="vc-skel-word" />
         <span class="vc-skel-phonetic" />
-        <span class="vc-skel-tip">正在按需加载 100 词超轻分片…</span>
+        <span class="vc-skel-tip">加载词库中…</span>
       </div>
     </div>
     <div v-else-if="loadError" class="vc-state vc-state--err" role="alert">
@@ -1372,7 +1372,7 @@ onBeforeUnmount(() => {
         </div>
       </footer>
 
-      <div v-if="bookReviewCount > 0" class="vc-export-bar">
+      <div v-if="filterMode === 'review' && bookReviewCount > 0" class="vc-export-bar">
         <span class="vc-export-label">生词本导出（{{ bookReviewCount }} 词）</span>
         <div class="vc-export-btns">
           <button type="button" class="vc-pill-btn" @click="exportReviewMarkdown">

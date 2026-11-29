@@ -20,22 +20,6 @@ const ISO_WITH_TIMEZONE =
  */
 const FILES = [
   {
-    file: 'words.ts',
-    exportName: 'words',
-    label: '单词',
-    fields: {
-      id: 'string',
-      word: 'string',
-      phonetic: 'string',
-      pos: 'string',
-      meaning: 'string',
-      example: 'string',
-      exampleZh: 'string',
-      level: { enum: ['cet6', 'kaoyan'] },
-      tags: { array: 'string' }
-    }
-  },
-  {
     file: 'sentences.ts',
     exportName: 'sentences',
     label: '长难句',

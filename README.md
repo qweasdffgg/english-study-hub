@@ -50,7 +50,7 @@ scripts/
 
 | 想做的事 | 改哪里 |
 | --- | --- |
-| 加单词 | `docs/.vitepress/theme/data/words.ts` |
+| 加单词书 | 放入 `docs/public/vocab/<词书名>.json`，或 `npm run vocab:csv -- 词表.csv 词书名` |
 | 加长难句 | `docs/.vitepress/theme/data/sentences.ts` |
 | 加翻译题 | `docs/.vitepress/theme/data/translations.ts` |
 | 改考试日期 | `docs/.vitepress/theme/data/exams.ts` |

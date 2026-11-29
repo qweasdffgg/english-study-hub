@@ -52,7 +52,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Cities are investing in sustainable transit systems to reduce emissions.',
     exampleZh: '各城市正投资建设可持续交通系统，以减少排放。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -64,7 +64,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Tax breaks offer a strong incentive for firms to adopt green energy.',
     exampleZh: '税收减免为企业采用绿色能源提供了强有力的激励。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -76,7 +76,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Coastal towns remain vulnerable to extreme weather events.',
     exampleZh: '沿海城镇在极端天气事件面前依然很脆弱。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -88,7 +88,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Flexible schedules can alleviate commuting stress.',
     exampleZh: '弹性时间表能够缓解通勤压力。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -100,7 +100,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Regulators closely scrutinize how algorithms recommend content.',
     exampleZh: '监管机构严密审查算法推荐内容的方式。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -112,7 +112,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Clear wording removes ambiguity from legal agreements.',
     exampleZh: '清晰的措辞可以消除法律协议中的歧义。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -124,7 +124,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'The team adopted a pragmatic strategy to solve the bottleneck.',
     exampleZh: '团队采取了务实的策略来解决瓶颈问题。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -136,7 +136,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Supply chain resilience has become a strategic priority.',
     exampleZh: '供应链韧性已成为一项战略优先事项。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -148,7 +148,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Misinformation can quickly undermine public trust.',
     exampleZh: '虚假信息会迅速削弱公众信任。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -160,7 +160,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Mobile payment has become prevalent across urban and rural areas.',
     exampleZh: '移动支付在城乡地区都已非常普及。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -172,7 +172,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Experts reached a consensus on the need for early intervention.',
     exampleZh: '专家们就早期干预的必要性达成了共识。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -184,7 +184,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Without maintenance, public infrastructure will gradually deteriorate.',
     exampleZh: '如果缺乏维护，公共基础设施将逐渐恶化。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -196,7 +196,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'The paradox of choice shows that too many options can lower satisfaction.',
     exampleZh: '选择悖论表明，过多选项反而可能降低满意度。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -208,7 +208,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Local governments allocate more funding to vocational education.',
     exampleZh: '地方政府向职业教育划拨了更多资金。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -220,7 +220,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'A strong essay presents a coherent argument supported by evidence.',
     exampleZh: '优秀的议论文会以论据支撑连贯的论点。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -232,7 +232,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Energy prices tend to fluctuate with seasonal demand.',
     exampleZh: '能源价格往往随季节性需求而波动。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -244,7 +244,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Readers must recognize the implicit assumptions behind the data.',
     exampleZh: '读者必须识别数据背后隐含的前提假设。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -256,7 +256,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Generative AI tools have proliferated across creative industries.',
     exampleZh: '生成式人工智能工具已在创意产业中迅速普及。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['考研核心']
   },
   {
@@ -268,7 +268,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'The reform brought tangible improvements in rural healthcare.',
     exampleZh: '这项改革为农村医疗带来了切实改善。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   },
   {
@@ -280,7 +280,7 @@ const DEFAULT_FALLBACK_ENTRIES = [
     exampleEn: 'Bamboo is a versatile and eco-friendly building material.',
     exampleZh: '竹子是一种多用途且环保的建筑材料。',
     sourceTitle: '默认六级/考研高频词库',
-    url: '/vocab/',
+    url: '/vocab/card-drill',
     tags: ['六级高频']
   }
 ]
@@ -741,24 +741,6 @@ async function buildIndex() {
   }
 
   // 2. 扫描 docs/.vitepress/theme/data/ 下的结构化学习数据
-  const tsWords = await loadTsExport('words.ts', 'words')
-  for (const w of tsWords) {
-    if (!w?.word || !w?.meaning) continue
-    rawEntries.push({
-      kind: 'vocab',
-      en: cleanText(w.word),
-      zh: cleanText(w.meaning),
-      phonetic: cleanText(w.phonetic),
-      pos: cleanText(w.pos),
-      exampleEn: cleanText(w.example),
-      exampleZh: cleanText(w.exampleZh),
-      audio: '',
-      sourceTitle: w.level === 'cet6' ? '六级核心词表' : '考研核心词表',
-      url: w.level === 'cet6' ? '/vocab/cet6' : '/vocab/kaoyan',
-      tags: [w.level === 'cet6' ? '六级' : '考研', ...(Array.isArray(w.tags) ? w.tags : [])]
-    })
-  }
-
   const tsSentences = await loadTsExport('sentences.ts', 'sentences')
   for (const s of tsSentences) {
     if (!s?.en || !s?.zh) continue
@@ -957,7 +939,6 @@ async function buildIndex() {
   const fullPayload = encodeCompactPayload(mergedItems, {
     sources: {
       jsonVocab: jsonCount,
-      tsWords: tsWords.length,
       tsSentences: tsSentences.length,
       tsTranslations: tsTranslations.length,
       markdownBlocks: mdExtractedCount,

@@ -1,0 +1,10 @@
+# Cloudflare Pages 重定向：合并后的旧页面统一跳转到新入口，保留旧书签与外链
+/vocab/                     /vocab/card-drill                   301
+/vocab                      /vocab/card-drill                   301
+/vocab/cet6                 /vocab/card-drill?book=cet6-core    301
+/vocab/kaoyan               /vocab/card-drill?book=kaoyan-core  301
+/translate/drill            /translate/                         301
+/translation/cet6-sample    /translate/                         301
+/writing/cet6               /cet6/writing/past-prompts          301
+/writing/kaoyan             /kaoyan/writing/part-a              301
+/guide/maintenance          /guide/                             301

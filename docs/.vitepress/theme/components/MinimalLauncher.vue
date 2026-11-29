@@ -28,28 +28,28 @@ const CARDS: LauncherCard[] = [
     title: '背单词',
     desc: '六级与考研分单元闪卡、拼写默写与遗忘曲线复习',
     href: '/vocab/card-drill',
-    meta: 'VOCAB · 14,591 词'
+    meta: '5 本词书 · 14,591 词'
   },
   {
     id: 'translate',
     title: '翻译练习',
-    desc: '中英互译默写、双栏对照、核心词高亮与句型解析',
-    href: '/translate/drill',
-    meta: 'TRANSLATE · 双栏精批'
+    desc: '汉译英 / 英译汉限时练，双栏对照、逐词 Diff 与得分点解析',
+    href: '/translate/',
+    meta: '中英互译 · 46 题'
   },
   {
     id: 'cet6',
     title: '六级资料',
-    desc: '本地真题 PDF、倍速吸底听力样卷与 12 周备考路线',
+    desc: '历年套卷阅读、段落翻译、写作框架与 12 周备考路线',
     href: '/cet6/',
-    meta: 'CET-6 · 真题与听力'
+    meta: '6 套真题 · 20 篇翻译'
   },
   {
     id: 'kaoyan',
     title: '考研资料',
-    desc: '英语一 / 英语二真题归档、书单索引与分阶段计划',
+    desc: '英语一 / 英语二真题 PDF、长难句精析与大小作文实战',
     href: '/kaoyan/',
-    meta: 'KAOYAN · 英一 / 英二'
+    meta: '7 套真题 · 24 句精析'
   }
 ]
 
@@ -142,21 +142,22 @@ onBeforeUnmount(() => {
           <span v-if="exams.length > 1" class="ml-exam-swap" aria-hidden="true">⇄</span>
         </button>
 
-        <span class="ml-status-sep" aria-hidden="true">·</span>
+        <template v-if="mounted && (dueCount > 0 || masteredCount > 0)">
+          <span class="ml-status-sep" aria-hidden="true">·</span>
 
-        <span class="ml-study-state">
-          <template v-if="mounted && dueCount > 0">
-            <a :href="withBase('/vocab/card-drill?filter=due')" class="ml-due-link">
+          <span class="ml-study-state">
+            <a
+              v-if="dueCount > 0"
+              :href="withBase('/vocab/card-drill?filter=due')"
+              class="ml-due-link"
+            >
               今日待复习 <strong>{{ dueCount }}</strong> 词 →
             </a>
-          </template>
-          <template v-else-if="mounted && masteredCount > 0">
-            累计已掌握 <strong>{{ masteredCount }}</strong> 词
-          </template>
-          <template v-else>
-            本地存储 · 免登录即开即练
-          </template>
-        </span>
+            <template v-else>
+              累计已掌握 <strong>{{ masteredCount }}</strong> 词
+            </template>
+          </span>
+        </template>
       </div>
 
       <div class="ml-search">

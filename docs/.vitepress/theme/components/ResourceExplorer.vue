@@ -29,8 +29,10 @@ const props = withDefaults(
     category?: 'cet6' | 'kaoyan' | ''
     /** 可选按子目录分组过滤：papers / audio / writing */
     group?: string
+    /** 目录为空时默认静默隐藏，避免向学习者展示空占位框 */
+    hideWhenEmpty?: boolean
   }>(),
-  { kind: 'pdf', prefix: '', category: '', group: '' }
+  { kind: 'pdf', prefix: '', category: '', group: '', hideWhenEmpty: true }
 )
 
 const activePreview = ref<AssetEntry | null>(null)
@@ -61,18 +63,6 @@ const groups = computed(() => {
   }))
 })
 
-const folderHint = computed(() => {
-  if (props.category && props.group) {
-    return `docs/public/materials/${props.category}/${props.group}/`
-  }
-  if (props.category) {
-    const sub = props.kind === 'audio' ? 'audio' : 'papers'
-    return `docs/public/materials/${props.category}/${sub}/`
-  }
-  if (props.prefix) return `docs/public${props.prefix.replace(/\/$/, '')}/`
-  return props.kind === 'pdf' ? 'docs/public/materials/' : 'docs/public/materials/'
-})
-
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
@@ -85,10 +75,13 @@ function togglePreview(file: AssetEntry): void {
 </script>
 
 <template>
-  <section class="re-shell" :aria-label="kind === 'pdf' ? 'PDF 资料' : '听力音频'">
-    <header class="re-head">
-      <span class="re-count">共 <strong>{{ files.length }}</strong> 份{{ kind === 'pdf' ? ' PDF' : '音频' }}</span>
-      <span class="re-dir-hint"><code>{{ folderHint }}</code></span>
+  <section
+    v-if="files.length || !hideWhenEmpty"
+    class="re-shell"
+    :aria-label="kind === 'pdf' ? 'PDF 资料' : '听力音频'"
+  >
+    <header v-if="files.length" class="re-head">
+      <span class="re-count">共 <strong>{{ files.length }}</strong> 份{{ kind === 'pdf' ? ' PDF' : '听力音频' }}</span>
     </header>
 
     <div v-if="files.length" class="re-groups">
@@ -134,7 +127,7 @@ function togglePreview(file: AssetEntry): void {
     </div>
 
     <div v-else class="re-empty">
-      <p>目录暂为空。将 {{ kind === 'pdf' ? '.pdf' : '.mp3' }} 文件放入 <code>{{ folderHint }}</code>（单文件 ≤ 25 MB），构建后即自动列出并支持在线{{ kind === 'pdf' ? '预览' : '倍速播放' }}。</p>
+      <p>暂未收录{{ kind === 'pdf' ? ' PDF 资料' : '听力音频' }}，可以先做上面的在线套卷与专项练习。</p>
     </div>
   </section>
 </template>
@@ -162,11 +155,6 @@ function togglePreview(file: AssetEntry): void {
 
 .re-count strong {
   color: var(--vp-c-text-1);
-}
-
-.re-dir-hint code {
-  font-size: 12px;
-  color: var(--vp-c-text-3);
 }
 
 .re-group + .re-group {
@@ -265,7 +253,7 @@ function togglePreview(file: AssetEntry): void {
 }
 
 .re-empty {
-  padding: 16px 0 4px;
+  padding: 2px 0;
 }
 
 .re-empty p {

@@ -160,7 +160,7 @@ async function syncSection(target) {
       '---',
       `title: ${title}`,
       `sidebarTitle: ${sidebarTitle}`,
-      `description: ${title}本地资料直连练习页（自动归档，纯静态本地预览与下载）。`,
+      `description: ${title} PDF，可在线阅读或下载。`,
       'aside: false',
       '---',
       '',
@@ -170,7 +170,7 @@ async function syncSection(target) {
       '',
       mediaLines.join('\n'),
       '',
-      `> 本地文件自动归档（合计约 ${sizeLabel}）。桌面端可直接内嵌阅读，iPhone Safari 点击上方按钮可全屏阅读或下载。`,
+      `> 约 ${sizeLabel}。电脑上可直接在页面内阅读；手机上点「全屏打开」用系统阅读器查看更流畅。`,
       ''
     ].join('\n')
 

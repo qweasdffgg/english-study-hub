@@ -65,22 +65,6 @@ description: 间隔重复、词块记忆与每日 20 词的可执行流程。
 翻卡是被动识别，造句和翻译才是主动提取。每天至少让新词在句子里出现一次。
 :::
 
-## 词表怎么扩
+## 现在就开始
 
-词库就是一个 TypeScript 数组，位置在 `docs/.vitepress/theme/data/words.ts`。追加一条：
-
-```ts
-{
-  id: 'cet6-new-word',
-  word: 'example',
-  phonetic: '/ɪɡˈzɑːmpl/',
-  pos: 'n.',
-  meaning: '例子；范例',
-  example: 'This is a clear example of the trend.',
-  exampleZh: '这是该趋势的一个清晰例子。',
-  level: 'cet6',
-  tags: ['高频']
-}
-```
-
-`id` 必须唯一，`level` 只能是 `cet6` 或 `kaoyan`。保存后热更新会自动生效，构建时也会重新统计词条数。
+打开[闪卡与默写](/vocab/card-drill)，选一本词书，从 Unit 1 的 20 个词开始；第二天先刷「今日到期」，再学新单元。

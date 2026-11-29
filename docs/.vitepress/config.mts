@@ -114,7 +114,7 @@ export default defineConfig({
 
     nav: [
       { text: '背单词', link: '/vocab/card-drill' },
-      { text: '翻译', link: '/translate/drill' },
+      { text: '翻译', link: '/translate/' },
       { text: '六级', link: '/cet6/' },
       { text: '考研', link: '/kaoyan/' }
     ],

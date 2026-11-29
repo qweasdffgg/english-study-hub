@@ -254,9 +254,6 @@ onMounted(() => {
         <span class="td-badge">{{ directionTag }}</span>
         <h3 class="td-title">{{ title }}</h3>
       </div>
-      <span class="td-status-pill" :class="{ 'is-done': submitted }">
-        {{ submitted ? '已展开对照' : '参考译文已折叠' }}
-      </span>
     </header>
 
     <div class="td-source-box">

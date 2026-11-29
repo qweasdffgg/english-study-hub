@@ -45,10 +45,6 @@ export default {
       defineAsyncComponent(() => import('./components/SentenceDeck.vue'))
     )
     app.component(
-      'WordTable',
-      defineAsyncComponent(() => import('./components/WordTable.vue'))
-    )
-    app.component(
       'ProgressBackup',
       defineAsyncComponent(() => import('./components/ProgressBackup.vue'))
     )
