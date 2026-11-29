@@ -3,12 +3,11 @@ import { withBase, type Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './custom.css'
 
-import BentoHomeDashboard from './components/BentoHomeDashboard.vue'
 import BilingualSearch from './components/BilingualSearch.vue'
 import BiTranslate from './components/BiTranslate.vue'
 import ExamCountdown from './components/ExamCountdown.vue'
-import HomeDashboard from './components/HomeDashboard.vue'
 import MediaViewer from './components/MediaViewer.vue'
+import MinimalLauncher from './components/MinimalLauncher.vue'
 import ProgressBackup from './components/ProgressBackup.vue'
 import ResourceExplorer from './components/ResourceExplorer.vue'
 import SentenceDeck from './components/SentenceDeck.vue'
@@ -29,8 +28,7 @@ export default {
     })
   },
   enhanceApp({ app }) {
-    app.component('BentoHomeDashboard', BentoHomeDashboard)
-    app.component('HomeDashboard', HomeDashboard)
+    app.component('MinimalLauncher', MinimalLauncher)
     app.component('ExamCountdown', ExamCountdown)
     app.component('WordFlashcards', WordFlashcards)
     app.component('WordTable', WordTable)

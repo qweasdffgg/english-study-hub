@@ -2,6 +2,7 @@
 title: 六级写作实战
 sidebarTitle: 六级写作（CET-6）
 description: 六级议论文与社会热点限时写作练习，含提纲、高分替代表达与 150–200 词范文。
+aside: false
 order: 2
 ---
 

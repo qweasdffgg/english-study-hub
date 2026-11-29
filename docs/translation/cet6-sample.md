@@ -1,6 +1,7 @@
 ---
 title: 翻译自测示例
 description: 用 TranslationPractice 完成一道六级汉译英段落题和一道考研英译汉长难句，提交后上下对照译文并展开语法排雷。
+aside: false
 ---
 
 <script setup>

@@ -1,15 +1,17 @@
 {
-  "generatedAt": "2026-11-28T14:32:34.632Z",
+  "generatedAt": "2026-11-29T00:59:06.117Z",
   "stats": {
-    "total": 209,
-    "vocab": 181,
-    "sentence": 28,
+    "total": 228,
+    "vocab": 177,
+    "sentence": 27,
+    "note": 24,
     "sources": {
       "jsonVocab": 130,
       "tsWords": 48,
       "tsSentences": 10,
       "tsTranslations": 12,
-      "markdownBlocks": 26
+      "markdownBlocks": 20,
+      "markdownNotes": 24
     }
   },
   "items": [
@@ -703,8 +705,7 @@
       "url": "/vocab/card-drill",
       "tags": [
         "六级高频",
-        "社会",
-        "核心得分词"
+        "社会"
       ]
     },
     {
@@ -3069,81 +3070,171 @@
     },
     {
       "id": "bi-0186",
-      "kind": "sentence",
-      "en": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
-      "zh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
+      "kind": "note",
+      "en": "六级资料馆",
+      "zh": "六级真题 PDF 与听力音频，全部存放在站点目录内，随站点一起部署。",
       "phonetic": "",
-      "pos": "汉译英",
-      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
-      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
-      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
-      "url": "/guide/playground",
+      "pos": "笔记",
+      "exampleEn": "真题与解析 · 听力音频 · 建议的归档方式 · 使用建议 · 相关页面",
+      "exampleZh": "六级真题 PDF 与听力音频，全部存放在站点目录内，随站点一起部署。",
+      "sourceTitle": "/cet6/",
+      "url": "/cet6/",
       "tags": [
-        "互译实战"
+        "cet6"
       ]
     },
     {
       "id": "bi-0187",
-      "kind": "vocab",
-      "en": "widespread adoption",
-      "zh": "普及；广泛采用",
+      "kind": "note",
+      "en": "六级备考路线",
+      "zh": "六级分值结构、12 周复习安排与每天可执行的任务清单。",
       "phonetic": "",
-      "pos": "词块",
-      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
-      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
-      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
-      "url": "/guide/playground",
+      "pos": "笔记",
+      "exampleEn": "分值结构 · 12 周安排 · 每天 90 分钟的分配 · 各题型的关键动作 · 考前一周",
+      "exampleZh": "六级分值结构、12 周复习安排与每天可执行的任务清单。",
+      "sourceTitle": "/cet6/plan",
+      "url": "/cet6/plan",
       "tags": [
-        "核心得分词"
+        "cet6"
       ]
     },
     {
       "id": "bi-0188",
-      "kind": "vocab",
-      "en": "quality educational resources",
-      "zh": "优质教育资源",
+      "kind": "note",
+      "en": "六级真题样卷 · 听力示例",
+      "zh": "六级资料馆的真题样卷模板：使用 MediaViewer 提供站内 PDF 预览/移动端全屏打开、吸底倍速听力播放器与折叠原文解析。",
       "phonetic": "",
-      "pos": "词块",
-      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
-      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
-      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
-      "url": "/guide/playground",
+      "pos": "笔记",
+      "exampleEn": "听力与试卷资料 · Listening Comprehension · 做题建议 · 继续练习",
+      "exampleZh": "六级资料馆的真题样卷模板：使用 MediaViewer 提供站内 PDF 预览/移动端全屏打开、吸底倍速听力播放器与折叠原文解析。",
+      "sourceTitle": "/cet6/sample-paper",
+      "url": "/cet6/sample-paper",
       "tags": [
-        "核心得分词"
+        "cet6"
       ]
     },
     {
       "id": "bi-0189",
-      "kind": "vocab",
-      "en": "remote areas",
-      "zh": "偏远地区",
+      "kind": "note",
+      "en": "使用指南",
+      "zh": "面向备考学生：在线背单词、长难句、双向翻译与真题资料馆的用法、快捷键和本地记录说明。",
       "phonetic": "",
-      "pos": "词块",
-      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
-      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
-      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
-      "url": "/guide/playground",
+      "pos": "笔记",
+      "exampleEn": "四个学习入口 · 在线背单词 · 长难句库 · 双向翻译 · 真题资料馆 · 进度保存在哪里",
+      "exampleZh": "面向备考学生：在线背单词、长难句、双向翻译与真题资料馆的用法、快捷键和本地记录说明。",
+      "sourceTitle": "/guide/",
+      "url": "/guide/",
       "tags": [
-        "核心得分词"
+        "guide"
       ]
     },
     {
       "id": "bi-0190",
-      "kind": "vocab",
-      "en": "narrowing the educational gap",
-      "zh": "缩小教育差距",
+      "kind": "note",
+      "en": "维护与部署",
+      "zh": "面向站长：目录结构、本地运行、四类数据配置、资料上传、Cloudflare Pages 部署、缓存头与备份。",
       "phonetic": "",
-      "pos": "词块",
-      "exampleEn": "In recent years, the widespread adoption of digital libraries and open online courses has made quality educational resources far more accessible. Whether living in urban centers or remote areas, learners can pace their studies according to their own schedules, thereby significantly narrowing the educational gap between urban and rural regions.",
-      "exampleZh": "近年来，数字图书馆和在线开放课程的普及让优质教育资源更加触手可及。无论身处城市还是偏远地区，学习者都可以根据自身节奏安排学习，从而显著缩小了城乡之间的教育差距。",
-      "sourceTitle": "功能演练 · 六级汉译英与高分句型",
-      "url": "/guide/playground",
+      "pos": "笔记",
+      "exampleEn": "目录结构 · 本地运行 · 四类数据配置 · 加真题 PDF / 听力音频 · 部署到 Cloudflare Pages · 缓存头说明",
+      "exampleZh": "面向站长：目录结构、本地运行、四类数据配置、资料上传、Cloudflare Pages 部署、缓存头与备份。",
+      "sourceTitle": "/guide/maintenance",
+      "url": "/guide/maintenance",
       "tags": [
-        "核心得分词"
+        "guide"
       ]
     },
     {
       "id": "bi-0191",
+      "kind": "note",
+      "en": "考研资料索引与书单",
+      "zh": "考研英语一/二真题、作文模板与核心笔记的站内阅读和本地 PDF 下载索引，附支持与赞赏卡片。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "真题索引 · 作文模板 · 核心笔记 · 支持与赞赏",
+      "exampleZh": "考研英语一/二真题、作文模板与核心笔记的站内阅读和本地 PDF 下载索引，附支持与赞赏卡片。",
+      "sourceTitle": "/kaoyan/guide",
+      "url": "/kaoyan/guide",
+      "tags": [
+        "kaoyan"
+      ]
+    },
+    {
+      "id": "bi-0192",
+      "kind": "note",
+      "en": "考研资料馆",
+      "zh": "考研英语一、英语二真题与解析，按年份归档在站点目录内。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "真题与解析 · 复试 / 听力素材 · 英语一与英语二的区别 · 建议的归档方式 · 相关页面",
+      "exampleZh": "考研英语一、英语二真题与解析，按年份归档在站点目录内。",
+      "sourceTitle": "/kaoyan/",
+      "url": "/kaoyan/",
+      "tags": [
+        "kaoyan"
+      ]
+    },
+    {
+      "id": "bi-0193",
+      "kind": "note",
+      "en": "考研备考路线",
+      "zh": "考研英语的分阶段复习安排、真题使用方法与每日任务。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "三个阶段 · 每天的任务清单 · 真题的三次用法 · 各题型的关键动作 · 常见误区 · 考前两周",
+      "exampleZh": "考研英语的分阶段复习安排、真题使用方法与每日任务。",
+      "sourceTitle": "/kaoyan/plan",
+      "url": "/kaoyan/plan",
+      "tags": [
+        "kaoyan"
+      ]
+    },
+    {
+      "id": "bi-0194",
+      "kind": "note",
+      "en": "语法速查",
+      "zh": "长难句里最常见的从句、非谓语、倒装与强调结构，含识别标志和翻译顺序。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "三大从句 · 非谓语结构 · 倒装 · 强调与省略 · 一张检查表",
+      "exampleZh": "长难句里最常见的从句、非谓语、倒装与强调结构，含识别标志和翻译顺序。",
+      "sourceTitle": "/sentences/grammar",
+      "url": "/sentences/grammar",
+      "tags": [
+        "sentences"
+      ]
+    },
+    {
+      "id": "bi-0195",
+      "kind": "note",
+      "en": "长难句精读",
+      "zh": "逐句拆主干、标修饰、对照译文，练出结构感。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "建议的读法 · 配套内容 · 句子从哪来",
+      "exampleZh": "逐句拆主干、标修饰、对照译文，练出结构感。",
+      "sourceTitle": "/sentences/",
+      "url": "/sentences/",
+      "tags": [
+        "sentences"
+      ]
+    },
+    {
+      "id": "bi-0196",
+      "kind": "note",
+      "en": "拆句四步法",
+      "zh": "找谓语、切分句、定修饰、还原语序——一套可复用的长难句处理流程。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "第一步：找谓语动词 · 第二步：切分句 · 第三步：定修饰 · 第四步：还原语序 · 完整示范 · 练习方法",
+      "exampleZh": "找谓语、切分句、定修饰、还原语序——一套可复用的长难句处理流程。",
+      "sourceTitle": "/sentences/method",
+      "url": "/sentences/method",
+      "tags": [
+        "sentences"
+      ]
+    },
+    {
+      "id": "bi-0197",
       "kind": "sentence",
       "en": "Although digital platforms have made it easier for small firms to reach customers far beyond their local markets, the very tools that expand their reach also expose them to comparison, imitation and price pressure that few had anticipated.",
       "zh": "尽管数字平台让小企业更容易触达远超本地市场的客户，但正是这些扩大其触达范围的工具，也使它们面临比较、模仿和价格压力——这些是少有企业曾预料到的。",
@@ -3158,7 +3249,22 @@
       ]
     },
     {
-      "id": "bi-0192",
+      "id": "bi-0198",
+      "kind": "note",
+      "en": "长难句拆解示例",
+      "zh": "按「主干提取 → 修饰成分拆解 → 语境词义 → 语序重组」拆解一条考研风格长难句。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "原句 · 主干提取 · 修饰成分拆解 · 语境词义 · 语序重组与参考译文 · 可迁移结构",
+      "exampleZh": "按「主干提取 → 修饰成分拆解 → 语境词义 → 语序重组」拆解一条考研风格长难句。",
+      "sourceTitle": "/sentences/sample",
+      "url": "/sentences/sample",
+      "tags": [
+        "sentences"
+      ]
+    },
+    {
+      "id": "bi-0199",
       "kind": "sentence",
       "en": "In recent years, China's night-time economy has flourished, becoming a new engine driving urban consumption. By hosting night markets and extending the opening hours of museums and bookstores, local authorities have provided residents and tourists with richer cultural experiences. This has not only created numerous job opportunities but also significantly enhanced the vitality of cities at night.",
       "zh": "近年来，中国的夜间经济蓬勃发展，成为拉动城市消费的新引擎。各地通过举办夜市、延长博物馆和书店的开放时间，为市民和游客提供了更加丰富的文化体验。这不仅创造了大量就业机会，也显著提升了城市的夜间活力。",
@@ -3173,7 +3279,7 @@
       ]
     },
     {
-      "id": "bi-0193",
+      "id": "bi-0200",
       "kind": "vocab",
       "en": "night-time economy",
       "zh": "夜间经济（也可写作 nighttime economy）",
@@ -3188,7 +3294,7 @@
       ]
     },
     {
-      "id": "bi-0194",
+      "id": "bi-0201",
       "kind": "vocab",
       "en": "flourished",
       "zh": "蓬勃发展（比 developed fast 更地道，也可用 boomed）",
@@ -3203,7 +3309,7 @@
       ]
     },
     {
-      "id": "bi-0195",
+      "id": "bi-0202",
       "kind": "vocab",
       "en": "urban consumption",
       "zh": "城市消费",
@@ -3218,7 +3324,7 @@
       ]
     },
     {
-      "id": "bi-0196",
+      "id": "bi-0203",
       "kind": "vocab",
       "en": "extending the opening hours",
       "zh": "延长开放时间",
@@ -3233,7 +3339,7 @@
       ]
     },
     {
-      "id": "bi-0197",
+      "id": "bi-0204",
       "kind": "vocab",
       "en": "not only ... but also ...",
       "zh": "不仅……而且……（注意前后动词时态一致）",
@@ -3248,7 +3354,7 @@
       ]
     },
     {
-      "id": "bi-0198",
+      "id": "bi-0205",
       "kind": "vocab",
       "en": "vitality",
       "zh": "活力（城市活力的核心高频词）",
@@ -3263,7 +3369,7 @@
       ]
     },
     {
-      "id": "bi-0199",
+      "id": "bi-0206",
       "kind": "sentence",
       "en": "While automated tools can process vast amounts of information at remarkable speed, they still lack the contextual judgment required to weigh competing ethical values when public policies affect diverse communities.",
       "zh": "尽管自动化工具能够以惊人的速度处理海量信息，但当公共政策影响多元群体时，它们仍然缺乏权衡相互冲突的伦理价值所需的语境判断力。",
@@ -3278,7 +3384,7 @@
       ]
     },
     {
-      "id": "bi-0200",
+      "id": "bi-0207",
       "kind": "vocab",
       "en": "automated tools",
       "zh": "自动化工具",
@@ -3293,7 +3399,7 @@
       ]
     },
     {
-      "id": "bi-0201",
+      "id": "bi-0208",
       "kind": "vocab",
       "en": "vast amounts of information",
       "zh": "海量信息",
@@ -3308,7 +3414,7 @@
       ]
     },
     {
-      "id": "bi-0202",
+      "id": "bi-0209",
       "kind": "vocab",
       "en": "contextual judgment",
       "zh": "语境判断力",
@@ -3323,7 +3429,7 @@
       ]
     },
     {
-      "id": "bi-0203",
+      "id": "bi-0210",
       "kind": "vocab",
       "en": "competing ethical values",
       "zh": "相互冲突的伦理价值",
@@ -3338,7 +3444,7 @@
       ]
     },
     {
-      "id": "bi-0204",
+      "id": "bi-0211",
       "kind": "vocab",
       "en": "diverse communities",
       "zh": "多元群体",
@@ -3353,7 +3459,52 @@
       ]
     },
     {
-      "id": "bi-0205",
+      "id": "bi-0212",
+      "kind": "note",
+      "en": "中英互译实战练习",
+      "zh": "使用 TranslationDrill 组件完成六级与考研中英互译：默认折叠参考译文，提交后双栏对照并自动高亮核心得分词汇。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "一、六级汉译英（CET-6 段落） · 二、考研英语（一）英译汉长难句 · Markdown 调用方式",
+      "exampleZh": "使用 TranslationDrill 组件完成六级与考研中英互译：默认折叠参考译文，提交后双栏对照并自动高亮核心得分词汇。",
+      "sourceTitle": "/translate/drill",
+      "url": "/translate/drill",
+      "tags": [
+        "translate"
+      ]
+    },
+    {
+      "id": "bi-0213",
+      "kind": "note",
+      "en": "双向翻译训练",
+      "zh": "中译英与英译中交替练习，提交后逐词对照参考译文，找出漏译和搭配问题。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "评分怎么看 · 一次练习的完整流程 · 两个方向练的东西不一样 · 练习素材 · 标准题模板与双栏实战",
+      "exampleZh": "中译英与英译中交替练习，提交后逐词对照参考译文，找出漏译和搭配问题。",
+      "sourceTitle": "/translate/",
+      "url": "/translate/",
+      "tags": [
+        "translate"
+      ]
+    },
+    {
+      "id": "bi-0214",
+      "kind": "note",
+      "en": "翻译笔记",
+      "zh": "中英表达差异、六级与考研翻译的评分要点，以及最常见的失分点。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "一、形合与意合 · 二、主语怎么选 · 三、动词与名词化 · 四、定语的位置 · 五、被动语态 · 六、六级与考研的评分差异",
+      "exampleZh": "中英表达差异、六级与考研翻译的评分要点，以及最常见的失分点。",
+      "sourceTitle": "/translate/notes",
+      "url": "/translate/notes",
+      "tags": [
+        "translate"
+      ]
+    },
+    {
+      "id": "bi-0215",
       "kind": "sentence",
       "en": "In recent years, more and more Chinese cities have begun to build pocket parks. These small green spaces, located near residential areas, provide places for people to take walks, exercise and socialize. They not only improve the urban environment but also make community life more colorful and diverse.",
       "zh": "近年来，越来越多的中国城市开始建设“口袋公园”。这些小巧的绿地建在居民区附近，为人们提供了散步、锻炼和社交的场所。它们不仅改善了城市环境，也让社区生活更加丰富多彩。",
@@ -3368,7 +3519,7 @@
       ]
     },
     {
-      "id": "bi-0206",
+      "id": "bi-0216",
       "kind": "sentence",
       "en": "What makes the debate over remote work particularly instructive is not merely that it has reshaped where people do their jobs, but that it has forced organizations to reconsider how trust, autonomy and accountability are balanced in a setting where supervision is less visible.",
       "zh": "远程办公之争之所以尤其具有启发性，不仅在于它重塑了人们的工作地点，更在于它迫使各类组织重新思考：在监督不那么显性的环境中，信任、自主权与问责制应如何平衡。",
@@ -3383,7 +3534,22 @@
       ]
     },
     {
-      "id": "bi-0207",
+      "id": "bi-0217",
+      "kind": "note",
+      "en": "翻译自测示例",
+      "zh": "用 TranslationPractice 完成一道六级汉译英段落题和一道考研英译汉长难句，提交后上下对照译文并展开语法排雷。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "一、六级汉译英段落 · 二、考研英译汉长难句 · 组件 Props · 新增一题的写法 · 继续练习",
+      "exampleZh": "用 TranslationPractice 完成一道六级汉译英段落题和一道考研英译汉长难句，提交后上下对照译文并展开语法排雷。",
+      "sourceTitle": "/translation/cet6-sample",
+      "url": "/translation/cet6-sample",
+      "tags": [
+        "translation"
+      ]
+    },
+    {
+      "id": "bi-0218",
       "kind": "vocab",
       "en": "consensus",
       "zh": "共识；一致意见",
@@ -3398,7 +3564,7 @@
       ]
     },
     {
-      "id": "bi-0208",
+      "id": "bi-0219",
       "kind": "vocab",
       "en": "deteriorate",
       "zh": "恶化；变坏",
@@ -3413,7 +3579,7 @@
       ]
     },
     {
-      "id": "bi-0209",
+      "id": "bi-0220",
       "kind": "vocab",
       "en": "paradox",
       "zh": "悖论；自相矛盾的现象",
@@ -3425,6 +3591,126 @@
       "url": "/vocab/card-drill",
       "tags": [
         "笔记词汇"
+      ]
+    },
+    {
+      "id": "bi-0221",
+      "kind": "note",
+      "en": "单词闪卡与听写卡片",
+      "zh": "使用 VocabCard 组件加载本地 public/ 下的 JSON 词库，支持闪卡翻转、拼写默写、本地音频优先降级 TTS 与错题筛选。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "一、分单元本地 JSON 词库（130 词 · 遗忘曲线排期） · 二、笔记内联小词卡 · Markdown 调用方式",
+      "exampleZh": "使用 VocabCard 组件加载本地 public/ 下的 JSON 词库，支持闪卡翻转、拼写默写、本地音频优先降级 TTS 与错题筛选。",
+      "sourceTitle": "/vocab/card-drill",
+      "url": "/vocab/card-drill",
+      "tags": [
+        "vocab"
+      ]
+    },
+    {
+      "id": "bi-0222",
+      "kind": "note",
+      "en": "六级核心词",
+      "zh": "六级写作、听力与阅读中的高频词，含音标、词性、释义与例句。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "使用建议",
+      "exampleZh": "六级写作、听力与阅读中的高频词，含音标、词性、释义与例句。",
+      "sourceTitle": "/vocab/cet6",
+      "url": "/vocab/cet6",
+      "tags": [
+        "vocab"
+      ]
+    },
+    {
+      "id": "bi-0223",
+      "kind": "note",
+      "en": "在线背单词",
+      "zh": "六级与考研双词库，自测记忆、拼写跟打、自动发音和本地生词本。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "两种背法 · 生词本与导出 · 词库 JSON 结构 · 继续练",
+      "exampleZh": "六级与考研双词库，自测记忆、拼写跟打、自动发音和本地生词本。",
+      "sourceTitle": "/vocab/",
+      "url": "/vocab/",
+      "tags": [
+        "vocab"
+      ]
+    },
+    {
+      "id": "bi-0224",
+      "kind": "note",
+      "en": "考研核心词",
+      "zh": "考研英语阅读与翻译高频词，侧重学术语境下的精确含义与搭配。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "和六级词表的区别 · 使用建议",
+      "exampleZh": "考研英语阅读与翻译高频词，侧重学术语境下的精确含义与搭配。",
+      "sourceTitle": "/vocab/kaoyan",
+      "url": "/vocab/kaoyan",
+      "tags": [
+        "vocab"
+      ]
+    },
+    {
+      "id": "bi-0225",
+      "kind": "note",
+      "en": "背词方法",
+      "zh": "间隔重复、词块记忆与每日 20 词的可执行流程。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "一、先做减法 · 二、用间隔重复排复习 · 三、记词块，不记孤词 · 四、每天 20 分钟的具体安排 · 五、三个常见误区 · 词表怎么扩",
+      "exampleZh": "间隔重复、词块记忆与每日 20 词的可执行流程。",
+      "sourceTitle": "/vocab/method",
+      "url": "/vocab/method",
+      "tags": [
+        "vocab"
+      ]
+    },
+    {
+      "id": "bi-0226",
+      "kind": "note",
+      "en": "六级写作实战",
+      "zh": "六级议论文与社会热点限时写作练习，含提纲、高分替代表达与 150–200 词范文。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "",
+      "exampleZh": "六级议论文与社会热点限时写作练习，含提纲、高分替代表达与 150–200 词范文。",
+      "sourceTitle": "/writing/cet6",
+      "url": "/writing/cet6",
+      "tags": [
+        "writing"
+      ]
+    },
+    {
+      "id": "bi-0227",
+      "kind": "note",
+      "en": "限时写作训练台",
+      "zh": "六级与考研英语限时写作实战台：内置 30 分钟考试计时器、实时词数与均句长统计、三段式提纲、高分替换表达与范文对照。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "热身实战 · 六级议论文 · 专项训练入口",
+      "exampleZh": "六级与考研英语限时写作实战台：内置 30 分钟考试计时器、实时词数与均句长统计、三段式提纲、高分替换表达与范文对照。",
+      "sourceTitle": "/writing/",
+      "url": "/writing/",
+      "tags": [
+        "writing"
+      ]
+    },
+    {
+      "id": "bi-0228",
+      "kind": "note",
+      "en": "考研大小作文实战",
+      "zh": "考研英语小作文（应用文 15 分钟 100 词）与大作文（图表/图画 35 分钟 160–200 词）双限时演练。",
+      "phonetic": "",
+      "pos": "笔记",
+      "exampleEn": "一、Part A 小作文 · 建议信（应用文） · 二、Part B 大作文 · 图表与社会趋势分析",
+      "exampleZh": "考研英语小作文（应用文 15 分钟 100 词）与大作文（图表/图画 35 分钟 160–200 词）双限时演练。",
+      "sourceTitle": "/writing/kaoyan",
+      "url": "/writing/kaoyan",
+      "tags": [
+        "writing"
       ]
     }
   ]

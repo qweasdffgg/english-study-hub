@@ -1,17 +1,15 @@
 /* eslint-disable */
 // 本文件由 scripts/gen-sidebar.mjs 自动生成，请勿手动修改。
-// 新增或调整 docs/ 下的 Markdown 文档，或 docs/public/pdfs/ 下的 PDF 后，
-// 运行 npm run sidebar（或 npm run dev / npm run build）即可自动刷新。
 import type { DefaultTheme } from 'vitepress'
 
 export const sidebar: DefaultTheme.Sidebar = {
   "/vocab/": [
     {
-      "text": "在线背单词",
+      "text": "背单词",
       "items": [
         {
-          "text": "模块总览",
-          "link": "/vocab/"
+          "text": "闪卡与听写",
+          "link": "/vocab/card-drill"
         },
         {
           "text": "六级核心词",
@@ -22,36 +20,19 @@ export const sidebar: DefaultTheme.Sidebar = {
           "link": "/vocab/kaoyan"
         },
         {
+          "text": "经典词卡",
+          "link": "/vocab/"
+        },
+        {
           "text": "背词方法",
           "link": "/vocab/method"
-        },
-        {
-          "text": "闪卡与听写（JSON）",
-          "link": "/vocab/card-drill"
-        }
-      ]
-    },
-    {
-      "text": "学习支持",
-      "items": [
-        {
-          "text": "双向翻译训练",
-          "link": "/translate/"
-        },
-        {
-          "text": "长难句精读",
-          "link": "/sentences/"
-        },
-        {
-          "text": "站点指南",
-          "link": "/guide/"
         }
       ]
     }
   ],
   "/sentences/": [
     {
-      "text": "长难句库",
+      "text": "长难句",
       "items": [
         {
           "text": "精读卡片",
@@ -70,31 +51,18 @@ export const sidebar: DefaultTheme.Sidebar = {
           "link": "/sentences/grammar"
         }
       ]
-    },
-    {
-      "text": "学习支持",
-      "items": [
-        {
-          "text": "在线背单词",
-          "link": "/vocab/"
-        },
-        {
-          "text": "双向翻译训练",
-          "link": "/translate/"
-        },
-        {
-          "text": "站点指南",
-          "link": "/guide/"
-        }
-      ]
     }
   ],
   "/translate/": [
     {
-      "text": "双向翻译",
+      "text": "翻译",
       "items": [
         {
-          "text": "翻译训练台",
+          "text": "双栏互译实战",
+          "link": "/translate/drill"
+        },
+        {
+          "text": "短句快练",
           "link": "/translate/"
         },
         {
@@ -104,37 +72,20 @@ export const sidebar: DefaultTheme.Sidebar = {
         {
           "text": "翻译笔记",
           "link": "/translate/notes"
-        },
-        {
-          "text": "互译实战（双栏对照）",
-          "link": "/translate/drill"
-        }
-      ]
-    },
-    {
-      "text": "学习支持",
-      "items": [
-        {
-          "text": "限时写作训练",
-          "link": "/writing/"
-        },
-        {
-          "text": "长难句精读",
-          "link": "/sentences/"
-        },
-        {
-          "text": "站点指南",
-          "link": "/guide/"
         }
       ]
     }
   ],
   "/translation/": [
     {
-      "text": "双向翻译",
+      "text": "翻译",
       "items": [
         {
-          "text": "翻译训练台",
+          "text": "双栏互译实战",
+          "link": "/translate/drill"
+        },
+        {
+          "text": "短句快练",
           "link": "/translate/"
         },
         {
@@ -144,37 +95,16 @@ export const sidebar: DefaultTheme.Sidebar = {
         {
           "text": "翻译笔记",
           "link": "/translate/notes"
-        },
-        {
-          "text": "互译实战（双栏对照）",
-          "link": "/translate/drill"
-        }
-      ]
-    },
-    {
-      "text": "学习支持",
-      "items": [
-        {
-          "text": "限时写作训练",
-          "link": "/writing/"
-        },
-        {
-          "text": "长难句精读",
-          "link": "/sentences/"
-        },
-        {
-          "text": "站点指南",
-          "link": "/guide/"
         }
       ]
     }
   ],
   "/writing/": [
     {
-      "text": "写作训练",
+      "text": "写作",
       "items": [
         {
-          "text": "写作训练总览",
+          "text": "写作总览",
           "link": "/writing/"
         },
         {
@@ -186,28 +116,11 @@ export const sidebar: DefaultTheme.Sidebar = {
           "link": "/writing/kaoyan"
         }
       ]
-    },
-    {
-      "text": "学习支持",
-      "items": [
-        {
-          "text": "双向翻译实战",
-          "link": "/translate/drill"
-        },
-        {
-          "text": "长难句精读",
-          "link": "/sentences/"
-        },
-        {
-          "text": "功能演练与模板",
-          "link": "/guide/playground"
-        }
-      ]
     }
   ],
   "/cet6/": [
     {
-      "text": "六级资料馆",
+      "text": "六级资料",
       "items": [
         {
           "text": "资料与真题",
@@ -222,28 +135,11 @@ export const sidebar: DefaultTheme.Sidebar = {
           "link": "/cet6/plan"
         }
       ]
-    },
-    {
-      "text": "学习支持",
-      "items": [
-        {
-          "text": "六级核心词",
-          "link": "/vocab/cet6"
-        },
-        {
-          "text": "长难句精读",
-          "link": "/sentences/"
-        },
-        {
-          "text": "站点指南",
-          "link": "/guide/"
-        }
-      ]
     }
   ],
   "/kaoyan/": [
     {
-      "text": "考研资料馆",
+      "text": "考研资料",
       "items": [
         {
           "text": "资料与真题",
@@ -258,28 +154,11 @@ export const sidebar: DefaultTheme.Sidebar = {
           "link": "/kaoyan/plan"
         }
       ]
-    },
-    {
-      "text": "学习支持",
-      "items": [
-        {
-          "text": "考研核心词",
-          "link": "/vocab/kaoyan"
-        },
-        {
-          "text": "长难句精读",
-          "link": "/sentences/"
-        },
-        {
-          "text": "站点指南",
-          "link": "/guide/"
-        }
-      ]
     }
   ],
   "/guide/": [
     {
-      "text": "站点指南",
+      "text": "指南与备份",
       "items": [
         {
           "text": "使用指南",
@@ -288,35 +167,6 @@ export const sidebar: DefaultTheme.Sidebar = {
         {
           "text": "维护与部署",
           "link": "/guide/maintenance"
-        },
-        {
-          "text": "功能演练与模板",
-          "link": "/guide/playground"
-        }
-      ]
-    },
-    {
-      "text": "学习模块",
-      "items": [
-        {
-          "text": "在线背单词",
-          "link": "/vocab/"
-        },
-        {
-          "text": "长难句库",
-          "link": "/sentences/"
-        },
-        {
-          "text": "双向翻译",
-          "link": "/translate/"
-        },
-        {
-          "text": "六级资料馆",
-          "link": "/cet6/"
-        },
-        {
-          "text": "考研资料馆",
-          "link": "/kaoyan/"
         }
       ]
     }

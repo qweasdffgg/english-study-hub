@@ -2,6 +2,7 @@
 title: 六级真题样卷 · 听力示例
 sidebarTitle: 真题样卷（听力与 PDF）
 description: 六级资料馆的真题样卷模板：使用 MediaViewer 提供站内 PDF 预览/移动端全屏打开、吸底倍速听力播放器与折叠原文解析。
+aside: false
 ---
 
 # 六级真题样卷 · 听力示例

@@ -20,7 +20,7 @@ const docsDir = join(projectRoot, 'docs')
 const dataDir = join(docsDir, '.vitepress', 'theme', 'data')
 const outFile = join(docsDir, 'public', 'bilingual-index.json')
 
-const IGNORED_DIRS = new Set(['.vitepress', 'node_modules', 'dist', 'cache'])
+const IGNORED_DIRS = new Set(['.vitepress', 'node_modules', 'dist', 'cache', '_archive'])
 const IGNORED_JSON = new Set(['bilingual-index.json', 'assets.generated.json'])
 
 /**
@@ -287,22 +287,35 @@ function cleanText(str) {
     .trim()
 }
 
-function extractPageTitle(mdContent, fallback) {
+function extractPageMeta(mdContent, fallback) {
+  let title = ''
+  let description = ''
   const fm = mdContent.match(/^---\r?\n([\s\S]*?)\r?\n---/)
   if (fm) {
     const titleMatch = fm[1].match(/^title\s*:\s*(.+?)\s*$/m)
-    if (titleMatch) return titleMatch[1].replace(/^['"]|['"]$/g, '').trim()
+    if (titleMatch) title = titleMatch[1].replace(/^['"]|['"]$/g, '').trim()
+    const descMatch = fm[1].match(/^description\s*:\s*(.+?)\s*$/m)
+    if (descMatch) description = descMatch[1].replace(/^['"]|['"]$/g, '').trim()
   }
-  const h1 = mdContent.match(/^#\s+(.+?)\s*$/m)
-  if (h1) return h1[1].replace(/[`*_~]/g, '').trim()
-  return fallback
+  if (!title) {
+    const h1 = mdContent.match(/^#\s+(.+?)\s*$/m)
+    if (h1) title = h1[1].replace(/[`*_~]/g, '').trim()
+  }
+  const headings = [...mdContent.matchAll(/^##\s+(.+?)\s*$/gm)]
+    .map((m) => m[1].replace(/[`*_~]/g, '').trim())
+    .slice(0, 6)
+  return {
+    title: title || fallback,
+    description,
+    headings
+  }
 }
 
 async function walkFiles(dir, exts, skipPublic = false) {
   if (!existsSync(dir)) return []
   const results = []
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.')) continue
+    if (entry.name.startsWith('.') || entry.name.startsWith('_')) continue
     const full = join(dir, entry.name)
     if (entry.isDirectory()) {
       if (IGNORED_DIRS.has(entry.name)) continue
@@ -614,18 +627,35 @@ async function buildIndex() {
     })
   }
 
-  // 3. 扫描 docs/ 下所有 Markdown 笔记中的双语对照块
+  // 3. 扫描 docs/ 下所有前台 Markdown 笔记（提取双语对照块 + 索引笔记页面标题与小节）
   const mdFiles = await walkFiles(docsDir, ['.md'], true)
   let mdExtractedCount = 0
+  let mdNotesCount = 0
   for (const file of mdFiles) {
     const fileName = file.split(sep).pop() ?? ''
     if (fileName === 'README.md') continue
-    const content = await readFile(file, 'utf8')
     const url = toDocUrl(file)
-    const title = extractPageTitle(content, fileName.replace(/\.md$/i, ''))
-    const extracted = extractMarkdownBilingualBlocks(content, title, url)
+    if (url === '/') continue
+    const content = await readFile(file, 'utf8')
+    const meta = extractPageMeta(content, fileName.replace(/\.md$/i, ''))
+    const extracted = extractMarkdownBilingualBlocks(content, meta.title, url)
     mdExtractedCount += extracted.length
     rawEntries.push(...extracted)
+
+    mdNotesCount += 1
+    rawEntries.push({
+      kind: 'note',
+      en: meta.title,
+      zh: meta.description || meta.headings.join(' · ') || meta.title,
+      phonetic: '',
+      pos: '笔记',
+      exampleEn: meta.headings.join(' · '),
+      exampleZh: meta.description,
+      audio: '',
+      sourceTitle: url,
+      url,
+      tags: [url.split('/')[1] || '文档']
+    })
   }
 
   // 4. 兜底：若未扫描到任何词条，使用内置 20 条六级/考研高频词条
@@ -674,6 +704,7 @@ async function buildIndex() {
 
   const vocabTotal = items.filter((i) => i.kind === 'vocab').length
   const sentenceTotal = items.filter((i) => i.kind === 'sentence').length
+  const noteTotal = items.filter((i) => i.kind === 'note').length
 
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -681,12 +712,14 @@ async function buildIndex() {
       total: items.length,
       vocab: vocabTotal,
       sentence: sentenceTotal,
+      note: noteTotal,
       sources: {
         jsonVocab: jsonCount,
         tsWords: tsWords.length,
         tsSentences: tsSentences.length,
         tsTranslations: tsTranslations.length,
-        markdownBlocks: mdExtractedCount
+        markdownBlocks: mdExtractedCount,
+        markdownNotes: mdNotesCount
       }
     },
     items
@@ -696,7 +729,7 @@ async function buildIndex() {
   await writeFile(outFile, JSON.stringify(payload, null, 2) + '\n', 'utf8')
 
   console.log(
-    `[bilingual-index] 共索引 ${items.length} 条（核心词汇 ${vocabTotal} 条，真题例句 ${sentenceTotal} 条） -> ${toPosix(relative(projectRoot, outFile))}`
+    `[bilingual-index] 共索引 ${items.length} 条（词汇 ${vocabTotal}，例句 ${sentenceTotal}，笔记 ${noteTotal}） -> ${toPosix(relative(projectRoot, outFile))}`
   )
 }
 

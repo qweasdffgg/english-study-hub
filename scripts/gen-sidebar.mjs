@@ -1,16 +1,12 @@
 /**
  * 自动扫描 docs/ 下的 Markdown 学习资料与 docs/public/pdfs/ 下的本地 PDF 讲义，
- * 生成 VitePress 侧边栏配置文件 docs/.vitepress/sidebar.generated.mts。
+ * 生成极简 VitePress 侧边栏配置文件 docs/.vitepress/sidebar.generated.mts。
  *
- * 规则：
- * 1. 自动读取每个 .md 文件的 frontmatter（sidebarTitle / title / order / sidebar: false）或首个 H1 标题；
- * 2. 新增 .md 文件或子目录后无需手改 config.mts，构建/开发前自动同步；
- * 3. 自动扫描 docs/public/pdfs/<section>/（如 cet6、kaoyan）中的 .pdf 文件，
- *    一旦放入 PDF 即自动在对应侧边栏生成「本地 PDF 讲义」分组（新标签页直开）。
+ * 原则：每个模块只展示本模块内容与自动扫描的本地 PDF，去除跨模块重复的「学习支持」噪音。
  */
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
-import { basename, dirname, extname, join, relative, sep } from 'node:path'
+import { dirname, extname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url))
@@ -18,134 +14,69 @@ const docsDir = join(projectRoot, 'docs')
 const publicPdfDir = join(docsDir, 'public', 'pdfs')
 const outFile = join(docsDir, '.vitepress', 'sidebar.generated.mts')
 
-const IGNORED_DIRS = new Set(['.vitepress', 'public', 'node_modules'])
+const IGNORED_DIRS = new Set(['.vitepress', 'public', 'node_modules', '_archive'])
 const IGNORED_FILES = new Set(['README.md'])
 
-/**
- * 各学习模块的元信息与推荐顺序配置。
- * 新增未在 priority 中列出的 .md 文件会自动追加到对应分组末尾（按 frontmatter order 或名称排序）。
- */
 const SECTIONS = [
   {
     route: '/vocab/',
     dirs: ['vocab'],
-    text: '在线背单词',
-    indexLabel: '模块总览',
-    priority: ['index.md', 'cet6.md', 'kaoyan.md', 'method.md'],
-    pdfSubdir: null,
-    support: {
-      text: '学习支持',
-      items: [
-        { text: '双向翻译训练', link: '/translate/' },
-        { text: '长难句精读', link: '/sentences/' },
-        { text: '站点指南', link: '/guide/' }
-      ]
-    }
+    text: '背单词',
+    indexLabel: '经典词卡',
+    priority: ['card-drill.md', 'cet6.md', 'kaoyan.md', 'index.md', 'method.md'],
+    pdfSubdir: null
   },
   {
     route: '/sentences/',
     dirs: ['sentences'],
-    text: '长难句库',
+    text: '长难句',
     indexLabel: '精读卡片',
     priority: ['index.md', 'sample.md', 'method.md', 'grammar.md'],
-    pdfSubdir: null,
-    support: {
-      text: '学习支持',
-      items: [
-        { text: '在线背单词', link: '/vocab/' },
-        { text: '双向翻译训练', link: '/translate/' },
-        { text: '站点指南', link: '/guide/' }
-      ]
-    }
+    pdfSubdir: null
   },
   {
     route: '/translate/',
     extraRoutes: ['/translation/'],
     dirs: ['translate', 'translation'],
-    text: '双向翻译',
-    indexLabel: '翻译训练台',
-    priority: ['translate/index.md', 'translation/cet6-sample.md', 'translate/notes.md'],
-    pdfSubdir: null,
-    support: {
-      text: '学习支持',
-      items: [
-        { text: '限时写作训练', link: '/writing/' },
-        { text: '长难句精读', link: '/sentences/' },
-        { text: '站点指南', link: '/guide/' }
-      ]
-    }
+    text: '翻译',
+    indexLabel: '短句快练',
+    priority: ['translate/drill.md', 'translate/index.md', 'translation/cet6-sample.md', 'translate/notes.md'],
+    pdfSubdir: null
   },
   {
     route: '/writing/',
     dirs: ['writing'],
-    text: '写作训练',
-    indexLabel: '写作训练总览',
+    text: '写作',
+    indexLabel: '写作总览',
     priority: ['index.md', 'cet6.md', 'kaoyan.md'],
-    pdfSubdir: null,
-    support: {
-      text: '学习支持',
-      items: [
-        { text: '双向翻译实战', link: '/translate/drill' },
-        { text: '长难句精读', link: '/sentences/' },
-        { text: '功能演练与模板', link: '/guide/playground' }
-      ]
-    }
+    pdfSubdir: null
   },
   {
     route: '/cet6/',
     dirs: ['cet6'],
-    text: '六级资料馆',
+    text: '六级资料',
     indexLabel: '资料与真题',
     priority: ['index.md', 'sample-paper.md', 'plan.md'],
-    pdfSubdir: 'cet6',
-    support: {
-      text: '学习支持',
-      items: [
-        { text: '六级核心词', link: '/vocab/cet6' },
-        { text: '长难句精读', link: '/sentences/' },
-        { text: '站点指南', link: '/guide/' }
-      ]
-    }
+    pdfSubdir: 'cet6'
   },
   {
     route: '/kaoyan/',
     dirs: ['kaoyan'],
-    text: '考研资料馆',
+    text: '考研资料',
     indexLabel: '资料与真题',
     priority: ['index.md', 'guide.md', 'plan.md'],
-    pdfSubdir: 'kaoyan',
-    support: {
-      text: '学习支持',
-      items: [
-        { text: '考研核心词', link: '/vocab/kaoyan' },
-        { text: '长难句精读', link: '/sentences/' },
-        { text: '站点指南', link: '/guide/' }
-      ]
-    }
+    pdfSubdir: 'kaoyan'
   },
   {
     route: '/guide/',
     dirs: ['guide'],
-    text: '站点指南',
+    text: '指南与备份',
     indexLabel: '使用指南',
     priority: ['index.md', 'maintenance.md'],
-    pdfSubdir: null,
-    support: {
-      text: '学习模块',
-      items: [
-        { text: '在线背单词', link: '/vocab/' },
-        { text: '长难句库', link: '/sentences/' },
-        { text: '双向翻译', link: '/translate/' },
-        { text: '六级资料馆', link: '/cet6/' },
-        { text: '考研资料馆', link: '/kaoyan/' }
-      ]
-    }
+    pdfSubdir: null
   }
 ]
 
-/**
- * 轻量解析 YAML frontmatter（仅提取标量字段）与首个 H1 标题。
- */
 function parseMarkdownMeta(content, fallbackName) {
   const meta = {
     title: '',
@@ -204,8 +135,36 @@ function toDocLink(absPath) {
   return '/' + rel.replace(/\.md$/i, '')
 }
 
+function resolvePriority(priorityList, relToSection, relToDocs) {
+  const byDocs = priorityList.indexOf(relToDocs)
+  if (byDocs !== -1) return byDocs
+  const bySection = priorityList.indexOf(relToSection)
+  if (bySection !== -1) return bySection
+  return Number.POSITIVE_INFINITY
+}
+
+function compareItems(a, b) {
+  if (a._priority !== b._priority) return a._priority - b._priority
+  const orderA = a._order ?? Number.POSITIVE_INFINITY
+  const orderB = b._order ?? Number.POSITIVE_INFINITY
+  if (orderA !== orderB) return orderA - orderB
+  return a._name.localeCompare(b._name, 'zh-CN')
+}
+
+function stripInternal(items) {
+  return items.map((item) => {
+    const clean = { text: item.text }
+    if (item.link) clean.link = item.link
+    if (item.target) clean.target = item.target
+    if (item.rel) clean.rel = item.rel
+    if (typeof item.collapsed === 'boolean') clean.collapsed = item.collapsed
+    if (Array.isArray(item.items)) clean.items = stripInternal(item.items)
+    return clean
+  })
+}
+
 async function scanMarkdownDir(dirAbs, baseSectionDir, priorityList, indexLabel) {
-  if (!existsSync(dirAbs)) return { files: [], groups: [] }
+  if (!existsSync(dirAbs)) return { files: [], groups: [], count: 0 }
 
   const entries = await readdir(dirAbs, { withFileTypes: true })
   const files = []
@@ -242,12 +201,11 @@ async function scanMarkdownDir(dirAbs, baseSectionDir, priorityList, indexLabel)
     const isSectionIndex = relToSection === 'index.md'
     const text = isSectionIndex && indexLabel ? indexLabel : meta.label
 
-    const priorityIndex = resolvePriority(priorityList, relToSection, relToDocs)
     files.push({
       text,
       link: toDocLink(full),
       _order: meta.order,
-      _priority: priorityIndex,
+      _priority: resolvePriority(priorityList, relToSection, relToDocs),
       _name: relToDocs
     })
   }
@@ -260,22 +218,6 @@ async function scanMarkdownDir(dirAbs, baseSectionDir, priorityList, indexLabel)
     groups,
     count: files.length + groups.reduce((sum, g) => sum + (g._count ?? 0), 0)
   }
-}
-
-function resolvePriority(priorityList, relToSection, relToDocs) {
-  const byDocs = priorityList.indexOf(relToDocs)
-  if (byDocs !== -1) return byDocs
-  const bySection = priorityList.indexOf(relToSection)
-  if (bySection !== -1) return bySection
-  return Number.POSITIVE_INFINITY
-}
-
-function compareItems(a, b) {
-  if (a._priority !== b._priority) return a._priority - b._priority
-  const orderA = a._order ?? Number.POSITIVE_INFINITY
-  const orderB = b._order ?? Number.POSITIVE_INFINITY
-  if (orderA !== orderB) return orderA - orderB
-  return a._name.localeCompare(b._name, 'zh-CN')
 }
 
 async function scanPdfDir(subdir) {
@@ -304,21 +246,8 @@ async function scanPdfDir(subdir) {
   }
 
   await walk(targetDir)
-  // 真题 PDF 按年份/文件名降序排列，最新年份排在前面
   results.sort((a, b) => b.link.localeCompare(a.link, 'zh-CN'))
   return results
-}
-
-function stripInternal(items) {
-  return items.map((item) => {
-    const clean = { text: item.text }
-    if (item.link) clean.link = item.link
-    if (item.target) clean.target = item.target
-    if (item.rel) clean.rel = item.rel
-    if (typeof item.collapsed === 'boolean') clean.collapsed = item.collapsed
-    if (Array.isArray(item.items)) clean.items = stripInternal(item.items)
-    return clean
-  })
 }
 
 async function buildSidebar() {
@@ -336,7 +265,6 @@ async function buildSidebar() {
       const dirAbs = join(docsDir, dirName)
       if (!existsSync(dirAbs)) continue
 
-      // 多目录合并模块（如 translate + translation）需要保留跨目录优先级排序
       const entries = await readdir(dirAbs, { withFileTypes: true })
       for (const entry of entries) {
         if (entry.name.startsWith('.') || entry.name.startsWith('_')) continue
@@ -383,15 +311,13 @@ async function buildSidebar() {
     collectedGroups.sort((a, b) => a.text.localeCompare(b.text, 'zh-CN'))
     totalMd += collectedFiles.length
 
-    const primaryItems = [
-      ...collectedFiles.map(({ text, link }) => ({ text, link })),
-      ...collectedGroups
-    ]
-
     const groups = [
       {
         text: section.text,
-        items: primaryItems
+        items: [
+          ...collectedFiles.map(({ text, link }) => ({ text, link })),
+          ...collectedGroups
+        ]
       }
     ]
 
@@ -399,14 +325,10 @@ async function buildSidebar() {
     if (pdfItems.length > 0) {
       totalPdf += pdfItems.length
       groups.push({
-        text: `本地 PDF 讲义（${pdfItems.length}）`,
+        text: `本地 PDF（${pdfItems.length}）`,
         collapsed: pdfItems.length > 8,
         items: pdfItems
       })
-    }
-
-    if (section.support) {
-      groups.push(section.support)
     }
 
     sidebar[section.route] = groups
@@ -417,11 +339,15 @@ async function buildSidebar() {
     }
   }
 
-  // 自动兜底：若后续在 docs/ 下新增了未预设的顶层专题目录，也自动纳入侧边栏
   const rootEntries = await readdir(docsDir, { withFileTypes: true })
   for (const entry of rootEntries) {
     if (!entry.isDirectory()) continue
-    if (entry.name.startsWith('.') || IGNORED_DIRS.has(entry.name) || handledDirs.has(entry.name)) {
+    if (
+      entry.name.startsWith('.') ||
+      entry.name.startsWith('_') ||
+      IGNORED_DIRS.has(entry.name) ||
+      handledDirs.has(entry.name)
+    ) {
       continue
     }
     const dirAbs = join(docsDir, entry.name)
@@ -435,7 +361,7 @@ async function buildSidebar() {
     if (pdfItems.length > 0) {
       totalPdf += pdfItems.length
       groups.push({
-        text: `本地 PDF 讲义（${pdfItems.length}）`,
+        text: `本地 PDF（${pdfItems.length}）`,
         collapsed: pdfItems.length > 8,
         items: pdfItems
       })
@@ -451,8 +377,6 @@ const { sidebar, totalMd, totalPdf } = await buildSidebar()
 const banner = [
   '/* eslint-disable */',
   '// 本文件由 scripts/gen-sidebar.mjs 自动生成，请勿手动修改。',
-  '// 新增或调整 docs/ 下的 Markdown 文档，或 docs/public/pdfs/ 下的 PDF 后，',
-  '// 运行 npm run sidebar（或 npm run dev / npm run build）即可自动刷新。',
   "import type { DefaultTheme } from 'vitepress'",
   '',
   `export const sidebar: DefaultTheme.Sidebar = ${JSON.stringify(sidebar, null, 2)}`,

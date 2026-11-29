@@ -1,8 +1,9 @@
 ---
 title: 单词闪卡与听写卡片
-sidebarTitle: 闪卡与听写（JSON）
+sidebarTitle: 闪卡与听写
 description: 使用 VocabCard 组件加载本地 public/ 下的 JSON 词库，支持闪卡翻转、拼写默写、本地音频优先降级 TTS 与错题筛选。
-order: 4
+aside: false
+order: 1
 ---
 
 # 单词闪卡与听写卡片

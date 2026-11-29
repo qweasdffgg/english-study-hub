@@ -1,8 +1,9 @@
 ---
 title: 中英互译实战练习
-sidebarTitle: 互译实战（双栏对照）
+sidebarTitle: 双栏互译实战
 description: 使用 TranslationDrill 组件完成六级与考研中英互译：默认折叠参考译文，提交后双栏对照并自动高亮核心得分词汇。
-order: 4
+aside: false
+order: 1
 ---
 
 # 中英互译实战练习

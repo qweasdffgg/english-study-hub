@@ -66,10 +66,10 @@
   --study-vocab-title: #0f766e;
 
   --study-surface-elevated: #ffffff;
-  --study-gradient-ocean: linear-gradient(135deg, #1e3a8a 0%, #3730a3 55%, #0f766e 100%);
-  --study-gradient-kaoyan: linear-gradient(135deg, #0f172a 0%, #312e81 58%, #115e59 100%);
-  --study-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
-  --study-shadow-md: 0 14px 34px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --study-gradient-ocean: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+  --study-gradient-kaoyan: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+  --study-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+  --study-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
   --study-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -194,6 +194,25 @@ body.has-sticky-audio-player .VPFooter {
 .VPFeature .icon {
   background: var(--vp-c-brand-soft) !important;
   border-radius: 10px;
+}
+
+/* ---------- 沉浸式文档画布与高留白 ---------- */
+
+.VPDoc {
+  padding-top: 40px !important;
+  padding-bottom: 72px !important;
+}
+
+/* 关闭右侧大纲（aside: false）的交互练习页：内容区居中、克制宽度，视野更专注 */
+.VPDoc:not(.has-aside) .content-container {
+  max-width: 780px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* 彻底隐藏空文档页脚区域，保持底部干净 */
+.VPDocFooter {
+  display: none !important;
 }
 
 /* ---------- 英文与双语长文阅读排版 ---------- */

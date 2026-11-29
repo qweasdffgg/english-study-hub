@@ -1,6 +1,7 @@
 ---
 title: 长难句精读
 description: 逐句拆主干、标修饰、对照译文，练出结构感。
+aside: false
 ---
 
 # 长难句精读

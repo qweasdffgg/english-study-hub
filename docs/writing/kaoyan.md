@@ -2,6 +2,7 @@
 title: 考研大小作文实战
 sidebarTitle: 考研写作（大小作文）
 description: 考研英语小作文（应用文 15 分钟 100 词）与大作文（图表/图画 35 分钟 160–200 词）双限时演练。
+aside: false
 order: 3
 ---
 

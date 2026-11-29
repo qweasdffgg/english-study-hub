@@ -4,7 +4,7 @@ import { useRouter, withBase } from 'vitepress'
 
 export interface BilingualEntry {
   id: string
-  kind: 'vocab' | 'sentence'
+  kind: 'vocab' | 'sentence' | 'note'
   en: string
   zh: string
   phonetic: string
@@ -23,6 +23,7 @@ interface BilingualIndexPayload {
     total: number
     vocab: number
     sentence: number
+    note?: number
   }
   items: BilingualEntry[]
 }
@@ -32,7 +33,7 @@ interface HighlightSegment {
   hit: boolean
 }
 
-type FilterTab = 'all' | 'vocab' | 'sentence'
+type FilterTab = 'all' | 'vocab' | 'sentence' | 'note'
 type Accent = 'en-US' | 'en-GB'
 
 const props = withDefaults(
@@ -162,14 +163,17 @@ const matchedAll = computed<BilingualEntry[]>(() => {
 const tabCounts = computed(() => {
   let vocab = 0
   let sentence = 0
+  let note = 0
   for (const item of matchedAll.value) {
     if (item.kind === 'vocab') vocab += 1
-    else sentence += 1
+    else if (item.kind === 'sentence') sentence += 1
+    else note += 1
   }
   return {
     all: matchedAll.value.length,
     vocab,
-    sentence
+    sentence,
+    note
   }
 })
 
@@ -353,11 +357,13 @@ onBeforeUnmount(() => {
       type="button"
       class="bs-trigger"
       :class="{ 'bs-trigger--inline': props.inline }"
-      aria-label="打开中英双语互搜台（快捷键 Alt + S）"
+      aria-label="打开全站中英互搜（快捷键 Alt + S）"
       @click="openModal"
     >
-      <span class="bs-trigger-icon" aria-hidden="true">⇄</span>
-      <span class="bs-trigger-label">{{ props.inline ? '打开中英双语词典与例句速查台' : '中英互搜' }}</span>
+      <span class="bs-trigger-left">
+        <span class="bs-trigger-icon" aria-hidden="true">⌕</span>
+        <span class="bs-trigger-label">{{ props.inline ? '搜索单词、中文释义、例句或笔记…' : '中英互搜' }}</span>
+      </span>
       <kbd class="bs-kbd">Alt+S</kbd>
     </button>
   </div>
@@ -426,7 +432,7 @@ onBeforeUnmount(() => {
                 :class="{ 'is-active': activeTab === 'vocab' }"
                 @click="activeTab = 'vocab'"
               >
-                核心词汇 <span>{{ tabCounts.vocab }}</span>
+                词汇 <span>{{ tabCounts.vocab }}</span>
               </button>
               <button
                 type="button"
@@ -435,7 +441,16 @@ onBeforeUnmount(() => {
                 :class="{ 'is-active': activeTab === 'sentence' }"
                 @click="activeTab = 'sentence'"
               >
-                真题例句 <span>{{ tabCounts.sentence }}</span>
+                例句 <span>{{ tabCounts.sentence }}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="activeTab === 'note'"
+                :class="{ 'is-active': activeTab === 'note' }"
+                @click="activeTab = 'note'"
+              >
+                笔记 <span>{{ tabCounts.note }}</span>
               </button>
             </div>
 
@@ -478,14 +493,15 @@ onBeforeUnmount(() => {
                 <div class="bs-card-top">
                   <div class="bs-card-badges">
                     <span class="bs-kind" :class="`is-${item.kind}`">
-                      {{ item.kind === 'vocab' ? '核心词汇' : '真题例句' }}
+                      {{ item.kind === 'vocab' ? '词汇' : item.kind === 'sentence' ? '例句' : '笔记' }}
                     </span>
-                    <span v-if="item.pos" class="bs-pos">{{ item.pos }}</span>
+                    <span v-if="item.pos && item.kind !== 'note'" class="bs-pos">{{ item.pos }}</span>
                     <span v-if="item.phonetic" class="en-phonetic">{{ item.phonetic }}</span>
                   </div>
 
                   <div class="bs-card-actions">
                     <button
+                      v-if="item.kind !== 'note'"
                       type="button"
                       class="bs-speak"
                       :class="{ 'is-playing': speakingId === item.id }"
@@ -499,7 +515,7 @@ onBeforeUnmount(() => {
                       class="bs-jump"
                       @click="navigateToNote(item.url, $event)"
                     >
-                      原笔记 ↗
+                      {{ item.kind === 'note' ? '前往页面 ↗' : '原笔记 ↗' }}
                     </a>
                   </div>
                 </div>
@@ -577,43 +593,60 @@ onBeforeUnmount(() => {
 
 .bs-trigger-wrap.is-inline {
   display: flex;
-  margin: 18px 0;
+  margin: 0;
+  width: 100%;
 }
 
 .bs-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
+  gap: 8px;
+  height: 34px;
   padding: 0 11px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
+  color: var(--vp-c-text-2);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 0.2s, background-color 0.2s, color 0.2s;
 }
 
+.bs-trigger-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .bs-trigger:hover {
   border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-text-1);
 }
 
 .bs-trigger--inline {
   width: 100%;
-  height: 48px;
-  padding: 0 16px;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: var(--study-surface-elevated);
   justify-content: space-between;
   font-size: 15px;
+  color: var(--vp-c-text-3);
+  box-shadow: var(--study-shadow-sm);
+}
+
+.bs-trigger--inline:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-text-2);
 }
 
 .bs-trigger-icon {
-  color: var(--vp-c-brand-1);
-  font-weight: 800;
+  color: var(--vp-c-text-3);
+  font-size: 16px;
+  line-height: 1;
 }
 
 .bs-kbd {
@@ -887,6 +920,12 @@ onBeforeUnmount(() => {
 .bs-kind.is-sentence {
   background: var(--vp-c-tip-soft);
   color: var(--vp-c-tip-1);
+}
+
+.bs-kind.is-note {
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-2);
 }
 
 .bs-pos {
