@@ -8,7 +8,7 @@ export const sidebar: DefaultTheme.Sidebar = {
       "text": "背单词",
       "items": [
         {
-          "text": "闪卡与听写",
+          "text": "闪卡与默写",
           "link": "/vocab/card-drill"
         },
         {

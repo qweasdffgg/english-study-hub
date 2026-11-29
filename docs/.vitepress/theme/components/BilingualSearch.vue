@@ -7,14 +7,22 @@ export interface BilingualEntry {
   kind: 'vocab' | 'sentence' | 'note'
   en: string
   zh: string
-  phonetic: string
-  pos: string
-  exampleEn: string
-  exampleZh: string
+  phonetic?: string
+  pos?: string
+  exampleEn?: string
+  exampleZh?: string
   sourceTitle: string
   url: string
   audio?: string
-  tags: string[]
+  tags?: string[]
+}
+
+interface IndexedEntry extends BilingualEntry {
+  _en: string
+  _zh: string
+  _exEn: string
+  _exZh: string
+  _meta: string
 }
 
 interface BilingualIndexPayload {
@@ -36,6 +44,8 @@ interface HighlightSegment {
 type FilterTab = 'all' | 'vocab' | 'sentence' | 'note'
 type Accent = 'en-US' | 'en-GB'
 
+const MAX_RENDER_RESULTS = 30
+
 const props = withDefaults(
   defineProps<{
     /** 在 Markdown 正文内渲染为大号搜索入口条，默认为导航栏紧凑按钮 */
@@ -52,10 +62,11 @@ const mounted = ref(false)
 const isOpen = ref(false)
 const loading = ref(false)
 const loadError = ref('')
-const entries = ref<BilingualEntry[]>([])
+const entries = ref<IndexedEntry[]>([])
 const indexLoaded = ref(false)
 
 const query = ref('')
+const debouncedQuery = ref('')
 const activeTab = ref<FilterTab>('all')
 const accent = ref<Accent>('en-US')
 const speakingId = ref('')
@@ -63,8 +74,20 @@ const speechSupported = ref(false)
 
 const inputRef = ref<HTMLInputElement | null>(null)
 let activeAudio: HTMLAudioElement | null = null
+let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
-const trimmedQuery = computed(() => query.value.trim())
+watch(query, (val) => {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  if (!val.trim()) {
+    debouncedQuery.value = ''
+    return
+  }
+  debounceTimer = setTimeout(() => {
+    debouncedQuery.value = val
+  }, 110)
+})
+
+const trimmedQuery = computed(() => debouncedQuery.value.trim())
 
 const queryDirection = computed<'idle' | 'zh' | 'en' | 'mixed'>(() => {
   const q = trimmedQuery.value
@@ -105,53 +128,48 @@ const queryTokens = computed<string[]>(() => {
   return Array.from(tokens).sort((a, b) => b.length - a.length)
 })
 
-function scoreEntry(entry: BilingualEntry, qLower: string, tokens: string[]): number {
-  const en = entry.en.toLowerCase()
-  const zh = entry.zh.toLowerCase()
-  const exEn = entry.exampleEn.toLowerCase()
-  const exZh = entry.exampleZh.toLowerCase()
-  const tags = entry.tags.join(' ').toLowerCase()
-  const src = entry.sourceTitle.toLowerCase()
-
+function scoreEntry(entry: IndexedEntry, qLower: string, tokens: string[]): number {
   let score = 0
 
-  if (en === qLower) score += 150
-  else if (en.startsWith(qLower)) score += 105
-  else if (en.includes(qLower)) score += 72
+  if (entry._en === qLower) score += 160
+  else if (entry._en.startsWith(qLower)) score += 110
+  else if (entry._en.includes(qLower)) score += 72
 
-  if (zh === qLower) score += 140
-  else if (zh.includes(qLower)) score += 86
+  if (entry._zh === qLower) score += 145
+  else if (entry._zh.includes(qLower)) score += 88
 
-  if (exEn.includes(qLower)) score += 40
-  if (exZh.includes(qLower)) score += 45
-  if (tags.includes(qLower) || src.includes(qLower)) score += 24
+  if (score === 0) {
+    if (entry._exEn.includes(qLower)) score += 40
+    if (entry._exZh.includes(qLower)) score += 44
+    if (entry._meta.includes(qLower)) score += 24
+  }
 
   if (score === 0 && tokens.length > 1) {
     let matchedTokens = 0
     for (const tok of tokens) {
-      if (en.includes(tok) || zh.includes(tok) || exEn.includes(tok) || exZh.includes(tok)) {
+      if (
+        entry._en.includes(tok) ||
+        entry._zh.includes(tok) ||
+        entry._exEn.includes(tok) ||
+        entry._exZh.includes(tok)
+      ) {
         matchedTokens += 1
       }
     }
-    if (matchedTokens === tokens.length) {
-      score += 55
-    } else if (matchedTokens > 0) {
-      score += matchedTokens * 14
-    }
+    if (matchedTokens === tokens.length) score += 55
+    else if (matchedTokens > 0) score += matchedTokens * 14
   }
 
-  if (score > 0 && entry.kind === 'vocab') {
-    score += 4
-  }
+  if (score > 0 && entry.kind === 'vocab') score += 4
   return score
 }
 
-const matchedAll = computed<BilingualEntry[]>(() => {
+const matchedAll = computed<IndexedEntry[]>(() => {
   const qLower = trimmedQuery.value.toLowerCase()
   if (!qLower) return entries.value
 
   const tokens = queryTokens.value
-  const scored: Array<{ entry: BilingualEntry; score: number }> = []
+  const scored: Array<{ entry: IndexedEntry; score: number }> = []
   for (const entry of entries.value) {
     const s = scoreEntry(entry, qLower, tokens)
     if (s > 0) scored.push({ entry, score: s })
@@ -177,12 +195,17 @@ const tabCounts = computed(() => {
   }
 })
 
-const filteredResults = computed<BilingualEntry[]>(() => {
+const filteredTotal = computed(() => {
+  if (activeTab.value === 'all') return matchedAll.value.length
+  return tabCounts.value[activeTab.value]
+})
+
+const filteredResults = computed<IndexedEntry[]>(() => {
   const base =
     activeTab.value === 'all'
       ? matchedAll.value
       : matchedAll.value.filter((item) => item.kind === activeTab.value)
-  return base.slice(0, 40)
+  return base.slice(0, MAX_RENDER_RESULTS)
 })
 
 function escapeRegExp(text: string): string {
@@ -219,7 +242,15 @@ async function ensureIndexLoaded(): Promise<void> {
     const res = await fetch(withBase('/bilingual-index.json'))
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = (await res.json()) as BilingualIndexPayload
-    entries.value = Array.isArray(data.items) ? data.items : []
+    const rawList = Array.isArray(data.items) ? data.items : []
+    entries.value = rawList.map((item) => ({
+      ...item,
+      _en: (item.en || '').toLowerCase(),
+      _zh: (item.zh || '').toLowerCase(),
+      _exEn: (item.exampleEn || '').toLowerCase(),
+      _exZh: (item.exampleZh || '').toLowerCase(),
+      _meta: `${(item.tags ?? []).join(' ')} ${item.sourceTitle || ''}`.toLowerCase()
+    }))
     indexLoaded.value = true
   } catch (err) {
     loadError.value = `索引加载失败：${err instanceof Error ? err.message : '请重新构建站点'}`
@@ -342,6 +373,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stopAudio()
+  if (debounceTimer) clearTimeout(debounceTimer)
   if (typeof document !== 'undefined') {
     document.body.style.overflow = ''
   }
@@ -566,7 +598,7 @@ onBeforeUnmount(() => {
 
                 <footer class="bs-card-foot">
                   <span class="bs-source">来源：{{ item.sourceTitle }}</span>
-                  <div v-if="item.tags.length" class="bs-tags">
+                  <div v-if="item.tags?.length" class="bs-tags">
                     <span v-for="t in item.tags.slice(0, 4)" :key="t" class="bs-tag">{{ t }}</span>
                   </div>
                 </footer>
@@ -575,8 +607,15 @@ onBeforeUnmount(() => {
           </div>
 
           <footer class="bs-modal-foot">
-            <span>纯静态本地索引 · 共 {{ entries.length }} 条双语数据</span>
-            <span class="bs-foot-hint">快捷键 <code>Alt + S</code> 打开 / <code>Esc</code> 关闭</span>
+            <span>
+              <template v-if="trimmedQuery && filteredTotal > MAX_RENDER_RESULTS">
+                显示最匹配的前 {{ MAX_RENDER_RESULTS }} 条（共命中 {{ filteredTotal }} 条）
+              </template>
+              <template v-else>
+                本地静态索引 · 共 {{ entries.length }} 条
+              </template>
+            </span>
+            <span class="bs-foot-hint">快捷键 <code>Alt + S</code> / <code>Esc</code></span>
           </footer>
         </div>
       </div>

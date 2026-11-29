@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 const projectRoot = fileURLToPath(new URL('..', import.meta.url))
 const docsDir = join(projectRoot, 'docs')
 const publicPdfDir = join(docsDir, 'public', 'pdfs')
+const publicMaterialsDir = join(docsDir, 'public', 'materials')
 const outFile = join(docsDir, '.vitepress', 'sidebar.generated.mts')
 
 const IGNORED_DIRS = new Set(['.vitepress', 'public', 'node_modules', '_archive'])
@@ -222,11 +223,12 @@ async function scanMarkdownDir(dirAbs, baseSectionDir, priorityList, indexLabel)
 
 async function scanPdfDir(subdir) {
   if (!subdir) return []
-  const targetDir = join(publicPdfDir, subdir)
-  if (!existsSync(targetDir)) return []
-
+  const roots = [join(publicMaterialsDir, subdir), join(publicPdfDir, subdir)]
   const results = []
+  const seen = new Set()
+
   async function walk(current) {
+    if (!existsSync(current)) return
     const entries = await readdir(current, { withFileTypes: true })
     for (const entry of entries) {
       if (entry.name.startsWith('.')) continue
@@ -235,9 +237,12 @@ async function scanPdfDir(subdir) {
         await walk(full)
       } else if (extname(entry.name).toLowerCase() === '.pdf') {
         const rel = toPosix(relative(join(docsDir, 'public'), full))
+        const link = `/${rel}`
+        if (seen.has(link)) continue
+        seen.add(link)
         results.push({
           text: `📄 ${prettifyName(entry.name)}`,
-          link: `/${rel}`,
+          link,
           target: '_blank',
           rel: 'noopener'
         })
@@ -245,7 +250,9 @@ async function scanPdfDir(subdir) {
     }
   }
 
-  await walk(targetDir)
+  for (const r of roots) {
+    await walk(r)
+  }
   results.sort((a, b) => b.link.localeCompare(a.link, 'zh-CN'))
   return results
 }

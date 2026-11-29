@@ -21,7 +21,15 @@ const dataDir = join(docsDir, '.vitepress', 'theme', 'data')
 const outFile = join(docsDir, 'public', 'bilingual-index.json')
 
 const IGNORED_DIRS = new Set(['.vitepress', 'node_modules', 'dist', 'cache', '_archive'])
-const IGNORED_JSON = new Set(['bilingual-index.json', 'assets.generated.json'])
+const IGNORED_JSON = new Set(['bilingual-index.json', 'assets.generated.json', 'manifest.json'])
+
+const BOOK_TAG_MAP = {
+  'cet6-core.json': '六级核心',
+  'cet6-full.json': '六级大纲',
+  'kaoyan-core.json': '考研核心',
+  'kaoyan-full.json': '考研完整',
+  'exam-phrases.json': '高频短语'
+}
 
 /**
  * 若当前目录完全没有词库文件时使用的 20 条六级/考研高频默认词条。
@@ -534,7 +542,7 @@ function extractMarkdownBilingualBlocks(mdContent, sourceTitle, url) {
 async function buildIndex() {
   const rawEntries = []
 
-  // 1. 扫描 docs/ 下的词库 JSON 文件（优先保留带本地音频/JSON 路径的词条）
+  // 1. 扫描 docs/ 下的词库 JSON 文件（多词书去重，保留每本词书标签与直达链接）
   const jsonFiles = await walkFiles(docsDir, ['.json'], false)
   let jsonCount = 0
   for (const file of jsonFiles) {
@@ -543,11 +551,15 @@ async function buildIndex() {
     try {
       const parsed = JSON.parse(await readFile(file, 'utf8'))
       if (!Array.isArray(parsed)) continue
-      const rel = toPosix(relative(docsDir, file))
+      const bookId = name.replace(/\.json$/i, '')
+      const bookTag = BOOK_TAG_MAP[name] || bookId
+      const targetUrl = file.includes(`${sep}vocab${sep}`)
+        ? `/vocab/card-drill?book=${encodeURIComponent(bookId)}`
+        : '/vocab/card-drill'
       for (const item of parsed) {
         if (!item || typeof item !== 'object') continue
         const en = cleanText(item.word || item.en)
-        const zh = cleanText(item.meaning || item.zh)
+        const zh = cleanText(item.zh || item.meaning)
         if (!en || !zh) continue
         jsonCount += 1
         rawEntries.push({
@@ -556,12 +568,14 @@ async function buildIndex() {
           zh,
           phonetic: cleanText(item.phonetic),
           pos: cleanText(item.pos),
-          exampleEn: cleanText(item.example || item.exampleEn),
+          exampleEn: cleanText(item.exampleEn || item.example),
           exampleZh: cleanText(item.exampleZh || item.exampleCn),
           audio: cleanText(item.audio || item.audioUs || item.audioUk),
-          sourceTitle: `本地 JSON 词库（${rel.replace(/^public\//, '')}）`,
-          url: '/vocab/card-drill',
-          tags: Array.isArray(item.tags) ? item.tags.map(cleanText).filter(Boolean) : ['JSON词库']
+          sourceTitle: bookTag,
+          url: targetUrl,
+          tags: Array.isArray(item.tags) && item.tags.length
+            ? item.tags.map(cleanText).filter(Boolean)
+            : [bookTag]
         })
       }
     } catch {
@@ -687,20 +701,23 @@ async function buildIndex() {
     })
   }
 
-  const items = Array.from(map.values()).map((item, idx) => ({
-    id: `bi-${String(idx + 1).padStart(4, '0')}`,
-    kind: item.kind,
-    en: item.en,
-    zh: item.zh,
-    phonetic: item.phonetic || '',
-    pos: item.pos || '',
-    exampleEn: item.exampleEn || '',
-    exampleZh: item.exampleZh || '',
-    sourceTitle: item.sourceTitle || '英语自习室',
-    url: item.url || '/',
-    ...(item.audio ? { audio: item.audio } : {}),
-    tags: item.tags ?? []
-  }))
+  const items = Array.from(map.values()).map((item, idx) => {
+    const out = {
+      id: `b${idx + 1}`,
+      kind: item.kind,
+      en: item.en,
+      zh: item.zh,
+      sourceTitle: item.sourceTitle || '英语自习室',
+      url: item.url || '/'
+    }
+    if (item.phonetic) out.phonetic = item.phonetic
+    if (item.pos) out.pos = item.pos
+    if (item.exampleEn) out.exampleEn = item.exampleEn
+    if (item.exampleZh) out.exampleZh = item.exampleZh
+    if (item.audio) out.audio = item.audio
+    if (item.tags?.length) out.tags = item.tags.slice(0, 4)
+    return out
+  })
 
   const vocabTotal = items.filter((i) => i.kind === 'vocab').length
   const sentenceTotal = items.filter((i) => i.kind === 'sentence').length
@@ -726,10 +743,12 @@ async function buildIndex() {
   }
 
   await mkdir(dirname(outFile), { recursive: true })
-  await writeFile(outFile, JSON.stringify(payload, null, 2) + '\n', 'utf8')
+  // 万级词条使用紧凑序列化，显著缩小静态体积并加速前端解析
+  await writeFile(outFile, JSON.stringify(payload), 'utf8')
 
+  const kb = Math.round(Buffer.byteLength(JSON.stringify(payload), 'utf8') / 1024)
   console.log(
-    `[bilingual-index] 共索引 ${items.length} 条（词汇 ${vocabTotal}，例句 ${sentenceTotal}，笔记 ${noteTotal}） -> ${toPosix(relative(projectRoot, outFile))}`
+    `[bilingual-index] 共索引 ${items.length} 条（词汇 ${vocabTotal}，例句 ${sentenceTotal}，笔记 ${noteTotal}，${kb} KB） -> ${toPosix(relative(projectRoot, outFile))}`
   )
 }
 

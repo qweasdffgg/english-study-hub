@@ -1,16 +1,11 @@
 /**
  * 英语自习室 · 轻量级 PWA Service Worker（离线可读、不卡更新、兼容 iOS Safari 音频 Range 流）。
  */
-const CACHE_NAME = 'english-study-hub-v2'
+const CACHE_NAME = 'english-study-hub-v3'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
-  '/bilingual-index.json',
-  '/vocab/cet6-core.json',
-  '/vocab/cet6-unit1.json',
-  '/vocab/cet6-unit2.json',
-  '/vocab/kaoyan-unit1.json',
-  '/vocab/kaoyan-unit2.json',
+  '/vocab/manifest.json',
   '/favicon.svg',
   '/logo.svg'
 ]

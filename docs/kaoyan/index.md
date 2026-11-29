@@ -1,58 +1,32 @@
 ---
 title: 考研资料馆
-description: 考研英语一、英语二真题与解析，按年份归档在站点目录内。
+description: 考研英语一/二真题 PDF、写作讲义与复试听力音频，按标准化目录本地存放，自动扫描并支持在线预览。
+aside: false
 ---
 
 # 考研资料馆
 
-考研英语分英语一和英语二，题型和分值不同，资料要分开归档。这个页面按年份列出仓库中真实存在的文件，构建时自动更新。
+所有考研资料均存放于本地 `docs/public/materials/kaoyan/` 下，构建时自动扫描并校验 25 MB 单文件体积上限，不依赖任何第三方网盘。
 
-## 真题与解析
+## 真题与解析 PDF
 
-<ResourceExplorer kind="pdf" prefix="/pdfs/kaoyan/" />
+<ResourceExplorer kind="pdf" category="kaoyan" group="papers" />
 
-## 复试 / 听力素材
+## 写作讲义与范文 PDF
 
-考研初试没有听力，但复试口语和听力、以及部分院校的加试会用到。放在这里，和真题分开管理。
+<ResourceExplorer kind="pdf" category="kaoyan" group="writing" />
 
-<ResourceExplorer kind="audio" prefix="/audio/kaoyan/" />
+## 复试 / 听力音频
 
-## 英语一与英语二的区别
+<ResourceExplorer kind="audio" category="kaoyan" group="audio" />
 
-| 题型 | 英语一 | 英语二 |
+## 归档约定
+
+| 类型 | 存放目录 | 建议命名 |
 | --- | --- | --- |
-| 完形填空 | 10 分 | 10 分 |
-| 阅读理解 | 40 分 | 40 分 |
-| 新题型 | 10 分 | 10 分 |
-| 翻译 | 10 分（5 个划线句） | 15 分（一段话） |
-| 小作文 | 10 分 | 10 分 |
-| 大作文 | 20 分（图画） | 15 分（图表） |
-| **合计** | **100 分** | **100 分** |
+| 英语一 / 二真题 PDF | `docs/public/materials/kaoyan/papers/` | `2025-kaoyan-en1.pdf` |
+| 作文模板与讲义 PDF | `docs/public/materials/kaoyan/writing/` | `kaoyan-writing-notes.pdf` |
+| 复试听力 MP3 | `docs/public/materials/kaoyan/audio/` | `kaoyan-interview.mp3` |
 
-英语一的翻译是**句子翻译**，采分点在结构；英语二是**段落翻译**，更看重整体通顺。大作文也不一样：英语一考图画，英语二考图表。
-
-## 建议的归档方式
-
-| 类型 | 建议文件名 | 存放目录 |
-| --- | --- | --- |
-| 英语一真题 | `2024-kaoyan-en1.pdf` | `docs/public/pdfs/kaoyan/` |
-| 英语一解析 | `2024-kaoyan-en1-answers.pdf` | `docs/public/pdfs/kaoyan/` |
-| 英语二真题 | `2024-kaoyan-en2.pdf` | `docs/public/pdfs/kaoyan/` |
-| 复试听力 | `kaoyan-listening-sample.mp3` | `docs/public/audio/kaoyan/` |
-
-放好文件后重新运行 `npm run build`，清单会自动更新；开发模式下重启 `npm run dev` 也能看到。
-
-::: tip 真题怎么用
-真题不是用来「刷完」的。一套真题至少用三次：第一次限时模考，第二次逐句精读，第三次只看错题和生词。近 10 年真题足够，不需要买大量模拟题。
-:::
-
-::: warning 版权说明
-本页只提供归档结构和空目录，不附带任何受版权保护的真题文件。请使用合法渠道获得的材料，仅作个人备考。
-:::
-
-## 相关页面
-
-- [考研资料索引与书单](/kaoyan/guide)：英语一/二真题、作文模板、核心笔记与本地 PDF 下载。
-- [考研备考路线](/kaoyan/plan)：分阶段安排与每日任务。
-- [考研核心词](/vocab/kaoyan)：阅读高频词的精确义项。
-- [双向翻译训练](/translate/)：英语一的句子翻译可以在这里练。
+- [考研资料索引与书单](/kaoyan/guide)
+- [考研备考路线](/kaoyan/plan)

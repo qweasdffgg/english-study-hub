@@ -1,51 +1,27 @@
 ---
 title: 六级资料馆
-description: 六级真题 PDF 与听力音频，全部存放在站点目录内，随站点一起部署。
+description: 六级真题 PDF 与听力音频，按标准化目录本地存放，自动扫描并支持在线预览与倍速精听。
+aside: false
 ---
 
 # 六级资料馆
 
-这里放六级真题、答案解析和听力音频。和网盘不同，文件就在仓库的 `docs/public/` 下，构建时自动扫描，**链接不会过期，也不需要登录**。
+所有六级资料均存放于本地 `docs/public/materials/cet6/` 下，构建时自动扫描并校验 25 MB 单文件体积上限，不依赖任何第三方网盘。
 
-## 真题与解析
+## 真题与解析 PDF
 
-<ResourceExplorer kind="pdf" prefix="/pdfs/cet6/" />
+<ResourceExplorer kind="pdf" category="cet6" group="papers" />
 
-## 听力音频
+## 听力音频 MP3
 
-<ResourceExplorer kind="audio" prefix="/audio/cet6/" />
+<ResourceExplorer kind="audio" category="cet6" group="audio" />
 
-## 建议的归档方式
+## 归档约定
 
-文件名直接写清年份和月份，排序天然正确，也方便搜索：
-
-| 类型 | 建议文件名 | 存放目录 |
+| 类型 | 存放目录 | 建议命名 |
 | --- | --- | --- |
-| 真题卷 | `2024-12-cet6.pdf` | `docs/public/pdfs/cet6/` |
-| 答案解析 | `2024-12-cet6-answers.pdf` | `docs/public/pdfs/cet6/` |
-| 听力音频 | `2024-12-cet6-listening.mp3` | `docs/public/audio/cet6/` |
-| 高频词表 | `cet6-high-frequency-words.pdf` | `docs/public/pdfs/cet6/` |
+| 真题与解析 PDF | `docs/public/materials/cet6/papers/` | `2025-12-cet6.pdf` |
+| 听力音频 MP3 | `docs/public/materials/cet6/audio/` | `2025-12-cet6.mp3` |
 
-放好文件后重新构建（`npm run build`）或重启开发服务器，上面的清单会自动出现。没有文件时清单是空的，这是正常的——它显示的是**真实存在的文件**，不会给出一个打不开的链接。
-
-::: tip 为什么不用网盘
-网盘链接会失效、限速、要求登录，而且第三方页面无法被站点搜索索引。把 PDF 直接放进 `public` 目录，Cloudflare Pages 会把它当作静态资源一起发布，全球 CDN 直连下载。
-:::
-
-## 使用建议
-
-1. **先做整套，再对答案**：按考试时间 130 分钟限时完成，中间不查词。
-2. **听力按题型拆**：长对话、听力篇章、讲座各练一遍，重点记「同义替换」。
-3. **阅读限时 40 分钟**：选词填空 10 分钟，长篇阅读 15 分钟，仔细阅读 15 分钟。
-4. **翻译和写作各留 30 分钟**：先列提纲再写，写完留 3 分钟检查主谓一致和拼写。
-
-::: warning 版权说明
-资料馆用于个人备考。请使用合法获得的真题材料，不要公开传播受版权保护的出版物。站点本身不附带任何真题文件。
-:::
-
-## 相关页面
-
-- [六级真题样卷（听力）](/cet6/sample-paper)：站内音频、听力题干、折叠原文解析与本地 PDF 下载。
-- [六级备考路线](/cet6/plan)：12 周安排与分值结构。
-- [六级核心词](/vocab/cet6)：按词表筛出今天的 20 个词。
-- [长难句精读](/sentences/)：阅读提速的关键训练。
+- [真题样卷（听力与 PDF 演示）](/cet6/sample-paper)
+- [六级备考路线](/cet6/plan)

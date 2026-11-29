@@ -1,214 +1,277 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { withBase } from 'vitepress'
 import manifest from '../data/assets.generated.json'
+import MediaViewer from './MediaViewer.vue'
 
 interface AssetEntry {
   path: string
   name: string
   size: number
+  category?: string
+  group?: string
+  oversized?: boolean
+}
+
+const GROUP_LABELS: Record<string, string> = {
+  papers: '真题与解析',
+  audio: '听力音频',
+  writing: '写作讲义',
+  misc: '其他资料'
 }
 
 const props = withDefaults(
   defineProps<{
     kind?: 'pdf' | 'audio'
+    /** 兼容旧前缀过滤（例如 /pdfs/cet6/ 或 /materials/cet6/） */
     prefix?: string
+    /** 推荐按标准化分类过滤：cet6 / kaoyan */
+    category?: 'cet6' | 'kaoyan' | ''
+    /** 可选按子目录分组过滤：papers / audio / writing */
+    group?: string
   }>(),
-  { kind: 'pdf', prefix: '' }
+  { kind: 'pdf', prefix: '', category: '', group: '' }
 )
 
-const all = computed<AssetEntry[]>(() => manifest[props.kind] as AssetEntry[])
+const activePreview = ref<AssetEntry | null>(null)
 
-const files = computed(() => all.value.filter((file) => file.path.startsWith(props.prefix)))
+const all = computed<AssetEntry[]>(() => (manifest[props.kind] ?? []) as AssetEntry[])
+
+const files = computed(() =>
+  all.value.filter((file) => {
+    if (props.category && file.category !== props.category) return false
+    if (props.group && file.group !== props.group) return false
+    if (props.prefix && !file.path.startsWith(props.prefix)) return false
+    return true
+  })
+)
 
 const groups = computed(() => {
   const map = new Map<string, AssetEntry[]>()
   for (const file of files.value) {
-    const dir = file.path.slice(0, file.path.lastIndexOf('/')) || '/'
-    const bucket = map.get(dir) ?? []
+    const key = file.group || 'misc'
+    const bucket = map.get(key) ?? []
     bucket.push(file)
-    map.set(dir, bucket)
+    map.set(key, bucket)
   }
-  return [...map.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([dir, entries]) => ({ dir, entries }))
+  return [...map.entries()].map(([groupKey, entries]) => ({
+    key: groupKey,
+    label: GROUP_LABELS[groupKey] || groupKey,
+    entries
+  }))
 })
 
 const folderHint = computed(() => {
+  if (props.category && props.group) {
+    return `docs/public/materials/${props.category}/${props.group}/`
+  }
+  if (props.category) {
+    const sub = props.kind === 'audio' ? 'audio' : 'papers'
+    return `docs/public/materials/${props.category}/${sub}/`
+  }
   if (props.prefix) return `docs/public${props.prefix.replace(/\/$/, '')}/`
-  return props.kind === 'pdf' ? 'docs/public/pdfs/' : 'docs/public/audio/'
+  return props.kind === 'pdf' ? 'docs/public/materials/' : 'docs/public/materials/'
 })
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
 
-const generatedAt = computed(() => String(manifest.generatedAt).slice(0, 10))
+function togglePreview(file: AssetEntry): void {
+  activePreview.value = activePreview.value?.path === file.path ? null : file
+}
 </script>
 
 <template>
-  <section class="resource-explorer" :aria-label="kind === 'pdf' ? 'PDF 资料' : '听力音频'">
-    <header class="resource-explorer__head">
-      <p>
-        已收录 <strong>{{ files.length }}</strong> 个{{ kind === 'pdf' ? ' PDF' : '音频' }}文件
-        <span v-if="files.length">· 清单生成于 {{ generatedAt }}</span>
-      </p>
-      <span class="resource-explorer__badge">{{ kind === 'pdf' ? 'PDF' : 'AUDIO' }}</span>
+  <section class="re-shell" :aria-label="kind === 'pdf' ? 'PDF 资料' : '听力音频'">
+    <header class="re-head">
+      <span class="re-count">共 <strong>{{ files.length }}</strong> 份{{ kind === 'pdf' ? ' PDF' : '音频' }}</span>
+      <span class="re-dir-hint"><code>{{ folderHint }}</code></span>
     </header>
 
-    <div v-if="files.length" class="resource-explorer__groups">
-      <div v-for="group in groups" :key="group.dir" class="resource-explorer__group">
-        <p class="resource-explorer__dir">{{ group.dir }}</p>
-        <ul>
-          <li v-for="file in group.entries" :key="file.path">
-            <span class="resource-explorer__icon" aria-hidden="true">{{ kind === 'pdf' ? '📄' : '🎧' }}</span>
-            <span class="resource-explorer__name">{{ file.name }}</span>
-            <span class="resource-explorer__size">{{ formatSize(file.size) }}</span>
-            <a :href="file.path" :download="file.name">下载</a>
+    <div v-if="files.length" class="re-groups">
+      <div v-for="grp in groups" :key="grp.key" class="re-group">
+        <p v-if="groups.length > 1" class="re-group-title">{{ grp.label }}</p>
+        <ul class="re-list">
+          <li v-for="file in grp.entries" :key="file.path" class="re-item">
+            <div class="re-info">
+              <span class="re-name">{{ file.name }}</span>
+              <span class="re-size" :class="{ 'is-over': file.oversized }">
+                {{ formatSize(file.size) }}
+                <template v-if="file.oversized"> · 超 25 MB 限制</template>
+              </span>
+            </div>
+
+            <div class="re-actions">
+              <button
+                type="button"
+                class="re-btn"
+                :class="{ 'is-active': activePreview?.path === file.path }"
+                @click="togglePreview(file)"
+              >
+                {{ activePreview?.path === file.path ? '收起' : (kind === 'pdf' ? '预览' : '播放') }}
+              </button>
+              <a :href="withBase(file.path)" :download="file.name" class="re-btn re-btn--ghost">
+                下载
+              </a>
+            </div>
           </li>
         </ul>
       </div>
+
+      <div v-if="activePreview" class="re-preview">
+        <MediaViewer
+          :key="activePreview.path"
+          :pdf-src="kind === 'pdf' ? activePreview.path : ''"
+          :pdf-title="activePreview.name"
+          :audio-src="kind === 'audio' ? activePreview.path : ''"
+          :audio-title="activePreview.name"
+          height="560px"
+        />
+      </div>
     </div>
 
-    <div v-else class="resource-explorer__empty">
-      <p>这个目录还是空的。</p>
-      <p>
-        把文件放进 <code>{{ folderHint }}</code>，重新运行
-        <code>npm run build</code>（或 <code>npm run dev</code>），这里就会自动列出。
-      </p>
-      <p class="resource-explorer__note">
-        文件随站点一起部署，不经过任何第三方网盘；站点会在构建时扫描目录生成清单。
-      </p>
+    <div v-else class="re-empty">
+      <p>目录暂为空。将 {{ kind === 'pdf' ? '.pdf' : '.mp3' }} 文件放入 <code>{{ folderHint }}</code>（单文件 ≤ 25 MB），构建后即自动列出并支持在线{{ kind === 'pdf' ? '预览' : '倍速播放' }}。</p>
     </div>
   </section>
 </template>
 
 <style scoped>
-.resource-explorer {
-  margin: 18px 0;
+.re-shell {
+  margin: 18px 0 24px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 14px;
-  background: var(--vp-c-bg-soft);
-  padding: 16px 20px;
+  background: var(--study-surface-elevated);
+  padding: 16px 18px;
 }
 
-.resource-explorer__head {
+.re-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   padding-bottom: 12px;
-  border-bottom: 1px dashed var(--vp-c-divider);
-}
-
-.resource-explorer__head p {
-  margin: 0;
+  border-bottom: 1px solid var(--vp-c-divider);
   font-size: 13px;
   color: var(--vp-c-text-2);
 }
 
-.resource-explorer__head strong {
+.re-count strong {
   color: var(--vp-c-text-1);
-  font-size: 15px;
 }
 
-.resource-explorer__badge {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  font-weight: 600;
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
-  border-radius: 5px;
-  padding: 3px 7px;
-}
-
-.resource-explorer__group + .resource-explorer__group {
-  margin-top: 14px;
-}
-
-.resource-explorer__dir {
-  margin: 12px 0 6px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11.5px;
+.re-dir-hint code {
+  font-size: 12px;
   color: var(--vp-c-text-3);
 }
 
-.resource-explorer__group ul {
-  margin: 0;
-  padding: 0;
+.re-group + .re-group {
+  margin-top: 14px;
+}
+
+.re-group-title {
+  margin: 10px 0 6px !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  color: var(--vp-c-text-3);
+}
+
+.re-list {
+  margin: 0 !important;
+  padding: 0 !important;
   list-style: none;
 }
 
-.resource-explorer__group li {
+.re-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  padding: 9px 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--vp-c-divider);
-  font-size: 13.5px;
 }
 
-.resource-explorer__group li:last-child {
+.re-item:last-child {
   border-bottom: 0;
 }
 
-.resource-explorer__icon {
-  flex: none;
-  font-size: 14px;
+.re-info {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.resource-explorer__name {
-  flex: 1;
-  min-width: 0;
+.re-name {
+  font-size: 14px;
+  font-weight: 600;
   color: var(--vp-c-text-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.resource-explorer__size {
-  flex: none;
-  font-size: 11.5px;
+.re-size {
+  font-size: 12px;
   color: var(--vp-c-text-3);
   font-variant-numeric: tabular-nums;
 }
 
-.resource-explorer__group a {
-  flex: none;
-  font-size: 12px;
-  color: var(--vp-c-brand-1);
+.re-size.is-over {
+  color: var(--study-trap-text);
   font-weight: 600;
-  text-decoration: none;
-  padding: 4px 10px;
-  border: 1px solid var(--vp-c-brand-soft);
-  border-radius: 7px;
-  transition: background-color 0.2s;
 }
 
-.resource-explorer__group a:hover {
+.re-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.re-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1) !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.re-btn.is-active {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1) !important;
   background: var(--vp-c-brand-soft);
 }
 
-.resource-explorer__empty {
-  padding: 18px 0 6px;
-  font-size: 13px;
+.re-btn--ghost {
+  background: transparent;
+  color: var(--vp-c-text-2) !important;
+}
+
+.re-preview {
+  margin-top: 12px;
+}
+
+.re-empty {
+  padding: 16px 0 4px;
+}
+
+.re-empty p {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.7 !important;
   color: var(--vp-c-text-2);
-}
-
-.resource-explorer__empty p {
-  margin: 0 0 8px;
-}
-
-.resource-explorer__empty code {
-  font-size: 12px;
-  background: var(--vp-c-default-soft);
-  border-radius: 4px;
-  padding: 1px 5px;
-}
-
-.resource-explorer__note {
-  color: var(--vp-c-text-3);
-  font-size: 12px;
 }
 </style>

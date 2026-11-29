@@ -25,6 +25,12 @@
   Cache-Control: public, max-age=3600
 
 # 资料文件缓存一天，减少重复下载
+/materials/*
+  Cache-Control: public, max-age=86400
+
+/vocab/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
 /pdfs/*
   Cache-Control: public, max-age=86400
 

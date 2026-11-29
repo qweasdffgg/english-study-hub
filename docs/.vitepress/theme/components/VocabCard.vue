@@ -16,51 +16,86 @@ export interface VocabCardItem {
   word: string
   phonetic?: string
   pos?: string
-  meaning: string
+  zh?: string
+  meaning?: string
+  exampleEn?: string
   example?: string
   exampleZh?: string
   exampleCn?: string
-  /** 本地音频相对路径（位于 docs/public/ 下，例如 /audio/words/sustainable.mp3） */
   audio?: string
   audioUs?: string
   audioUk?: string
   tags?: string[]
 }
 
+interface VocabBookMeta {
+  id: string
+  name: string
+  shortName?: string
+  category: string
+  description?: string
+  count: number
+  unitSize?: number
+  units: number
+  path: string
+}
+
+interface VocabManifest {
+  unitSize?: number
+  books: VocabBookMeta[]
+}
+
 type StudyMode = 'flashcard' | 'dictation'
 type Accent = 'en-US' | 'en-GB'
-type FilterMode = 'all' | 'due' | 'review'
+type FilterMode = 'unit' | 'due' | 'review'
+
+const UNIT_SIZE = 20
+const MAX_SPECIAL_SESSION = 50
+const LAST_BOOK_KEY = 'english-study-hub:vocab-last-book'
+
+/** 按需加载的内存缓存，切回已打开过的词书无需重复网络请求 */
+const bookCache = new Map<string, VocabCardItem[]>()
 
 const props = withDefaults(
   defineProps<{
-    /** 本地 public/ 下的词库 JSON 路径，例如 /vocab/cet6-core.json */
+    /** 指定单本本地词库 JSON 路径；留空时自动加载 /vocab/manifest.json 开启多词书模式 */
     src?: string
-    /** 直接内联传入的单词数组（若与 src 同时存在，优先使用 src 加载结果） */
+    /** 直接内联传入单词数组 */
     items?: VocabCardItem[]
-    /** 卡片标题 */
+    /** 可选标题 */
     title?: string
-    /** localStorage 持久化隔离键 */
+    /** 可选自定义存储键 */
     storageKey?: string
+    /** 默认词书 ID（仅多词书模式生效） */
+    defaultBook?: string
     /** 默认发音口音 */
     defaultAccent?: Accent
   }>(),
   {
     src: '',
     items: () => [],
-    title: '单词记忆与听写卡片',
+    title: '',
     storageKey: '',
+    defaultBook: 'cet6-core',
     defaultAccent: 'en-US'
   }
 )
 
+const isInlineMode = computed(() => !props.src && (props.items?.length ?? 0) > 0)
+const isMultiBookMode = computed(() => !props.src && !isInlineMode.value)
+
 const mounted = ref(false)
 const loading = ref(false)
 const loadError = ref('')
-const loadedItems = ref<VocabCardItem[]>([])
+
+const manifestBooks = ref<VocabBookMeta[]>([])
+const activeBookId = ref(props.defaultBook)
+const loadedBookItems = ref<VocabCardItem[]>([])
+const activeUnit = ref(1)
 
 const mode = ref<StudyMode>('flashcard')
 const accent = ref<Accent>(props.defaultAccent)
-const filterMode = ref<FilterMode>('all')
+const filterMode = ref<FilterMode>('unit')
 const flipped = ref(false)
 const currentIndex = ref(0)
 const shuffleSeed = ref(0)
@@ -75,24 +110,58 @@ const spellInputRef = ref<HTMLInputElement | null>(null)
 
 const isSpeaking = ref(false)
 const speechSupported = ref(false)
-const audioSourceTag = ref('')
 const toast = ref('')
 
 let activeAudio: HTMLAudioElement | null = null
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 
+const activeBookMeta = computed<VocabBookMeta | null>(
+  () => manifestBooks.value.find((b) => b.id === activeBookId.value) ?? manifestBooks.value[0] ?? null
+)
+
 const resolvedStorageKey = computed(() => {
-  const scope = props.storageKey || props.src || 'inline'
-  return `english-study-hub:vocab-card:${scope}`
+  if (props.storageKey) return `english-study-hub:vocab-card:${props.storageKey}`
+  if (isMultiBookMode.value) return `english-study-hub:vocab-card:${activeBookId.value}`
+  if (props.src) return `english-study-hub:vocab-card:${props.src}`
+  return 'english-study-hub:vocab-card:inline'
 })
 
-const rawEntries = computed<VocabCardItem[]>(() => {
-  if (props.src && loadedItems.value.length > 0) return loadedItems.value
-  return props.items ?? []
+const allEntries = computed<VocabCardItem[]>(() => {
+  if (isInlineMode.value) return props.items ?? []
+  return loadedBookItems.value
+})
+
+const totalUnits = computed(() => Math.max(1, Math.ceil(allEntries.value.length / UNIT_SIZE)))
+
+const unitOptions = computed(() => {
+  const total = allEntries.value.length
+  const units = totalUnits.value
+  const list: Array<{ unit: number; label: string }> = []
+  for (let u = 1; u <= units; u += 1) {
+    const start = (u - 1) * UNIT_SIZE + 1
+    const end = Math.min(total, u * UNIT_SIZE)
+    list.push({ unit: u, label: `Unit ${u}（${start}–${end}）` })
+  }
+  return list
 })
 
 function wordKey(item: VocabCardItem): string {
   return item.word.trim().toLowerCase()
+}
+
+function getMeaning(item: VocabCardItem | null): string {
+  if (!item) return ''
+  return item.zh || item.meaning || ''
+}
+
+function getExampleEn(item: VocabCardItem | null): string {
+  if (!item) return ''
+  return item.exampleEn || item.example || ''
+}
+
+function getExampleZh(item: VocabCardItem | null): string {
+  if (!item) return ''
+  return item.exampleZh || item.exampleCn || ''
 }
 
 function getRecord(item: VocabCardItem): SrsWordRecord | null {
@@ -103,30 +172,50 @@ function getStatus(item: VocabCardItem): WordStatus | null {
   return getRecord(item)?.status ?? null
 }
 
-const masteredCount = computed(
-  () => rawEntries.value.filter((item) => getStatus(item) === 'mastered').length
-)
-const reviewCount = computed(
-  () => rawEntries.value.filter((item) => getStatus(item) === 'review').length
-)
-const dueCount = computed(() =>
-  mounted.value
-    ? rawEntries.value.filter((item) => isRecordDue(getRecord(item), nowTs.value)).length
-    : 0
-)
-const masteryPercent = computed(() =>
-  rawEntries.value.length ? Math.round((masteredCount.value / rawEntries.value.length) * 100) : 0
-)
+const bookMasteredCount = computed(() => {
+  let count = 0
+  for (const item of allEntries.value) {
+    if (getStatus(item) === 'mastered') count += 1
+  }
+  return count
+})
+
+const bookReviewCount = computed(() => {
+  let count = 0
+  for (const item of allEntries.value) {
+    if (getStatus(item) === 'review') count += 1
+  }
+  return count
+})
+
+const bookDueCount = computed(() => {
+  if (!mounted.value) return 0
+  let count = 0
+  for (const item of allEntries.value) {
+    if (isRecordDue(getRecord(item), nowTs.value)) count += 1
+  }
+  return count
+})
+
+const unitSlice = computed<VocabCardItem[]>(() => {
+  if (allEntries.value.length <= UNIT_SIZE) return allEntries.value
+  const start = (activeUnit.value - 1) * UNIT_SIZE
+  return allEntries.value.slice(start, start + UNIT_SIZE)
+})
 
 const deck = computed<VocabCardItem[]>(() => {
-  let list = rawEntries.value
+  let list: VocabCardItem[]
   if (filterMode.value === 'review') {
-    list = list.filter((item) => getStatus(item) === 'review')
+    list = allEntries.value.filter((item) => getStatus(item) === 'review').slice(0, MAX_SPECIAL_SESSION)
   } else if (filterMode.value === 'due') {
-    list = list.filter((item) => isRecordDue(getRecord(item), nowTs.value))
+    list = allEntries.value
+      .filter((item) => isRecordDue(getRecord(item), nowTs.value))
+      .slice(0, MAX_SPECIAL_SESSION)
+  } else {
+    list = unitSlice.value
   }
-  if (!shuffleSeed.value) return list
 
+  if (!shuffleSeed.value) return list
   const copy = [...list]
   let state = shuffleSeed.value
   const rand = () => {
@@ -140,6 +229,18 @@ const deck = computed<VocabCardItem[]>(() => {
   return copy
 })
 
+const unitMasteredCount = computed(() => {
+  let count = 0
+  for (const item of deck.value) {
+    if (getStatus(item) === 'mastered') count += 1
+  }
+  return count
+})
+
+const progressPct = computed(() =>
+  deck.value.length ? Math.round(((currentIndex.value + 1) / deck.value.length) * 100) : 0
+)
+
 const current = computed<VocabCardItem | null>(() => deck.value[currentIndex.value] ?? null)
 const currentRecord = computed<SrsWordRecord | null>(() =>
   current.value ? getRecord(current.value) : null
@@ -147,9 +248,6 @@ const currentRecord = computed<SrsWordRecord | null>(() =>
 const currentStatus = computed<WordStatus | null>(() => currentRecord.value?.status ?? null)
 const currentSrsLabel = computed(() =>
   mounted.value ? formatNextReviewLabel(currentRecord.value, nowTs.value) : ''
-)
-const currentExampleZh = computed(
-  () => current.value?.exampleZh || current.value?.exampleCn || ''
 )
 
 const normalizedTyped = computed(() => spellInput.value.trim().toLowerCase())
@@ -167,13 +265,10 @@ const liveMatchState = computed<'idle' | 'typing' | 'exact' | 'mismatch'>(() => 
 const letterFeedback = computed(() => {
   const answer = current.value?.word ?? ''
   const typed = spellInput.value.trim()
-  return Array.from(answer).map((char, idx) => {
-    const inputChar = typed[idx] ?? ''
-    return {
-      char,
-      ok: inputChar.toLowerCase() === char.toLowerCase()
-    }
-  })
+  return Array.from(answer).map((char, idx) => ({
+    char,
+    ok: (typed[idx] ?? '').toLowerCase() === char.toLowerCase()
+  }))
 })
 
 function showToast(message: string): void {
@@ -181,11 +276,18 @@ function showToast(message: string): void {
   if (toastTimer) clearTimeout(toastTimer)
   toastTimer = setTimeout(() => {
     toast.value = ''
-  }, 2200)
+  }, 2000)
 }
 
 function persistStatus(): void {
   writeJSON(resolvedStorageKey.value, statusMap.value)
+}
+
+function resetCardInteraction(): void {
+  flipped.value = false
+  spellInput.value = ''
+  spellSubmitted.value = false
+  spellPassed.value = false
 }
 
 function setWordStatus(status: WordStatus): void {
@@ -200,8 +302,8 @@ function setWordStatus(status: WordStatus): void {
   persistStatus()
   showToast(
     status === 'mastered'
-      ? `已掌握「${current.value.word}」，艾宾浩斯排期：${intervalDays} 天后复习`
-      : `已将「${current.value.word}」加入今日待复习（重置为 Lv.0）`
+      ? `已掌握 · ${intervalDays} 天后复习`
+      : `已加入生词本`
   )
 
   if ((filterMode.value === 'review' || filterMode.value === 'due') && status === 'mastered') {
@@ -212,14 +314,6 @@ function setWordStatus(status: WordStatus): void {
   } else {
     go(1)
   }
-}
-
-function resetCardInteraction(): void {
-  flipped.value = false
-  spellInput.value = ''
-  spellSubmitted.value = false
-  spellPassed.value = false
-  audioSourceTag.value = ''
 }
 
 function go(step: number): void {
@@ -241,26 +335,29 @@ function switchMode(next: StudyMode): void {
   }
 }
 
-function setFilterMode(next: FilterMode): void {
-  filterMode.value = filterMode.value === next ? 'all' : next
+function setFilter(next: FilterMode): void {
+  filterMode.value = next
   currentIndex.value = 0
   resetCardInteraction()
+}
+
+function changeUnit(unit: number): void {
+  const clamped = Math.max(1, Math.min(totalUnits.value, unit))
+  activeUnit.value = clamped
+  filterMode.value = 'unit'
+  currentIndex.value = 0
+  shuffleSeed.value = 0
+  resetCardInteraction()
+  if (isMultiBookMode.value) {
+    writeJSON(`english-study-hub:vocab-last-unit:${activeBookId.value}`, clamped)
+  }
 }
 
 function shuffleDeck(): void {
   shuffleSeed.value = Date.now()
   currentIndex.value = 0
   resetCardInteraction()
-  showToast('已打乱当前词卡顺序')
-}
-
-function resetProgress(): void {
-  statusMap.value = {}
-  persistStatus()
-  filterMode.value = 'all'
-  currentIndex.value = 0
-  resetCardInteraction()
-  showToast('已清空本词表记忆记录')
+  showToast('已乱序当前单元')
 }
 
 function checkDictation(): void {
@@ -269,31 +366,22 @@ function checkDictation(): void {
     go(1)
     return
   }
-
   const typed = normalizedTyped.value
   if (!typed) {
-    showToast('请先输入单词拼写，或点击朗读听音')
     spellInputRef.value?.focus()
     return
   }
-
   const now = Date.now()
   nowTs.value = now
   const key = wordKey(current.value)
   const prev = normalizeWordRecord(statusMap.value[key])
 
   spellSubmitted.value = true
-  if (typed === normalizedAnswer.value) {
-    spellPassed.value = true
-    const { record } = applySrsReview(prev, true, now)
-    statusMap.value = { ...statusMap.value, [key]: record }
-    persistStatus()
-  } else {
-    spellPassed.value = false
-    const { record } = applySrsReview(prev, false, now)
-    statusMap.value = { ...statusMap.value, [key]: record }
-    persistStatus()
-  }
+  const ok = typed === normalizedAnswer.value
+  spellPassed.value = ok
+  const { record } = applySrsReview(prev, ok, now)
+  statusMap.value = { ...statusMap.value, [key]: record }
+  persistStatus()
 }
 
 function stopAudio(): void {
@@ -317,22 +405,18 @@ function pickLocalAudio(item: VocabCardItem): string {
 function speakWithTTS(text: string): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     isSpeaking.value = false
-    showToast('当前浏览器不支持语音朗读')
     return
   }
-
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = accent.value
   utterance.rate = 0.92
-
   const voices = window.speechSynthesis.getVoices()
   const exact = voices.find((v) => v.lang.toLowerCase() === accent.value.toLowerCase())
   const fallback = voices.find((v) => v.lang.toLowerCase().startsWith('en'))
   if (exact) utterance.voice = exact
   else if (fallback) utterance.voice = fallback
 
-  audioSourceTag.value = accent.value === 'en-GB' ? '英音 TTS' : '美音 TTS'
   isSpeaking.value = true
   utterance.onend = () => {
     isSpeaking.value = false
@@ -346,21 +430,16 @@ function speakWithTTS(text: string): void {
 function playPronunciation(textOverride?: string): void {
   if (!current.value || typeof window === 'undefined') return
   stopAudio()
-
-  // 例句直接走 TTS；单词优先本地音频，失败自动降级 TTS
   if (textOverride) {
     speakWithTTS(textOverride)
     return
   }
-
   const localPath = pickLocalAudio(current.value)
   if (localPath) {
     const resolved = localPath.startsWith('http') ? localPath : withBase(localPath)
     const audio = new Audio(resolved)
     activeAudio = audio
-    audioSourceTag.value = '本地音频'
     isSpeaking.value = true
-
     audio.onended = () => {
       isSpeaking.value = false
     }
@@ -368,33 +447,93 @@ function playPronunciation(textOverride?: string): void {
       activeAudio = null
       speakWithTTS(current.value!.word)
     }
-
     audio.play().catch(() => {
       activeAudio = null
       speakWithTTS(current.value!.word)
     })
     return
   }
-
   speakWithTTS(current.value.word)
 }
 
-async function fetchJsonBank(): Promise<void> {
-  if (!props.src) return
+async function loadBookFromPath(path: string): Promise<void> {
+  loadError.value = ''
+  const cached = bookCache.get(path)
+  if (cached) {
+    loadedBookItems.value = cached
+    currentIndex.value = 0
+    resetCardInteraction()
+    return
+  }
+
+  loading.value = true
+  try {
+    const res = await fetch(withBase(path))
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = (await res.json()) as unknown
+    if (!Array.isArray(data)) throw new Error('词库 JSON 格式无效')
+    const valid = data.filter(
+      (entry): entry is VocabCardItem =>
+        Boolean(entry && typeof entry === 'object' && 'word' in entry && ('zh' in entry || 'meaning' in entry))
+    )
+    bookCache.set(path, valid)
+    loadedBookItems.value = valid
+    currentIndex.value = 0
+    resetCardInteraction()
+  } catch (err) {
+    loadError.value = `无法加载词书 ${path}（${err instanceof Error ? err.message : '网络异常'}）`
+    loadedBookItems.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+async function selectBook(bookId: string, preferredUnit?: number): Promise<void> {
+  const target = manifestBooks.value.find((b) => b.id === bookId) ?? manifestBooks.value[0]
+  if (!target) return
+  stopAudio()
+  activeBookId.value = target.id
+  writeJSON(LAST_BOOK_KEY, target.id)
+  statusMap.value = readJSON<Record<string, StoredWordValue>>(
+    `english-study-hub:vocab-card:${target.id}`,
+    {}
+  )
+  await loadBookFromPath(target.path)
+
+  const savedUnit = readJSON<number>(`english-study-hub:vocab-last-unit:${target.id}`, 1)
+  const nextUnit = preferredUnit ?? savedUnit
+  activeUnit.value = Math.max(1, Math.min(totalUnits.value, nextUnit || 1))
+  shuffleSeed.value = 0
+}
+
+async function loadManifestAndInit(): Promise<void> {
   loading.value = true
   loadError.value = ''
   try {
-    const res = await fetch(withBase(props.src))
+    const res = await fetch(withBase('/vocab/manifest.json'))
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const data = (await res.json()) as unknown
-    if (!Array.isArray(data)) throw new Error('词库 JSON 根节点必须是数组')
-    loadedItems.value = data.filter(
-      (entry): entry is VocabCardItem =>
-        Boolean(entry && typeof entry === 'object' && 'word' in entry && 'meaning' in entry)
-    )
-    currentIndex.value = 0
+    const manifest = (await res.json()) as VocabManifest
+    manifestBooks.value = Array.isArray(manifest.books) ? manifest.books : []
+    if (!manifestBooks.value.length) {
+      loadError.value = '未找到词书清单，请将 JSON 词书放入 docs/public/vocab/ 后重新构建。'
+      return
+    }
+
+    const params = new URLSearchParams(window.location.search)
+    const queryBook = params.get('book')
+    const queryUnit = Number(params.get('unit') || '0')
+    const queryFilter = params.get('filter')
+
+    const savedBook = readJSON<string>(LAST_BOOK_KEY, props.defaultBook)
+    const initialBook =
+      (queryBook && manifestBooks.value.some((b) => b.id === queryBook) ? queryBook : null) ||
+      (manifestBooks.value.some((b) => b.id === savedBook) ? savedBook : manifestBooks.value[0]!.id)
+
+    await selectBook(initialBook, queryUnit > 0 ? queryUnit : undefined)
+    if (queryFilter === 'due') filterMode.value = 'due'
+    else if (queryFilter === 'review') filterMode.value = 'review'
   } catch (err) {
-    loadError.value = `无法加载本地词库 ${props.src}（${err instanceof Error ? err.message : '未知错误'}）`
+    loadError.value = `无法加载词书清单（${err instanceof Error ? err.message : '请重新构建'}）`
   } finally {
     loading.value = false
   }
@@ -403,11 +542,9 @@ async function fetchJsonBank(): Promise<void> {
 function onKeydown(event: KeyboardEvent): void {
   const target = event.target as HTMLElement | null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
-  if (event.key === 'ArrowRight') {
-    go(1)
-  } else if (event.key === 'ArrowLeft') {
-    go(-1)
-  } else if (event.key === ' ' && mode.value === 'flashcard') {
+  if (event.key === 'ArrowRight') go(1)
+  else if (event.key === 'ArrowLeft') go(-1)
+  else if (event.key === ' ' && mode.value === 'flashcard') {
     event.preventDefault()
     flipped.value = !flipped.value
   }
@@ -415,10 +552,10 @@ function onKeydown(event: KeyboardEvent): void {
 
 watch(
   () => props.src,
-  () => {
-    if (mounted.value && props.src) {
+  (nextSrc) => {
+    if (mounted.value && nextSrc) {
       statusMap.value = readJSON<Record<string, StoredWordValue>>(resolvedStorageKey.value, {})
-      fetchJsonBank()
+      loadBookFromPath(nextSrc)
     }
   }
 )
@@ -436,18 +573,17 @@ onMounted(() => {
   mounted.value = true
   nowTs.value = Date.now()
   speechSupported.value = 'speechSynthesis' in window
-  statusMap.value = readJSON<Record<string, StoredWordValue>>(resolvedStorageKey.value, {})
 
-  const params = new URLSearchParams(window.location.search)
-  if (params.get('filter') === 'due') {
-    filterMode.value = 'due'
-  } else if (params.get('filter') === 'review') {
-    filterMode.value = 'review'
+  if (isMultiBookMode.value) {
+    loadManifestAndInit()
+  } else {
+    statusMap.value = readJSON<Record<string, StoredWordValue>>(resolvedStorageKey.value, {})
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('filter') === 'due') filterMode.value = 'due'
+    else if (params.get('filter') === 'review') filterMode.value = 'review'
+    if (props.src) loadBookFromPath(props.src)
   }
 
-  if (props.src) {
-    fetchJsonBank()
-  }
   window.addEventListener('keydown', onKeydown)
 })
 
@@ -461,20 +597,56 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="vc-shell" :aria-label="title">
-    <header class="vc-head">
-      <div class="vc-title-wrap">
-        <span class="vc-badge">VOCAB CARD</span>
-        <h3 class="vc-title">{{ title }}</h3>
-      </div>
+  <section class="vc-root" :aria-label="title || activeBookMeta?.name || '背单词'">
+    <!-- 顶部极简控制区：词书选择器 + 20 词单元选择器 -->
+    <div v-if="isMultiBookMode || totalUnits > 1" class="vc-selectors">
+      <label v-if="isMultiBookMode && manifestBooks.length" class="vc-select-field">
+        <span class="vc-select-label">词书</span>
+        <select
+          class="vc-select"
+          :value="activeBookId"
+          aria-label="选择单词书"
+          @change="selectBook(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="book in manifestBooks" :key="book.id" :value="book.id">
+            {{ book.name }}（{{ book.count }} 词）
+          </option>
+        </select>
+      </label>
 
-      <div class="vc-stats" aria-live="polite">
-        <span class="vc-pill vc-pill--ok">已掌握 {{ masteredCount }}</span>
-        <span class="vc-pill vc-pill--warn">今日到期 {{ dueCount }}</span>
-        <span class="vc-pill">共 {{ rawEntries.length }} 词</span>
+      <div v-if="totalUnits > 1" class="vc-unit-control">
+        <button
+          type="button"
+          class="vc-icon-btn"
+          :disabled="activeUnit <= 1"
+          aria-label="上一单元"
+          @click="changeUnit(activeUnit - 1)"
+        >
+          ‹
+        </button>
+        <select
+          class="vc-select vc-select--unit"
+          :value="activeUnit"
+          aria-label="选择学习单元"
+          @change="changeUnit(Number(($event.target as HTMLSelectElement).value))"
+        >
+          <option v-for="opt in unitOptions" :key="opt.unit" :value="opt.unit">
+            {{ opt.label }}
+          </option>
+        </select>
+        <button
+          type="button"
+          class="vc-icon-btn"
+          :disabled="activeUnit >= totalUnits"
+          aria-label="下一单元"
+          @click="changeUnit(activeUnit + 1)"
+        >
+          ›
+        </button>
       </div>
-    </header>
+    </div>
 
+    <!-- 极简模式与筛选栏 -->
     <div class="vc-toolbar">
       <div class="vc-segmented" role="tablist" aria-label="练习模式">
         <button
@@ -484,7 +656,7 @@ onBeforeUnmount(() => {
           :class="{ 'is-active': mode === 'flashcard' }"
           @click="switchMode('flashcard')"
         >
-          闪卡翻转
+          闪卡
         </button>
         <button
           type="button"
@@ -493,161 +665,140 @@ onBeforeUnmount(() => {
           :class="{ 'is-active': mode === 'dictation' }"
           @click="switchMode('dictation')"
         >
-          拼写默写
+          默写
         </button>
       </div>
 
-      <div class="vc-actions-mini">
+      <div class="vc-filters">
         <button
           type="button"
-          class="vc-chip"
-          :class="{ 'is-active': accent === 'en-US' }"
+          class="vc-pill-btn"
+          :class="{ 'is-active': filterMode === 'unit' }"
+          @click="setFilter('unit')"
+        >
+          本单元 ({{ unitSlice.length }})
+        </button>
+        <button
+          type="button"
+          class="vc-pill-btn"
+          :class="{ 'is-active': filterMode === 'due' }"
+          @click="setFilter('due')"
+        >
+          今日到期 ({{ bookDueCount }})
+        </button>
+        <button
+          type="button"
+          class="vc-pill-btn"
+          :class="{ 'is-active': filterMode === 'review' }"
+          @click="setFilter('review')"
+        >
+          生词本 ({{ bookReviewCount }})
+        </button>
+        <button
+          type="button"
+          class="vc-pill-btn"
           @click="accent = accent === 'en-US' ? 'en-GB' : 'en-US'"
-          title="切换英音 / 美音"
         >
-          {{ accent === 'en-US' ? '美音 US' : '英音 UK' }}
+          {{ accent === 'en-US' ? '美音' : '英音' }}
         </button>
-
-        <button
-          type="button"
-          class="vc-chip"
-          :class="{ 'is-filter-on': filterMode === 'due' }"
-          @click="setFilterMode('due')"
-        >
-          {{ filterMode === 'due' ? '查看全部词' : `今日到期 (${dueCount})` }}
-        </button>
-
-        <button
-          type="button"
-          class="vc-chip"
-          :class="{ 'is-filter-on': filterMode === 'review' }"
-          @click="setFilterMode('review')"
-        >
-          {{ filterMode === 'review' ? '退出错词' : `错词 (${reviewCount})` }}
-        </button>
-
-        <button type="button" class="vc-chip" @click="shuffleDeck">乱序</button>
-        <button
-          v-if="masteredCount + reviewCount > 0"
-          type="button"
-          class="vc-chip vc-chip--ghost"
-          @click="resetProgress"
-        >
-          重置
-        </button>
+        <button type="button" class="vc-pill-btn" @click="shuffleDeck">乱序</button>
       </div>
     </div>
 
-    <div v-if="loading" class="vc-state">正在加载本地词库…</div>
-    <div v-else-if="loadError" class="vc-state vc-state--error">{{ loadError }}</div>
+    <div v-if="loading" class="vc-state">正在按需加载词书…</div>
+    <div v-else-if="loadError" class="vc-state vc-state--err">{{ loadError }}</div>
 
     <div v-else-if="!deck.length" class="vc-state">
-      <p v-if="filterMode === 'due'">本词表今日到期复习的单词已经全部清空，干得漂亮！</p>
-      <p v-else-if="filterMode === 'review'">当前没有标记为「需复习」的生词或错题！</p>
-      <p v-else>当前词库为空，请通过 <code>src</code> 指定本地 JSON 路径或传入 <code>items</code> 数组。</p>
-      <button v-if="filterMode !== 'all'" type="button" class="vc-btn vc-btn--primary" @click="filterMode = 'all'">
-        返回全部词表
+      <p v-if="filterMode === 'due'">本词书今日到期的词已全部复习完毕。</p>
+      <p v-else-if="filterMode === 'review'">本词书生词本为空。</p>
+      <p v-else>当前词书暂无词条。</p>
+      <button v-if="filterMode !== 'unit'" type="button" class="vc-btn vc-btn--primary" @click="setFilter('unit')">
+        回到当前单元
       </button>
     </div>
 
     <template v-else-if="current">
-      <div class="vc-progress-row">
-        <span class="vc-counter">第 {{ currentIndex + 1 }} / {{ deck.length }} 词</span>
-        <div
-          class="vc-progress-track"
-          role="progressbar"
-          :aria-valuenow="masteryPercent"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          :title="`已掌握 ${masteredCount} / ${rawEntries.length}（${masteryPercent}%）`"
-        >
-          <span
-            class="vc-progress-fill"
-            :style="{ width: `${Math.max(masteryPercent, Math.round(((currentIndex + 1) / deck.length) * 100))}%` }"
-          />
-        </div>
-        <span class="vc-mastery-pct">掌握 {{ masteryPercent }}%</span>
-        <span v-if="currentSrsLabel" class="vc-status-tag" :class="currentStatus === 'mastered' && !isRecordDue(currentRecord, nowTs) ? 'is-ok' : 'is-warn'">
+      <!-- 轻进度条 -->
+      <div class="vc-meta-row">
+        <span class="vc-meta-text">
+          {{ currentIndex + 1 }} / {{ deck.length }}
+          <span class="vc-meta-sep">·</span>
+          本组已掌握 {{ unitMasteredCount }}
+          <template v-if="allEntries.length > UNIT_SIZE">
+            <span class="vc-meta-sep">·</span>
+            全书已掌握 {{ bookMasteredCount }}/{{ allEntries.length }}
+          </template>
+        </span>
+        <span v-if="currentSrsLabel" class="vc-srs-tag" :class="currentStatus === 'mastered' && !isRecordDue(currentRecord, nowTs) ? 'is-ok' : 'is-warn'">
           {{ currentSrsLabel }}
         </span>
       </div>
 
-      <!-- 模式一：闪卡翻转 -->
-      <div v-if="mode === 'flashcard'" class="vc-card" :class="{ 'is-flipped': flipped }">
-        <div class="vc-card-top">
-          <div class="vc-tags" v-if="current.tags?.length">
-            <span v-for="tag in current.tags" :key="tag" class="vc-tag">{{ tag }}</span>
-          </div>
+      <div class="vc-progress-track" role="progressbar" :aria-valuenow="progressPct" aria-valuemin="0" aria-valuemax="100">
+        <span class="vc-progress-fill" :style="{ width: `${progressPct}%` }" />
+      </div>
+
+      <!-- 模式一：闪卡 -->
+      <div v-if="mode === 'flashcard'" class="vc-card">
+        <div class="vc-card-head">
+          <span v-if="current.pos" class="vc-pos">{{ current.pos }}</span>
           <span v-else />
           <button
             type="button"
-            class="vc-speak-btn"
+            class="vc-speak"
             :class="{ 'is-playing': isSpeaking }"
             :disabled="!mounted || (!speechSupported && !pickLocalAudio(current))"
-            @click.stop="playPronunciation()"
+            @click="playPronunciation()"
           >
-            <span aria-hidden="true">🔊</span>
-            <span>朗读</span>
-            <small v-if="audioSourceTag">{{ audioSourceTag }}</small>
+            🔊 发音
           </button>
         </div>
 
         <button
           type="button"
-          class="vc-flip-area"
+          class="vc-stage"
           :aria-expanded="flipped"
           @click="flipped = !flipped"
         >
           <span class="vc-word">{{ current.word }}</span>
-          <span class="vc-meta-line">
-            <span v-if="current.pos" class="vc-pos">{{ current.pos }}</span>
-            <span v-if="current.phonetic" class="en-phonetic">{{ current.phonetic }}</span>
-          </span>
-          <span class="vc-flip-hint">
-            {{ flipped ? '点击收起释义' : '点击卡片或按空格键翻转查看释义与例句' }}
-          </span>
+          <span v-if="current.phonetic" class="en-phonetic">{{ current.phonetic }}</span>
+          <span class="vc-hint">{{ flipped ? '点击收起释义' : '点击或按空格查看释义' }}</span>
         </button>
 
-        <div v-if="flipped" class="vc-back">
-          <p class="vc-meaning">{{ current.meaning }}</p>
-          <div v-if="current.example" class="vc-example">
-            <div class="vc-example-head">
-              <span>语境例句</span>
-              <button
-                type="button"
-                class="vc-inline-speak"
-                @click="playPronunciation(current.example)"
-              >
-                🔊 读例句
+        <div v-if="flipped" class="vc-reveal">
+          <p class="vc-meaning">{{ getMeaning(current) }}</p>
+          <div v-if="getExampleEn(current)" class="vc-example">
+            <div class="vc-example-top">
+              <span>例句</span>
+              <button type="button" class="vc-link-btn" @click="playPronunciation(getExampleEn(current))">
+                🔊 朗读
               </button>
             </div>
-            <p class="vc-example-en">{{ current.example }}</p>
-            <p v-if="currentExampleZh" class="vc-example-zh">{{ currentExampleZh }}</p>
+            <p class="vc-ex-en">{{ getExampleEn(current) }}</p>
+            <p v-if="getExampleZh(current)" class="vc-ex-zh">{{ getExampleZh(current) }}</p>
           </div>
         </div>
       </div>
 
-      <!-- 模式二：拼写默写 -->
-      <div v-else class="vc-card vc-card--dictation">
-        <div class="vc-card-top">
-          <span class="vc-meta-line">
+      <!-- 模式二：默写 -->
+      <div v-else class="vc-card">
+        <div class="vc-card-head">
+          <span class="vc-meta-inline">
             <span v-if="current.pos" class="vc-pos">{{ current.pos }}</span>
             <span v-if="current.phonetic" class="en-phonetic">{{ current.phonetic }}</span>
           </span>
           <button
             type="button"
-            class="vc-speak-btn"
+            class="vc-speak"
             :class="{ 'is-playing': isSpeaking }"
             :disabled="!mounted || (!speechSupported && !pickLocalAudio(current))"
             @click="playPronunciation()"
           >
-            <span aria-hidden="true">🔊</span>
-            <span>听音拼写</span>
-            <small v-if="audioSourceTag">{{ audioSourceTag }}</small>
+            🔊 听音
           </button>
         </div>
 
-        <p class="vc-dictation-meaning">{{ current.meaning }}</p>
+        <p class="vc-dict-zh">{{ getMeaning(current) }}</p>
 
         <form class="vc-spell-form" @submit.prevent="checkDictation">
           <input
@@ -656,7 +807,7 @@ onBeforeUnmount(() => {
             type="text"
             class="vc-spell-input"
             :class="`is-${spellSubmitted ? (spellPassed ? 'exact' : 'mismatch') : liveMatchState}`"
-            placeholder="输入英文拼写，按回车校验…"
+            placeholder="输入英文拼写，回车校验…"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
@@ -664,21 +815,12 @@ onBeforeUnmount(() => {
             @input="spellSubmitted = false"
           />
           <button type="submit" class="vc-btn vc-btn--primary">
-            {{ spellSubmitted ? '下一个 →' : '校验拼写' }}
+            {{ spellSubmitted ? '下一个 →' : '校验' }}
           </button>
         </form>
 
-        <p v-if="!spellSubmitted" class="vc-spell-tip">
-          <template v-if="liveMatchState === 'exact'">拼写完全一致，按回车或点击校验确认！</template>
-          <template v-else-if="liveMatchState === 'mismatch'">当前字母有偏差，检查一下拼写或听一次发音。</template>
-          <template v-else>提示：共 {{ current.word.length }} 个字母，首字母为 {{ current.word[0] }}。</template>
-        </p>
-
-        <div v-else class="vc-spell-result" :class="spellPassed ? 'is-ok' : 'is-warn'">
-          <p class="vc-spell-verdict">
-            {{ spellPassed ? '✔ 拼写正确，已自动记为已掌握！' : '✘ 拼写有误，已自动加入「需复习」列表' }}
-          </p>
-          <div class="vc-letter-diff" aria-label="正确拼写逐字母对照">
+        <div v-if="spellSubmitted" class="vc-spell-feedback" :class="spellPassed ? 'is-ok' : 'is-warn'">
+          <div class="vc-letters">
             <span
               v-for="(item, idx) in letterFeedback"
               :key="idx"
@@ -688,20 +830,20 @@ onBeforeUnmount(() => {
               {{ item.char }}
             </span>
           </div>
-          <p v-if="current.example" class="vc-example-en">{{ current.example }}</p>
-          <p v-if="currentExampleZh" class="vc-example-zh">{{ currentExampleZh }}</p>
+          <p v-if="getExampleEn(current)" class="vc-ex-en">{{ getExampleEn(current) }}</p>
+          <p v-if="getExampleZh(current)" class="vc-ex-zh">{{ getExampleZh(current) }}</p>
         </div>
       </div>
 
+      <!-- 底部操作栏 -->
       <footer class="vc-footer">
-        <div class="vc-nav-group">
+        <div class="vc-btn-group">
           <button type="button" class="vc-btn" @click="go(-1)">← 上一个</button>
           <button type="button" class="vc-btn" @click="go(1)">下一个 →</button>
         </div>
-
-        <div class="vc-judge-group">
+        <div class="vc-btn-group">
           <button type="button" class="vc-btn vc-btn--warn" @click="setWordStatus('review')">
-            需复习
+            不认识 · 加生词
           </button>
           <button type="button" class="vc-btn vc-btn--ok" @click="setWordStatus('mastered')">
             已掌握
@@ -715,74 +857,71 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.vc-shell {
-  margin: 24px 0;
-  padding: 22px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 18px;
-  background: var(--vp-c-bg-soft);
-  box-shadow: var(--study-shadow-sm);
+.vc-root {
+  margin: 20px 0 32px;
 }
 
-.vc-head {
+.vc-selectors {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   margin-bottom: 14px;
 }
 
-.vc-title-wrap {
+.vc-select-field {
+  flex: 1 1 240px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-.vc-badge {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
-  padding: 3px 8px;
-  border-radius: 6px;
+.vc-select-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-text-3);
+  white-space: nowrap;
 }
 
-.vc-title {
-  margin: 0 !important;
-  font-size: 17px !important;
-  line-height: 1.3;
-  color: var(--vp-c-text-1);
-}
-
-.vc-stats {
-  display: flex;
-  flex-wrap: wrap;
+.vc-unit-control {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
 }
 
-.vc-pill {
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--vp-c-bg);
+.vc-select {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
-  color: var(--vp-c-text-2);
+  background: var(--study-surface-elevated);
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
 }
 
-.vc-pill--ok {
-  background: var(--study-ok-bg);
-  border-color: var(--study-ok-border);
-  color: var(--study-ok-text);
+.vc-select--unit {
+  min-width: 158px;
 }
 
-.vc-pill--warn {
-  background: var(--study-mark-bg);
-  border-color: var(--study-mark-border);
-  color: var(--study-mark-text);
+.vc-icon-btn {
+  width: 40px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--study-surface-elevated);
+  color: var(--vp-c-text-1);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.vc-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .vc-toolbar {
@@ -791,20 +930,20 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .vc-segmented {
   display: inline-flex;
   padding: 3px;
   border-radius: 10px;
-  background: var(--vp-c-bg);
   border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
 }
 
 .vc-segmented button {
-  min-height: 38px;
-  padding: 6px 14px;
+  min-height: 34px;
+  padding: 4px 14px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -812,262 +951,203 @@ onBeforeUnmount(() => {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
 }
 
 .vc-segmented button.is-active {
-  background: var(--vp-c-brand-1);
-  color: #ffffff;
+  background: var(--study-surface-elevated);
+  color: var(--vp-c-text-1);
+  box-shadow: var(--study-shadow-sm);
 }
 
-.vc-actions-mini {
+.vc-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.vc-chip {
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: 9px;
+.vc-pill-btn {
+  min-height: 36px;
+  padding: 4px 11px;
+  border-radius: 999px;
   border: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg);
+  background: var(--study-surface-elevated);
   color: var(--vp-c-text-2);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
 }
 
-.vc-chip:hover {
+.vc-pill-btn.is-active {
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  font-weight: 600;
 }
 
-.vc-chip.is-filter-on {
+.vc-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--vp-c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.vc-meta-sep {
+  margin: 0 5px;
+}
+
+.vc-srs-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.vc-srs-tag.is-ok {
+  background: var(--study-ok-bg);
+  color: var(--study-ok-text);
+}
+
+.vc-srs-tag.is-warn {
   background: var(--study-mark-bg);
-  border-color: var(--study-mark-border);
   color: var(--study-mark-text);
 }
 
-.vc-chip--ghost {
-  color: var(--vp-c-text-3);
-}
-
-.vc-progress-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.vc-counter {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--vp-c-text-2);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .vc-progress-track {
-  flex: 1;
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: var(--vp-c-divider);
   overflow: hidden;
+  margin-bottom: 16px;
 }
 
 .vc-progress-fill {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--study-gradient-ocean);
-  transition: width 0.28s ease;
+  background: var(--vp-c-brand-1);
+  transition: width 0.25s ease;
 }
 
-.vc-mastery-pct {
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--vp-c-brand-1);
-  white-space: nowrap;
+.vc-card {
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--study-surface-elevated);
 }
 
-.vc-status-tag {
-  font-size: 11.5px;
-  font-weight: 700;
+.vc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.vc-meta-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vc-pos {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-bg-soft);
   padding: 2px 8px;
   border-radius: 6px;
 }
 
-.vc-status-tag.is-ok {
-  background: var(--study-ok-bg);
-  color: var(--study-ok-text);
-}
-
-.vc-status-tag.is-warn {
-  background: var(--study-mark-bg);
-  color: var(--study-mark-text);
-}
-
-.vc-card {
-  background: var(--study-surface-elevated);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 14px;
-  padding: 18px 20px;
-}
-
-.vc-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.vc-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.vc-tag {
-  font-size: 11.5px;
-  padding: 2px 8px;
+.vc-speak {
+  min-height: 38px;
+  padding: 5px 12px;
   border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-2);
-  border: 1px solid var(--vp-c-divider);
-}
-
-.vc-speak-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--vp-c-brand-soft);
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
-  font-size: 13.5px;
+  color: var(--vp-c-text-1);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s;
 }
 
-.vc-speak-btn small {
-  font-size: 11px;
-  opacity: 0.85;
+.vc-speak.is-playing {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
 }
 
-.vc-speak-btn:active {
-  transform: scale(0.97);
-}
-
-.vc-speak-btn.is-playing {
-  background: var(--vp-c-brand-1);
-  color: #ffffff;
-}
-
-.vc-speak-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.vc-flip-area {
+.vc-stage {
   width: 100%;
+  min-height: 168px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 150px;
-  padding: 18px 12px;
-  border: 1.5px dashed var(--vp-c-divider);
+  gap: 10px;
+  padding: 20px 12px;
+  border: 0;
   border-radius: 12px;
   background: var(--vp-c-bg-soft);
   cursor: pointer;
   text-align: center;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-
-.vc-flip-area:hover {
-  border-color: var(--vp-c-brand-1);
 }
 
 .vc-word {
   font-size: clamp(28px, 5vw, 38px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--vp-c-text-1);
   line-height: 1.2;
 }
 
-.vc-meta-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.vc-pos {
-  font-size: 12.5px;
-  font-weight: 700;
-  font-style: italic;
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
-  padding: 2px 8px;
-  border-radius: 6px;
-}
-
-.vc-flip-hint {
+.vc-hint {
   margin-top: 4px;
   font-size: 12.5px;
   color: var(--vp-c-text-3);
 }
 
-.vc-back {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px dashed var(--vp-c-divider);
+.vc-reveal {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--vp-c-divider);
 }
 
 .vc-meaning {
-  margin: 0 0 12px !important;
+  margin: 0 0 14px !important;
   font-size: 18px !important;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.6 !important;
   color: var(--vp-c-text-1);
 }
 
 .vc-example {
-  padding: 12px 14px;
-  border-radius: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
   background: var(--vp-c-bg-soft);
-  border-left: 3px solid var(--vp-c-brand-1);
 }
 
-.vc-example-head {
+.vc-example-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 6px;
   font-size: 12px;
-  font-weight: 600;
   color: var(--vp-c-text-3);
+  margin-bottom: 6px;
 }
 
-.vc-inline-speak {
+.vc-link-btn {
   border: 0;
   background: transparent;
   color: var(--vp-c-brand-1);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  padding: 4px 6px;
 }
 
-.vc-example-en {
+.vc-ex-en {
   margin: 0 0 4px !important;
   font-family: var(--en-serif-font);
   font-size: 16px !important;
@@ -1075,19 +1155,19 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-1);
 }
 
-.vc-example-zh {
+.vc-ex-zh {
   margin: 0 !important;
   font-size: 13.5px !important;
   line-height: 1.65 !important;
   color: var(--vp-c-text-2);
 }
 
-.vc-dictation-meaning {
-  margin: 8px 0 16px !important;
-  font-size: 20px !important;
-  font-weight: 700;
+.vc-dict-zh {
+  margin: 10px 0 18px !important;
+  font-size: 19px !important;
+  font-weight: 600;
+  line-height: 1.6 !important;
   color: var(--vp-c-text-1);
-  line-height: 1.5 !important;
 }
 
 .vc-spell-form {
@@ -1104,15 +1184,13 @@ onBeforeUnmount(() => {
   border: 1.5px solid var(--vp-c-divider);
   background: var(--vp-c-bg);
   color: var(--vp-c-text-1);
-  font-size: 17px;
   font-family: var(--en-mono-font);
+  font-size: 17px;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .vc-spell-input:focus {
   border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 3px var(--vp-c-brand-soft);
 }
 
 .vc-spell-input.is-exact {
@@ -1125,36 +1203,14 @@ onBeforeUnmount(() => {
   background: var(--study-trap-bg);
 }
 
-.vc-spell-tip {
-  margin: 10px 0 0 !important;
-  font-size: 13px !important;
-  color: var(--vp-c-text-3);
-}
-
-.vc-spell-result {
+.vc-spell-feedback {
   margin-top: 14px;
   padding: 14px;
   border-radius: 12px;
-  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
 }
 
-.vc-spell-result.is-ok {
-  background: var(--study-ok-bg);
-  border-color: var(--study-ok-border);
-}
-
-.vc-spell-result.is-warn {
-  background: var(--study-trap-bg);
-  border-color: var(--study-trap-border);
-}
-
-.vc-spell-verdict {
-  margin: 0 0 10px !important;
-  font-size: 14px !important;
-  font-weight: 700;
-}
-
-.vc-letter-diff {
+.vc-letters {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -1165,25 +1221,23 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
-  height: 32px;
-  padding: 0 6px;
+  min-width: 24px;
+  height: 30px;
+  padding: 0 5px;
   border-radius: 6px;
   font-family: var(--en-mono-font);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .vc-letter.is-ok {
   background: var(--study-ok-bg);
   color: var(--study-ok-text);
-  border: 1px solid var(--study-ok-border);
 }
 
 .vc-letter.is-miss {
-  background: var(--vp-c-bg);
+  background: var(--study-trap-bg);
   color: var(--study-trap-text);
-  border: 1px solid var(--study-trap-border);
 }
 
 .vc-footer {
@@ -1192,11 +1246,10 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
-.vc-nav-group,
-.vc-judge-group {
+.vc-btn-group {
   display: flex;
   gap: 8px;
 }
@@ -1206,16 +1259,11 @@ onBeforeUnmount(() => {
   padding: 8px 16px;
   border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg);
+  background: var(--study-surface-elevated);
   color: var(--vp-c-text-1);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.2s, background-color 0.2s;
-}
-
-.vc-btn:active {
-  transform: scale(0.98);
 }
 
 .vc-btn:hover {
@@ -1241,35 +1289,31 @@ onBeforeUnmount(() => {
 }
 
 .vc-state {
-  padding: 28px 16px;
+  padding: 36px 16px;
   text-align: center;
   color: var(--vp-c-text-2);
-  background: var(--vp-c-bg);
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px dashed var(--vp-c-divider);
 }
 
-.vc-state--error {
+.vc-state--err {
   color: var(--study-trap-text);
-  border-color: var(--study-trap-border);
-  background: var(--study-trap-bg);
 }
 
 .vc-toast {
   margin: 12px 0 0 !important;
-  font-size: 13px !important;
-  color: var(--vp-c-brand-1);
   text-align: center;
-  font-weight: 600;
+  font-size: 13px !important;
+  color: var(--vp-c-text-3);
 }
 
 @media (max-width: 640px) {
-  .vc-shell {
-    padding: 14px;
+  .vc-card {
+    padding: 18px 16px;
   }
 
-  .vc-card {
-    padding: 14px;
+  .vc-unit-control {
+    width: 100%;
   }
 
   .vc-spell-form {
@@ -1281,8 +1325,7 @@ onBeforeUnmount(() => {
     align-items: stretch;
   }
 
-  .vc-nav-group,
-  .vc-judge-group {
+  .vc-btn-group {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
