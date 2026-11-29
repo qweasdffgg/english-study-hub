@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRouter, withBase } from 'vitepress'
+import bundledManifest from '../data/vocab-manifest.generated.json'
 import { fetchJsonWithTimeout, resolveStaticAssetUrl } from '../utils/fetchJson'
+import { readJSON, removeKey, writeJSON } from '../utils/storage'
+import { fetchVocabShard, type VocabBookMeta } from '../utils/vocabShards'
 
 export interface BilingualEntry {
   id: string
@@ -43,12 +46,20 @@ type CompactIndexRow = [
 interface BilingualIndexPayloadV1 {
   v?: 1
   generatedAt?: string
+  stats?: {
+    total?: number
+    fullTotal?: number
+  }
   items?: BilingualEntry[]
 }
 
 interface BilingualIndexPayloadV2 {
   v: 2
   generatedAt?: string
+  stats?: {
+    total?: number
+    fullTotal?: number
+  }
   u: string[]
   s: string[]
   t: string[]
@@ -66,15 +77,35 @@ interface HighlightSegment {
 type FilterTab = 'all' | 'vocab' | 'sentence' | 'note'
 type Accent = 'en-US' | 'en-GB'
 
-const INDEX_ASSET_PATH = '/bilingual-index.json'
+const LITE_INDEX_ASSET_PATH = '/bilingual-lite.json'
+const FULL_INDEX_ASSET_PATH = '/bilingual-index.json'
+const SEARCH_HISTORY_KEY = 'english-study-hub:search-history'
+const MAX_SEARCH_HISTORY = 6
 const FETCH_TIMEOUT_MS = 10_000
 const SEARCH_DEBOUNCE_MS = 300
 const MAX_RENDER_RESULTS = 30
 
 const KIND_BY_CODE: ReadonlyArray<BilingualEntry['kind']> = ['vocab', 'sentence', 'note']
+const MANIFEST_BOOKS = (bundledManifest.books ?? []) as VocabBookMeta[]
 
 /** 跨组件实例共享（顶栏与首页内联搜索框共享同一份已解析索引，避免重复拉取） */
 let sharedIndexedEntries: IndexedEntry[] | null = null
+let sharedIndexTier: 'none' | 'lite' | 'full' = 'none'
+let sharedFullTotal = 0
+let sharedIdleCounts: { all: number; vocab: number; sentence: number; note: number } | null = null
+
+function computeKindCounts(list: IndexedEntry[]) {
+  let vocab = 0
+  let sentence = 0
+  let note = 0
+  for (let i = 0; i < list.length; i += 1) {
+    const k = list[i]!.kind
+    if (k === 'vocab') vocab += 1
+    else if (k === 'sentence') sentence += 1
+    else note += 1
+  }
+  return { all: list.length, vocab, sentence, note }
+}
 
 /** 懒初始化中文分词器，严格 try/catch 兼容各版本 iOS Safari */
 let segmenterChecked = false
@@ -197,6 +228,10 @@ const mounted = ref(false)
 const isOpen = ref(false)
 const loading = ref(false)
 const loadError = ref('')
+const fullLoading = ref(false)
+const fullError = ref('')
+const indexTier = ref<'none' | 'lite' | 'full'>(sharedIndexTier)
+const fullTotalCount = ref(sharedFullTotal)
 /** 使用 shallowRef 避免 Vue 3 对近万条索引对象做深度响应式代理，大幅降低 iOS Safari 内存与卡顿 */
 const entries = shallowRef<IndexedEntry[]>(sharedIndexedEntries ?? [])
 const indexLoaded = ref(Boolean(sharedIndexedEntries && sharedIndexedEntries.length > 0))
@@ -207,12 +242,19 @@ const activeTab = ref<FilterTab>('all')
 const accent = ref<Accent>('en-US')
 const speakingId = ref('')
 const speechSupported = ref(false)
+const selectedIndex = ref(-1)
+const searchHistory = ref<string[]>([])
+const expandedExamples = ref<Record<string, { exampleEn?: string; exampleZh?: string; empty?: boolean }>>({})
+const loadingExampleId = ref('')
+const exampleErrorId = ref('')
 
 const inputRef = ref<HTMLInputElement | null>(null)
 let activeAudio: HTMLAudioElement | null = null
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 let activeFetchController: AbortController | null = null
+let activeFullController: AbortController | null = null
 let fetchSeq = 0
+let fullFetchSeq = 0
 
 watch(query, (val) => {
   if (debounceTimer) clearTimeout(debounceTimer)
@@ -330,22 +372,10 @@ const matchedAll = computed<IndexedEntry[]>(() => {
 })
 
 const tabCounts = computed(() => {
-  const list = matchedAll.value
-  let vocab = 0
-  let sentence = 0
-  let note = 0
-  for (let i = 0; i < list.length; i += 1) {
-    const k = list[i]!.kind
-    if (k === 'vocab') vocab += 1
-    else if (k === 'sentence') sentence += 1
-    else note += 1
+  if (!trimmedQuery.value && sharedIdleCounts) {
+    return sharedIdleCounts
   }
-  return {
-    all: list.length,
-    vocab,
-    sentence,
-    note
-  }
+  return computeKindCounts(matchedAll.value)
 })
 
 const filteredTotal = computed(() => {
@@ -414,14 +444,99 @@ function highlightText(text: string): HighlightSegment[] {
   }
 }
 
+function recordSearchHistory(raw: string): void {
+  const clean = raw.trim()
+  if (clean.length < 2) return
+  const next = [clean, ...searchHistory.value.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(
+    0,
+    MAX_SEARCH_HISTORY
+  )
+  searchHistory.value = next
+  writeJSON(SEARCH_HISTORY_KEY, next)
+}
+
+function clearSearchHistory(): void {
+  searchHistory.value = []
+  removeKey(SEARCH_HISTORY_KEY)
+}
+
+function dismissMobileKeyboard(): void {
+  if (typeof window === 'undefined' || window.innerWidth > 768) return
+  if (document.activeElement === inputRef.value) {
+    inputRef.value?.blur()
+  }
+}
+
+async function loadFullIndexInBackground(forceReload = false): Promise<void> {
+  if (typeof window === 'undefined') return
+  if (!forceReload && sharedIndexTier === 'full') {
+    entries.value = sharedIndexedEntries ?? []
+    indexTier.value = 'full'
+    fullLoading.value = false
+    fullError.value = ''
+    return
+  }
+  if (!forceReload && fullLoading.value) return
+
+  if (activeFullController) {
+    activeFullController.abort()
+    activeFullController = null
+  }
+
+  const currentSeq = ++fullFetchSeq
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+  activeFullController = controller
+
+  fullLoading.value = true
+  fullError.value = ''
+
+  try {
+    const { data, url } = await fetchJsonWithTimeout<BilingualIndexPayload>(FULL_INDEX_ASSET_PATH, {
+      timeoutMs: FETCH_TIMEOUT_MS,
+      signal: controller?.signal,
+      bustCache: forceReload
+    })
+    if (currentSeq !== fullFetchSeq) return
+    const decoded = decodeIndexPayload(data)
+    if (!decoded.length) {
+      throw new Error(`全量索引为空（路径：${url}）`)
+    }
+    sharedIndexedEntries = decoded
+    sharedIdleCounts = computeKindCounts(decoded)
+    sharedIndexTier = 'full'
+    sharedFullTotal = decoded.length
+    entries.value = decoded
+    indexTier.value = 'full'
+    fullTotalCount.value = decoded.length
+    indexLoaded.value = true
+    fullError.value = ''
+  } catch (err) {
+    if (currentSeq !== fullFetchSeq) return
+    if (err instanceof Error && err.name === 'AbortError') return
+    fullError.value = err instanceof Error ? err.message : '全库索引同步超时'
+  } finally {
+    if (currentSeq === fullFetchSeq) {
+      fullLoading.value = false
+      if (activeFullController === controller) {
+        activeFullController = null
+      }
+    }
+  }
+}
+
 async function ensureIndexLoaded(forceReload = false): Promise<void> {
   if (typeof window === 'undefined') return
 
   if (!forceReload && sharedIndexedEntries && sharedIndexedEntries.length > 0) {
     entries.value = sharedIndexedEntries
+    indexTier.value = sharedIndexTier
+    fullTotalCount.value = sharedFullTotal || sharedIndexedEntries.length
     indexLoaded.value = true
     loadError.value = ''
     loading.value = false
+    if (sharedIndexTier !== 'full') {
+      void loadFullIndexInBackground(false)
+    }
     return
   }
 
@@ -440,35 +555,115 @@ async function ensureIndexLoaded(forceReload = false): Promise<void> {
   loadError.value = ''
 
   try {
-    const { data, url } = await fetchJsonWithTimeout<BilingualIndexPayload>(INDEX_ASSET_PATH, {
-      timeoutMs: FETCH_TIMEOUT_MS,
-      signal: controller?.signal,
-      bustCache: forceReload
-    })
+    let targetPath = LITE_INDEX_ASSET_PATH
+    let loadedTier: 'lite' | 'full' = 'lite'
+    let payload: BilingualIndexPayload
+    let resolvedUrl: string
+
+    try {
+      const res = await fetchJsonWithTimeout<BilingualIndexPayload>(LITE_INDEX_ASSET_PATH, {
+        timeoutMs: FETCH_TIMEOUT_MS,
+        signal: controller?.signal,
+        bustCache: forceReload
+      })
+      payload = res.data
+      resolvedUrl = res.url
+    } catch (liteErr) {
+      if (liteErr instanceof Error && liteErr.name === 'AbortError') throw liteErr
+      targetPath = FULL_INDEX_ASSET_PATH
+      loadedTier = 'full'
+      const res = await fetchJsonWithTimeout<BilingualIndexPayload>(FULL_INDEX_ASSET_PATH, {
+        timeoutMs: FETCH_TIMEOUT_MS,
+        signal: controller?.signal,
+        bustCache: forceReload
+      })
+      payload = res.data
+      resolvedUrl = res.url
+    }
 
     if (currentSeq !== fetchSeq) return
 
-    const decoded = decodeIndexPayload(data)
+    const decoded = decodeIndexPayload(payload)
     if (!decoded.length) {
-      throw new Error(`索引文件为空（路径：${url}），请重新构建站点。`)
+      throw new Error(`索引文件为空（路径：${resolvedUrl || targetPath}），请重新构建站点。`)
     }
 
+    const totalHint = payload.stats?.fullTotal ?? payload.stats?.total ?? decoded.length
     sharedIndexedEntries = decoded
+    sharedIdleCounts = computeKindCounts(decoded)
+    sharedIndexTier = loadedTier
+    sharedFullTotal = totalHint
     entries.value = decoded
+    indexTier.value = loadedTier
+    fullTotalCount.value = totalHint
     indexLoaded.value = true
     loadError.value = ''
+    loading.value = false
+
+    if (loadedTier === 'lite') {
+      void loadFullIndexInBackground(forceReload)
+    }
   } catch (err) {
     if (currentSeq !== fetchSeq) return
     if (err instanceof Error && err.name === 'AbortError') return
 
     const detail = err instanceof Error ? err.message : String(err)
-    loadError.value = detail || `索引加载失败（路径：${resolveStaticAssetUrl(INDEX_ASSET_PATH)}）`
+    loadError.value = detail || `索引加载失败（路径：${resolveStaticAssetUrl(LITE_INDEX_ASSET_PATH)}）`
   } finally {
     if (currentSeq === fetchSeq) {
       loading.value = false
       if (activeFetchController === controller) {
         activeFetchController = null
       }
+    }
+  }
+}
+
+function canLazyLoadExample(item: BilingualEntry): boolean {
+  return (
+    item.kind === 'vocab' &&
+    !item.exampleEn &&
+    !item.exampleZh &&
+    item.url.startsWith('/vocab/card-drill?book=')
+  )
+}
+
+function getResolvedExample(item: BilingualEntry): { exampleEn?: string; exampleZh?: string; empty?: boolean } | null {
+  if (item.exampleEn || item.exampleZh) {
+    return { exampleEn: item.exampleEn, exampleZh: item.exampleZh }
+  }
+  return expandedExamples.value[item.id] ?? null
+}
+
+async function loadLazyExample(item: BilingualEntry): Promise<void> {
+  if (loadingExampleId.value === item.id) return
+  exampleErrorId.value = ''
+  const queryPart = item.url.split('?')[1] ?? ''
+  const params = new URLSearchParams(queryPart)
+  const bookId = params.get('book') || ''
+  const unitNum = Number(params.get('unit') || '1')
+  const meta = MANIFEST_BOOKS.find((b) => b.id === bookId)
+  if (!meta?.shardDir) return
+
+  const sUnits = meta.shardUnits || 5
+  const shardIdx = Math.floor((Math.max(1, unitNum) - 1) / sUnits)
+
+  loadingExampleId.value = item.id
+  try {
+    const items = await fetchVocabShard(bookId, shardIdx, meta.shardDir)
+    const targetWord = item.en.trim().toLowerCase()
+    const match = items.find((entry) => entry.word.trim().toLowerCase() === targetWord)
+    const exEn = match?.exampleEn || match?.example || ''
+    const exZh = match?.exampleZh || match?.exampleCn || ''
+    expandedExamples.value = {
+      ...expandedExamples.value,
+      [item.id]: exEn || exZh ? { exampleEn: exEn, exampleZh: exZh } : { empty: true }
+    }
+  } catch {
+    exampleErrorId.value = item.id
+  } finally {
+    if (loadingExampleId.value === item.id) {
+      loadingExampleId.value = ''
     }
   }
 }
@@ -551,21 +746,89 @@ function playEntryAudio(entry: BilingualEntry, speakExample = false): void {
     return
   }
 
-  speakTTS(speakExample ? entry.exampleEn || entry.en : entry.en, targetId)
+  const resolvedEx = speakExample ? getResolvedExample(entry)?.exampleEn : undefined
+  speakTTS(speakExample ? resolvedEx || entry.exampleEn || entry.en : entry.en, targetId)
 }
 
-function navigateToNote(url: string, event: MouseEvent): void {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  closeModal()
-  router.go(withBase(url))
+function buildItemUrl(item: BilingualEntry): string {
+  if (item.kind === 'vocab' && item.url.startsWith('/vocab/card-drill')) {
+    const sep = item.url.includes('?') ? '&' : '?'
+    return `${item.url}${sep}word=${encodeURIComponent(item.en)}`
+  }
+  return item.url
 }
+
+function dispatchVocabJumpIfNeeded(item: BilingualEntry): void {
+  if (typeof window === 'undefined') return
+  if (item.kind !== 'vocab' || !item.url.startsWith('/vocab/card-drill')) return
+  const queryPart = item.url.split('?')[1] ?? ''
+  const params = new URLSearchParams(queryPart)
+  const book = params.get('book') || undefined
+  const unit = Number(params.get('unit') || '0') || undefined
+  window.dispatchEvent(
+    new CustomEvent('esh:vocab-jump', {
+      detail: { book, unit, word: item.en }
+    })
+  )
+}
+
+function navigateToEntry(item: BilingualEntry, event?: MouseEvent): void {
+  if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return
+  event?.preventDefault()
+  if (trimmedQuery.value) {
+    recordSearchHistory(trimmedQuery.value)
+  }
+  const targetUrl = buildItemUrl(item)
+  closeModal()
+  void router.go(withBase(targetUrl))
+  dispatchVocabJumpIfNeeded(item)
+}
+
+function onInputKeydown(event: KeyboardEvent): void {
+  const list = filteredResults.value
+  if (event.key === 'ArrowDown' && list.length) {
+    event.preventDefault()
+    selectedIndex.value = (selectedIndex.value + 1) % list.length
+  } else if (event.key === 'ArrowUp' && list.length) {
+    event.preventDefault()
+    selectedIndex.value = selectedIndex.value <= 0 ? list.length - 1 : selectedIndex.value - 1
+  } else if (event.key === 'Enter') {
+    if (selectedIndex.value >= 0 && list[selectedIndex.value]) {
+      event.preventDefault()
+      navigateToEntry(list[selectedIndex.value]!)
+      return
+    }
+    event.preventDefault()
+    applyImmediateQuery(query.value)
+    if (query.value.trim()) {
+      recordSearchHistory(query.value)
+    }
+    dismissMobileKeyboard()
+  }
+}
+
+watch(filteredResults, () => {
+  selectedIndex.value = -1
+})
 
 function onGlobalKeydown(event: KeyboardEvent): void {
+  if (props.inline) return
   if (event.altKey && !event.ctrlKey && !event.metaKey && (event.code === 'KeyS' || event.key.toLowerCase() === 's')) {
     event.preventDefault()
     if (isOpen.value) closeModal()
     else openModal()
+    return
+  }
+  if (!isOpen.value && event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const target = event.target as HTMLElement | null
+    if (
+      target &&
+      (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)
+    ) {
+      return
+    }
+    event.preventDefault()
+    openModal()
     return
   }
   if (event.key === 'Escape' && isOpen.value) {
@@ -582,6 +845,9 @@ watch(isOpen, (open) => {
 onMounted(() => {
   mounted.value = true
   speechSupported.value = 'speechSynthesis' in window
+  searchHistory.value = readJSON<string[]>(SEARCH_HISTORY_KEY, []).filter(
+    (s) => typeof s === 'string' && s.trim().length > 0
+  )
   window.addEventListener('keydown', onGlobalKeydown)
 })
 
@@ -592,7 +858,12 @@ onBeforeUnmount(() => {
     activeFetchController.abort()
     activeFetchController = null
   }
+  if (activeFullController) {
+    activeFullController.abort()
+    activeFullController = null
+  }
   loading.value = false
+  fullLoading.value = false
   if (typeof document !== 'undefined') {
     document.body.style.overflow = ''
   }
@@ -612,10 +883,13 @@ onBeforeUnmount(() => {
       @click="openModal"
     >
       <span class="bs-trigger-left">
-        <span class="bs-trigger-icon" aria-hidden="true">⌕</span>
+        <svg class="bs-trigger-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+        </svg>
         <span class="bs-trigger-label">{{ props.inline ? '搜索单词、中文释义、例句或笔记…' : '中英互搜' }}</span>
       </span>
-      <kbd class="bs-kbd">Alt+S</kbd>
+      <kbd class="bs-kbd">{{ props.inline ? 'Alt+S / /' : 'Alt+S' }}</kbd>
     </button>
   </div>
 
@@ -632,17 +906,22 @@ onBeforeUnmount(() => {
         <div class="bs-modal">
           <header class="bs-modal-head">
             <div class="bs-search-box">
-              <span class="bs-search-icon" aria-hidden="true">🔍</span>
+              <svg class="bs-search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+              </svg>
               <input
                 ref="inputRef"
                 v-model="query"
                 type="search"
+                enterkeyhint="search"
                 class="bs-input"
                 placeholder="输入英文单词、中文释义或真题关键词…"
                 autocomplete="off"
                 autocorrect="off"
                 autocapitalize="off"
                 spellcheck="false"
+                @keydown="onInputKeydown"
               />
               <button
                 v-if="query"
@@ -718,7 +997,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div v-if="!trimmedQuery" class="bs-quick-row">
+          <div v-if="!trimmedQuery && activeTab !== 'all'" class="bs-quick-row">
             <span class="bs-quick-label">试试搜：</span>
             <button
               v-for="word in QUICK_QUERIES"
@@ -731,9 +1010,9 @@ onBeforeUnmount(() => {
             </button>
           </div>
 
-          <div class="bs-body">
+          <div class="bs-body" @touchmove.passive="dismissMobileKeyboard">
             <div v-if="loading" class="bs-empty">
-              <p>正在加载本地双语索引…</p>
+              <p>正在加载核心双语索引…</p>
               <p class="bs-empty-sub">若超过 10 秒未响应将自动中止并提示原因</p>
             </div>
             <div v-else-if="loadError" class="bs-empty bs-empty--err" role="alert">
@@ -746,13 +1025,60 @@ onBeforeUnmount(() => {
                 ↻ 重试加载索引
               </button>
             </div>
+            <div v-else-if="!trimmedQuery && activeTab === 'all'" class="bs-idle">
+              <div v-if="searchHistory.length" class="bs-idle-section">
+                <div class="bs-idle-head">
+                  <span class="bs-idle-title">最近搜索</span>
+                  <button type="button" class="bs-idle-clear" @click="clearSearchHistory">
+                    清空历史
+                  </button>
+                </div>
+                <div class="bs-idle-chips">
+                  <button
+                    v-for="word in searchHistory"
+                    :key="word"
+                    type="button"
+                    class="bs-quick-chip"
+                    @click="applyImmediateQuery(word)"
+                  >
+                    {{ word }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="bs-idle-section">
+                <div class="bs-idle-head">
+                  <span class="bs-idle-title">试试搜</span>
+                </div>
+                <div class="bs-idle-chips">
+                  <button
+                    v-for="word in QUICK_QUERIES"
+                    :key="word"
+                    type="button"
+                    class="bs-quick-chip"
+                    @click="applyImmediateQuery(word)"
+                  >
+                    {{ word }}
+                  </button>
+                </div>
+              </div>
+
+              <p class="bs-idle-hint">
+                支持中英双向检索 · 词汇例句按需从 100 词超轻分片加载，零流量浪费。
+              </p>
+            </div>
             <div v-else-if="!filteredResults.length" class="bs-empty">
               <p>未找到与「<strong>{{ trimmedQuery }}</strong>」匹配的双语词条或例句。</p>
               <p class="bs-empty-sub">可以试试更短的关键词，或切换回「全部」标签。</p>
             </div>
 
             <ul v-else class="bs-list">
-              <li v-for="item in filteredResults" :key="item.id" class="bs-card">
+              <li
+                v-for="(item, idx) in filteredResults"
+                :key="item.id"
+                class="bs-card"
+                :class="{ 'is-selected': idx === selectedIndex }"
+              >
                 <div class="bs-card-top">
                   <div class="bs-card-badges">
                     <span class="bs-kind" :class="`is-${item.kind}`">
@@ -774,11 +1100,17 @@ onBeforeUnmount(() => {
                       {{ speakingId === item.id ? '⏹ 停止' : '🔊 发音' }}
                     </button>
                     <a
-                      :href="withBase(item.url)"
+                      :href="withBase(buildItemUrl(item))"
                       class="bs-jump"
-                      @click="navigateToNote(item.url, $event)"
+                      @click="navigateToEntry(item, $event)"
                     >
-                      {{ item.kind === 'note' ? '前往页面 ↗' : '原笔记 ↗' }}
+                      {{
+                        item.kind === 'note'
+                          ? '前往页面 ↗'
+                          : item.kind === 'vocab' && item.url.startsWith('/vocab/card-drill')
+                            ? '练该词 ↗'
+                            : '原笔记 ↗'
+                      }}
                     </a>
                   </div>
                 </div>
@@ -798,33 +1130,55 @@ onBeforeUnmount(() => {
                 </p>
 
                 <div
-                  v-if="item.kind === 'vocab' && (item.exampleEn || item.exampleZh)"
+                  v-if="item.kind === 'vocab' && getResolvedExample(item)"
                   class="bs-example"
                 >
-                  <div class="bs-example-bar">
-                    <span>语境例句</span>
-                    <button
-                      v-if="item.exampleEn"
-                      type="button"
-                      class="bs-ex-speak"
-                      :disabled="!mounted || !speechSupported"
-                      @click="playEntryAudio(item, true)"
-                    >
-                      {{ speakingId === `${item.id}:ex` ? '⏹ 停止' : '🔊 读例句' }}
-                    </button>
-                  </div>
-                  <p v-if="item.exampleEn" class="bs-example-en">
-                    <template v-for="(seg, idx) in highlightText(item.exampleEn)" :key="idx">
-                      <mark v-if="seg.hit" class="bs-hit">{{ seg.text }}</mark>
-                      <template v-else>{{ seg.text }}</template>
-                    </template>
-                  </p>
-                  <p v-if="item.exampleZh" class="bs-example-zh">
-                    <template v-for="(seg, idx) in highlightText(item.exampleZh)" :key="idx">
-                      <mark v-if="seg.hit" class="bs-hit">{{ seg.text }}</mark>
-                      <template v-else>{{ seg.text }}</template>
-                    </template>
-                  </p>
+                  <template v-if="getResolvedExample(item)?.empty">
+                    <p class="bs-example-zh">该词条暂未收录双语例句。</p>
+                  </template>
+                  <template v-else>
+                    <div class="bs-example-bar">
+                      <span>语境例句</span>
+                      <button
+                        v-if="getResolvedExample(item)?.exampleEn"
+                        type="button"
+                        class="bs-ex-speak"
+                        :disabled="!mounted || !speechSupported"
+                        @click="playEntryAudio(item, true)"
+                      >
+                        {{ speakingId === `${item.id}:ex` ? '⏹ 停止' : '🔊 读例句' }}
+                      </button>
+                    </div>
+                    <p v-if="getResolvedExample(item)?.exampleEn" class="bs-example-en">
+                      <template v-for="(seg, idx) in highlightText(getResolvedExample(item)!.exampleEn!)" :key="idx">
+                        <mark v-if="seg.hit" class="bs-hit">{{ seg.text }}</mark>
+                        <template v-else>{{ seg.text }}</template>
+                      </template>
+                    </p>
+                    <p v-if="getResolvedExample(item)?.exampleZh" class="bs-example-zh">
+                      <template v-for="(seg, idx) in highlightText(getResolvedExample(item)!.exampleZh!)" :key="idx">
+                        <mark v-if="seg.hit" class="bs-hit">{{ seg.text }}</mark>
+                        <template v-else>{{ seg.text }}</template>
+                      </template>
+                    </p>
+                  </template>
+                </div>
+
+                <div v-else-if="canLazyLoadExample(item)" class="bs-example-lazy">
+                  <button
+                    type="button"
+                    class="bs-ex-load-btn"
+                    :disabled="loadingExampleId === item.id"
+                    @click="loadLazyExample(item)"
+                  >
+                    {{
+                      loadingExampleId === item.id
+                        ? '正在加载分片例句…'
+                        : exampleErrorId === item.id
+                          ? '↻ 例句加载失败，点击重试'
+                          : '查看例句'
+                    }}
+                  </button>
                 </div>
 
                 <footer class="bs-card-foot">
@@ -838,13 +1192,25 @@ onBeforeUnmount(() => {
           </div>
 
           <footer class="bs-modal-foot">
-            <span>
+            <span class="bs-foot-status">
               <template v-if="trimmedQuery && filteredTotal > MAX_RENDER_RESULTS">
                 显示最匹配的前 {{ MAX_RENDER_RESULTS }} 条（共命中 {{ filteredTotal }} 条）
               </template>
-              <template v-else>
-                本地静态索引 · 共 {{ entries.length }} 条
+              <template v-else-if="indexTier === 'lite'">
+                核心词库 {{ entries.length }} 条已就绪
+                <template v-if="fullLoading"> · 后台同步全库 {{ fullTotalCount || '' }} 条…</template>
               </template>
+              <template v-else>
+                本地全库索引 · 共 {{ entries.length }} 条
+              </template>
+              <button
+                v-if="indexTier === 'lite' && fullError && !fullLoading"
+                type="button"
+                class="bs-foot-retry"
+                @click="loadFullIndexInBackground(true)"
+              >
+                补全全库重试
+              </button>
             </span>
             <span class="bs-foot-hint">快捷键 <code>Alt + S</code> / <code>Esc</code></span>
           </footer>
@@ -913,10 +1279,18 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-2);
 }
 
-.bs-trigger-icon {
+.bs-trigger-svg {
+  width: 16px;
+  height: 16px;
   color: var(--vp-c-text-3);
-  font-size: 16px;
-  line-height: 1;
+  flex: none;
+}
+
+.bs-search-svg {
+  width: 16px;
+  height: 16px;
+  color: var(--vp-c-brand-1);
+  flex: none;
 }
 
 .bs-kbd {
@@ -1172,6 +1546,12 @@ onBeforeUnmount(() => {
   border-radius: 14px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
+  transition: border-color 0.16s ease;
+}
+
+.bs-card.is-selected {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft);
 }
 
 .bs-card-top {
@@ -1332,6 +1712,99 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-2);
 }
 
+.bs-example-lazy {
+  margin-top: 10px;
+}
+
+.bs-ex-load-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-brand-1);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-ex-load-btn:hover:not(:disabled) {
+  border-color: var(--vp-c-brand-1);
+}
+
+.bs-idle {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 6px 2px 12px;
+}
+
+.bs-idle-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bs-idle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bs-idle-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--vp-c-text-3);
+  letter-spacing: 0.04em;
+}
+
+.bs-idle-clear {
+  min-height: 32px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-3);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-idle-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bs-idle-hint {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--vp-c-text-3);
+}
+
+.bs-foot-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-foot-retry {
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .bs-card-foot {
   margin-top: 10px;
   padding-top: 8px;
@@ -1452,7 +1925,6 @@ onBeforeUnmount(() => {
   .bs-clear-btn {
     min-width: 44px;
     min-height: 44px;
-    margin-right: -8px;
   }
 
   .bs-tabs {
@@ -1490,9 +1962,12 @@ onBeforeUnmount(() => {
     padding: 6px 12px;
   }
 
-  .bs-ex-speak {
+  .bs-ex-speak,
+  .bs-ex-load-btn,
+  .bs-idle-clear,
+  .bs-foot-retry {
     min-height: 44px;
-    padding: 6px 10px;
+    padding: 6px 14px;
   }
 
   .bs-modal-foot {

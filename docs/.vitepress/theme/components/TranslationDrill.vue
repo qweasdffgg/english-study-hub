@@ -56,15 +56,28 @@ const props = withDefaults(
   }
 )
 
+const emit = defineEmits<{
+  /** 每次提交对照后触发，携带 0–100 的参考贴合度 */
+  submitted: [score: number]
+}>()
+
 const uid = useId()
 const textareaId = `td-input-${uid}`
 
 const userText = ref('')
 const submitted = ref(false)
+const showHints = ref(false)
 const layoutMode = ref<'split' | 'stack'>('split')
 const showDiffView = ref(false)
 const diffResult = ref<DiffResult | null>(null)
 const errorMsg = ref('')
+
+const scoreTone = computed<'high' | 'mid' | 'low'>(() => {
+  const s = diffResult.value?.score ?? 0
+  if (s >= 75) return 'high'
+  if (s >= 50) return 'mid'
+  return 'low'
+})
 
 const targetLang = computed<'en' | 'zh'>(() => (props.direction === 'zh-en' ? 'en' : 'zh'))
 const directionTag = computed(() => (props.direction === 'zh-en' ? '汉译英 ZH → EN' : '英译汉 EN → ZH'))
@@ -206,6 +219,7 @@ function submitCompare(): void {
   errorMsg.value = ''
   diffResult.value = compareTranslation(trimmed, props.reference, targetLang.value)
   submitted.value = true
+  emit('submitted', diffResult.value.score)
 }
 
 function revealDirectly(): void {
@@ -219,6 +233,7 @@ function revealDirectly(): void {
 function resetDrill(): void {
   userText.value = ''
   submitted.value = false
+  showHints.value = false
   diffResult.value = null
   errorMsg.value = ''
   if (draftKey.value) removeKey(draftKey.value)
@@ -247,6 +262,22 @@ onMounted(() => {
     <div class="td-source-box">
       <p class="td-label">原文段落</p>
       <p class="td-source-text" :class="{ 'is-en': direction === 'en-zh' }">{{ source }}</p>
+    </div>
+
+    <div v-if="!submitted && normalizedVocab.length" class="td-hint-wrap">
+      <button
+        type="button"
+        class="td-hint-toggle"
+        :aria-expanded="showHints"
+        @click="showHints = !showHints"
+      >
+        <span>💡 {{ showHints ? '收起关键词提示' : `卡壳了？查看关键词提示 (${normalizedVocab.length})` }}</span>
+      </button>
+      <div v-if="showHints" class="td-hint-chips">
+        <span v-for="item in normalizedVocab" :key="item.term" class="td-hint-chip">
+          {{ item.term }}
+        </span>
+      </div>
     </div>
 
     <div class="td-editor">
@@ -297,7 +328,7 @@ onMounted(() => {
     <div v-if="submitted" class="td-result">
       <div class="td-result-bar">
         <div class="td-result-metrics">
-          <span v-if="diffResult" class="td-score">
+          <span v-if="diffResult" class="td-score" :class="`is-${scoreTone}`">
             贴合度 <strong>{{ diffResult.score }}</strong> / 100
             <small>· {{ scoreComment(diffResult.score) }}</small>
           </span>
@@ -330,11 +361,10 @@ onMounted(() => {
         <article class="td-pane">
           <h4 class="td-pane-title">你的译文</h4>
           <p v-if="!userText.trim()" class="td-empty">（未输入译文）</p>
-          <p v-else-if="showDiffView && diffResult" class="td-pane-body">
-            <template v-for="(tok, idx) in diffResult.tokens" :key="idx">
-              <span v-if="tok.type === 'same'">{{ tok.text }}</span>
-              <del v-else-if="tok.type === 'del'" class="td-diff-del">{{ tok.text }}</del>
-              <ins v-else class="td-diff-add">{{ tok.text }}</ins>
+          <p v-else-if="showDiffView && diffResult" class="td-pane-body" :class="{ 'is-en': direction === 'zh-en' }">
+            <template v-for="(seg, idx) in diffResult.userSegments" :key="idx">
+              <span v-if="seg.type === 'same'">{{ seg.text }}</span>
+              <del v-else class="td-diff-del">{{ seg.text }}</del>
             </template>
           </p>
           <p v-else class="td-pane-body" :class="{ 'is-en': direction === 'zh-en' }">
@@ -346,8 +376,16 @@ onMounted(() => {
         </article>
 
         <article class="td-pane td-pane--ref">
-          <h4 class="td-pane-title">参考译文（已高亮核心词汇）</h4>
-          <p class="td-pane-body" :class="{ 'is-en': direction === 'zh-en' }">
+          <h4 class="td-pane-title">
+            {{ showDiffView ? '参考译文（绿色为漏译部分）' : '参考译文（已高亮核心词汇）' }}
+          </h4>
+          <p v-if="showDiffView && diffResult" class="td-pane-body" :class="{ 'is-en': direction === 'zh-en' }">
+            <template v-for="(seg, idx) in diffResult.refSegments" :key="idx">
+              <span v-if="seg.type === 'same'">{{ seg.text }}</span>
+              <ins v-else class="td-diff-add">{{ seg.text }}</ins>
+            </template>
+          </p>
+          <p v-else class="td-pane-body" :class="{ 'is-en': direction === 'zh-en' }">
             <template v-for="(seg, idx) in referenceSegments" :key="idx">
               <span v-if="seg.highlighted" class="en-key">{{ seg.text }}</span>
               <template v-else>{{ seg.text }}</template>
@@ -489,6 +527,39 @@ onMounted(() => {
   font-size: 16.5px !important;
 }
 
+.td-hint-wrap {
+  margin-bottom: 14px;
+}
+
+.td-hint-toggle {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--vp-c-divider);
+  background: var(--study-surface-elevated);
+  color: var(--vp-c-brand-1);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.td-hint-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.td-hint-chip {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--study-key-bg);
+  color: var(--study-key-text);
+  border: 1px solid var(--study-key-border);
+}
+
 .td-editor-bar {
   display: flex;
   align-items: center;
@@ -578,6 +649,18 @@ onMounted(() => {
   margin-top: 18px;
   padding-top: 18px;
   border-top: 1px dashed var(--vp-c-divider);
+  animation: tdFadeIn 0.2s ease-out;
+}
+
+@keyframes tdFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .td-result-bar {
@@ -597,14 +680,29 @@ onMounted(() => {
 }
 
 .td-score {
-  font-size: 14px;
-  color: var(--vp-c-text-2);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
 }
 
 .td-score strong {
-  font-size: 18px;
-  color: var(--vp-c-brand-1);
+  font-size: 17px;
   font-variant-numeric: tabular-nums;
+}
+
+.td-score.is-high {
+  background: var(--study-ok-bg);
+  color: var(--study-ok-text);
+}
+
+.td-score.is-low {
+  background: var(--study-mark-bg);
+  color: var(--study-mark-text);
 }
 
 .td-hit-badge {
@@ -829,6 +927,11 @@ onMounted(() => {
   .td-desktop-only,
   .td-shortcut-hint {
     display: none;
+  }
+
+  .td-hint-toggle {
+    min-height: 44px;
+    padding: 8px 14px;
   }
 
   .td-chip {

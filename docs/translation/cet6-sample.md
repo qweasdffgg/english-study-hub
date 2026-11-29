@@ -1,6 +1,6 @@
 ---
 title: 翻译自测示例
-description: 用 TranslationPractice 完成一道六级汉译英段落题和一道考研英译汉长难句，提交后上下对照译文并展开语法排雷。
+description: 用 TranslationDrill 完成一道六级汉译英段落题和一道考研英译汉长难句，提交后双栏对照译文并展开得分点解析。
 aside: false
 ---
 
@@ -87,7 +87,7 @@ const kaoyanReference = `远程办公之争之所以尤其具有启发性，不�
 
 # 翻译自测示例
 
-这一页是 `TranslationPractice` 组件的标准用法：一道六级汉译英段落题，一道考研英译汉长难句。先在输入框里完整写出译文，再点 **提交并对照解析**；组件会把你的译文与参考译文上下排列，并展开语法排雷与关键词块。
+这一页是 `TranslationDrill` 组件的完整教学示例：一道六级汉译英段落题，一道考研英译汉长难句。先在输入框里完整写出译文（卡壳时可点关键词提示），再按 `Ctrl / ⌘ + Enter` 或点击 **提交对照**；组件会展开左右双栏对照、高亮核心词命中情况与得分点解析。
 
 ::: info 题目说明
 下面两题按六级段落翻译、考研英语（一）英译汉的常考题材与句法密度编写，属于教学示例，不是官方原卷。引用真实真题时，请按「年份 + 题型 + 来源」标注后替换原文与译文。
@@ -95,12 +95,13 @@ const kaoyanReference = `远程办公之争之所以尤其具有启发性，不�
 
 ## 一、六级汉译英段落
 
-<TranslationPractice
+<TranslationDrill
   direction="zh-en"
   title="CET-6 · 汉译英段落"
-  :source-text="cet6Source"
-  :hints="cet6Hints"
-  :grammar-traps="cet6Traps"
+  storage-key="sample-cet6"
+  :source="cet6Source"
+  :key-vocab="cet6Hints"
+  :scoring-points="cet6Traps"
   :reference="cet6Reference"
 />
 
@@ -113,12 +114,13 @@ const kaoyanReference = `远程办公之争之所以尤其具有启发性，不�
 
 ## 二、考研英译汉长难句
 
-<TranslationPractice
+<TranslationDrill
   direction="en-zh"
   title="考研英语（一）· 英译汉长难句"
-  :source-text="kaoyanSource"
-  :hints="kaoyanHints"
-  :grammar-traps="kaoyanTraps"
+  storage-key="sample-kaoyan"
+  :source="kaoyanSource"
+  :key-vocab="kaoyanHints"
+  :scoring-points="kaoyanTraps"
   :reference="kaoyanReference"
 />
 
@@ -133,36 +135,31 @@ const kaoyanReference = `远程办公之争之所以尤其具有启发性，不�
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `direction` | `'zh-en' \| 'en-zh'` | 是 | `zh-en` 为汉译英，`en-zh` 为英译汉 |
-| `sourceText` | `string` | 是 | 原题文本；换行会保留 |
+| `direction` | `'zh-en' \| 'en-zh'` | 否 | `zh-en` 为汉译英（默认），`en-zh` 为英译汉 |
+| `source` | `string` | 是 | 原题文本；换行会保留 |
 | `reference` | `string` | 是 | 高分参考译文 |
-| `hints` | `Array<string \| { term, note }>` | 否 | 关键词块；字符串写法用「｜」分隔，如 `"pocket parks｜口袋公园"` |
-| `grammarTraps` | `Array<string \| { title, detail }>` | 否 | 语法排雷点；字符串写法用「｜」分隔 |
+| `keyVocab` | `Array<string \| { term, meaning?, note? }>` | 否 | 关键词块；字符串写法用「｜」分隔，如 `"pocket parks｜口袋公园"` |
+| `scoringPoints` | `Array<string \| { title, detail? }>` | 否 | 得分点与语法排雷；字符串写法用「｜」分隔 |
+| `sentencePatterns` | `Array<string \| { pattern, usage?, example? }>` | 否 | 高分句型结构解析 |
+| `storageKey` | `string` | 否 | 可选草稿本地存储键 |
 | `title` | `string` | 否 | 题目标题，显示在方向标签旁 |
 
-组件只在浏览器端做本地文本对比，不会上传译文，也不需要任何后端服务。
+组件只在浏览器端做本地文本对比与草稿保存，不会上传译文，也不需要任何后端服务。
 
 ## 新增一题的写法
 
-在页面顶部的 `<script setup>` 中准备原题、提示、排雷点和参考译文，然后在正文里调用组件：
+在页面顶部的 `<script setup>` 中准备原题、提示、得分点和参考译文，然后在正文里调用全局注册的 `<TranslationDrill>`：
 
 ```vue
-<TranslationPractice
+<TranslationDrill
   direction="en-zh"
   title="考研英语（一）· 英译汉"
-  :source-text="source"
-  :hints="hints"
-  :grammar-traps="traps"
+  storage-key="my-kaoyan-01"
+  :source="source"
+  :key-vocab="hints"
+  :scoring-points="traps"
   :reference="reference"
 />
-```
-
-如果是新建 Markdown 页面，记得在文件顶部相对导入组件：
-
-```vue
-<script setup>
-import TranslationPractice from '../.vitepress/theme/components/TranslationPractice.vue'
-</script>
 ```
 
 ::: tip 排版建议

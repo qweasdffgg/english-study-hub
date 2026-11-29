@@ -1,23 +1,10 @@
-import { h } from 'vue'
+import { defineAsyncComponent, h } from 'vue'
 import { withBase, type Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './custom.css'
 
 import BilingualSearch from './components/BilingualSearch.vue'
-import BiTranslate from './components/BiTranslate.vue'
-import ExamCountdown from './components/ExamCountdown.vue'
-import MediaViewer from './components/MediaViewer.vue'
 import MinimalLauncher from './components/MinimalLauncher.vue'
-import ProgressBackup from './components/ProgressBackup.vue'
-import ResourceExplorer from './components/ResourceExplorer.vue'
-import SentenceDeck from './components/SentenceDeck.vue'
-import TranslationDrill from './components/TranslationDrill.vue'
-import TranslationPractice from './components/TranslationPractice.vue'
-import VocabCard from './components/VocabCard.vue'
-import VocabTrainer from './components/VocabTrainer.vue'
-import WordFlashcards from './components/WordFlashcards.vue'
-import WordTable from './components/WordTable.vue'
-import WritingDrill from './components/WritingDrill.vue'
 
 export default {
   extends: DefaultTheme,
@@ -28,20 +15,43 @@ export default {
   },
   enhanceApp({ app }) {
     app.component('MinimalLauncher', MinimalLauncher)
-    app.component('ExamCountdown', ExamCountdown)
-    app.component('WordFlashcards', WordFlashcards)
-    app.component('WordTable', WordTable)
-    app.component('SentenceDeck', SentenceDeck)
-    app.component('TranslationPractice', TranslationPractice)
-    app.component('TranslationDrill', TranslationDrill)
-    app.component('VocabTrainer', VocabTrainer)
-    app.component('VocabCard', VocabCard)
-    app.component('MediaViewer', MediaViewer)
     app.component('BilingualSearch', BilingualSearch)
-    app.component('BiTranslate', BiTranslate)
-    app.component('ResourceExplorer', ResourceExplorer)
-    app.component('ProgressBackup', ProgressBackup)
-    app.component('WritingDrill', WritingDrill)
+    app.component(
+      'VocabCard',
+      defineAsyncComponent(() => import('./components/VocabCard.vue'))
+    )
+    app.component(
+      'TranslationDrill',
+      defineAsyncComponent(() => import('./components/TranslationDrill.vue'))
+    )
+    app.component(
+      'BiTranslate',
+      defineAsyncComponent(() => import('./components/BiTranslate.vue'))
+    )
+    app.component(
+      'WritingDrill',
+      defineAsyncComponent(() => import('./components/WritingDrill.vue'))
+    )
+    app.component(
+      'MediaViewer',
+      defineAsyncComponent(() => import('./components/MediaViewer.vue'))
+    )
+    app.component(
+      'ResourceExplorer',
+      defineAsyncComponent(() => import('./components/ResourceExplorer.vue'))
+    )
+    app.component(
+      'SentenceDeck',
+      defineAsyncComponent(() => import('./components/SentenceDeck.vue'))
+    )
+    app.component(
+      'WordTable',
+      defineAsyncComponent(() => import('./components/WordTable.vue'))
+    )
+    app.component(
+      'ProgressBackup',
+      defineAsyncComponent(() => import('./components/ProgressBackup.vue'))
+    )
 
     // 生产环境客户端注册离线 Service Worker（SSR 安全，主动触发更新以便 iOS Safari 及时切换新 SW）
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {

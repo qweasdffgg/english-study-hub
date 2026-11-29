@@ -1,6 +1,8 @@
 {
-  "generatedAt": "2026-11-29T02:38:56.071Z",
+  "generatedAt": "2026-11-29T09:01:10.757Z",
   "unitSize": 20,
+  "shardUnits": 5,
+  "shardSize": 100,
   "totalBooks": 5,
   "totalWords": 14591,
   "books": [
@@ -13,6 +15,10 @@
       "count": 1228,
       "unitSize": 20,
       "units": 62,
+      "shardUnits": 5,
+      "shardSize": 100,
+      "shards": 13,
+      "shardDir": "/vocab/shards/cet6-core",
       "path": "/vocab/cet6-core.json",
       "sizeBytes": 248527
     },
@@ -25,6 +31,10 @@
       "count": 3991,
       "unitSize": 20,
       "units": 200,
+      "shardUnits": 5,
+      "shardSize": 100,
+      "shards": 40,
+      "shardDir": "/vocab/shards/cet6-full",
       "path": "/vocab/cet6-full.json",
       "sizeBytes": 865761
     },
@@ -37,6 +47,10 @@
       "count": 1340,
       "unitSize": 20,
       "units": 67,
+      "shardUnits": 5,
+      "shardSize": 100,
+      "shards": 14,
+      "shardDir": "/vocab/shards/kaoyan-core",
       "path": "/vocab/kaoyan-core.json",
       "sizeBytes": 291531
     },
@@ -49,6 +63,10 @@
       "count": 6832,
       "unitSize": 20,
       "units": 342,
+      "shardUnits": 5,
+      "shardSize": 100,
+      "shards": 69,
+      "shardDir": "/vocab/shards/kaoyan-full",
       "path": "/vocab/kaoyan-full.json",
       "sizeBytes": 1594108
     },
@@ -61,6 +79,10 @@
       "count": 1200,
       "unitSize": 20,
       "units": 60,
+      "shardUnits": 5,
+      "shardSize": 100,
+      "shards": 12,
+      "shardDir": "/vocab/shards/exam-phrases",
       "path": "/vocab/exam-phrases.json",
       "sizeBytes": 243441
     }

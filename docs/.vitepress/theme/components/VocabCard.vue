@@ -1,8 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { withBase } from 'vitepress'
+import bundledManifest from '../data/vocab-manifest.generated.json'
 import { fetchJsonWithTimeout, resolveStaticAssetUrl } from '../utils/fetchJson'
 import { readJSON, writeJSON } from '../utils/storage'
+import {
+  fetchFullVocabBook,
+  fetchVocabShard,
+  prefetchVocabShard,
+  shardCache,
+  type VocabBookMeta,
+  type VocabCardItem,
+  type VocabManifest
+} from '../utils/vocabShards'
 import {
   applySrsReview,
   formatNextReviewLabel,
@@ -13,49 +23,20 @@ import {
   type WordStatus
 } from '../utils/srs'
 
-export interface VocabCardItem {
-  word: string
-  phonetic?: string
-  pos?: string
-  zh?: string
-  meaning?: string
-  exampleEn?: string
-  example?: string
-  exampleZh?: string
-  exampleCn?: string
-  audio?: string
-  audioUs?: string
-  audioUk?: string
-  tags?: string[]
-}
-
-interface VocabBookMeta {
-  id: string
-  name: string
-  shortName?: string
-  category: string
-  description?: string
-  count: number
-  unitSize?: number
-  units: number
-  path: string
-}
-
-interface VocabManifest {
-  unitSize?: number
-  books: VocabBookMeta[]
-}
+export type { VocabCardItem }
 
 type StudyMode = 'flashcard' | 'dictation'
 type Accent = 'en-US' | 'en-GB'
 type FilterMode = 'unit' | 'due' | 'review'
 
 const UNIT_SIZE = 20
+const DEFAULT_SHARD_UNITS = 5
 const MAX_SPECIAL_SESSION = 50
+const MAX_TARGETED_SHARDS = 5
 const LAST_BOOK_KEY = 'english-study-hub:vocab-last-book'
-
-/** 按需加载的内存缓存，切回已打开过的词书无需重复网络请求 */
-const bookCache = new Map<string, VocabCardItem[]>()
+const AUTO_SPEAK_KEY = 'english-study-hub:vocab-auto-speak'
+const MIGRATED_TRAINER_KEY = 'english-study-hub:migrated-trainer-v1'
+const LEGACY_NOTEBOOK_KEY = 'english-studio:vocab-trainer:notebook'
 
 const props = withDefaults(
   defineProps<{
@@ -89,14 +70,16 @@ const mounted = ref(false)
 const loading = ref(false)
 const loadError = ref('')
 
-const manifestBooks = ref<VocabBookMeta[]>([])
+const manifestBooks = ref<VocabBookMeta[]>((bundledManifest.books ?? []) as VocabBookMeta[])
 const activeBookId = ref(props.defaultBook)
 /** 使用 shallowRef 避免对数千词条做深度响应式代理，保持 iPhone Safari 顺畅 */
-const loadedBookItems = shallowRef<VocabCardItem[]>([])
+const loadedFullItems = shallowRef<VocabCardItem[]>([])
+const loadedBookShards = shallowRef<Map<number, VocabCardItem[]>>(new Map())
 const activeUnit = ref(1)
 
 const mode = ref<StudyMode>('flashcard')
 const accent = ref<Accent>(props.defaultAccent)
+const autoSpeak = ref(false)
 const filterMode = ref<FilterMode>('unit')
 const flipped = ref(false)
 const currentIndex = ref(0)
@@ -116,6 +99,7 @@ const toast = ref('')
 
 let activeAudio: HTMLAudioElement | null = null
 let toastTimer: ReturnType<typeof setTimeout> | undefined
+let prefetchTimer: ReturnType<typeof setTimeout> | undefined
 let activeFetchController: AbortController | null = null
 let fetchSeq = 0
 const FETCH_TIMEOUT_MS = 10_000
@@ -123,6 +107,9 @@ const FETCH_TIMEOUT_MS = 10_000
 const activeBookMeta = computed<VocabBookMeta | null>(
   () => manifestBooks.value.find((b) => b.id === activeBookId.value) ?? manifestBooks.value[0] ?? null
 )
+
+const activeUnitSize = computed(() => activeBookMeta.value?.unitSize || UNIT_SIZE)
+const activeShardUnits = computed(() => activeBookMeta.value?.shardUnits || DEFAULT_SHARD_UNITS)
 
 const resolvedStorageKey = computed(() => {
   if (props.storageKey) return `english-study-hub:vocab-card:${props.storageKey}`
@@ -133,18 +120,37 @@ const resolvedStorageKey = computed(() => {
 
 const allEntries = computed<VocabCardItem[]>(() => {
   if (isInlineMode.value) return props.items ?? []
-  return loadedBookItems.value
+  return loadedFullItems.value
 })
 
-const totalUnits = computed(() => Math.max(1, Math.ceil(allEntries.value.length / UNIT_SIZE)))
+/** 已加载词条的按词键索引（来自全书或当前已缓存分片），供生词本/到期检索 */
+const indexedLoadedPool = computed<VocabCardItem[]>(() => {
+  if (allEntries.value.length > 0) return allEntries.value
+  const merged: VocabCardItem[] = []
+  const sortedKeys = Array.from(loadedBookShards.value.keys()).sort((a, b) => a - b)
+  for (const k of sortedKeys) {
+    const chunk = loadedBookShards.value.get(k)
+    if (chunk) merged.push(...chunk)
+  }
+  return merged
+})
+
+const totalEntriesCount = computed(() => {
+  if (isInlineMode.value) return props.items?.length ?? 0
+  if (isMultiBookMode.value && activeBookMeta.value) return activeBookMeta.value.count
+  return allEntries.value.length
+})
+
+const totalUnits = computed(() => Math.max(1, Math.ceil(totalEntriesCount.value / activeUnitSize.value)))
 
 const unitOptions = computed(() => {
-  const total = allEntries.value.length
+  const total = totalEntriesCount.value
   const units = totalUnits.value
+  const uSize = activeUnitSize.value
   const list: Array<{ unit: number; label: string }> = []
   for (let u = 1; u <= units; u += 1) {
-    const start = (u - 1) * UNIT_SIZE + 1
-    const end = Math.min(total, u * UNIT_SIZE)
+    const start = (u - 1) * uSize + 1
+    const end = Math.min(total, u * uSize)
     list.push({ unit: u, label: `Unit ${u}（${start}–${end}）` })
   }
   return list
@@ -154,9 +160,20 @@ function wordKey(item: VocabCardItem): string {
   return item.word.trim().toLowerCase()
 }
 
+function stripLeadingPos(text: string, pos?: string): string {
+  const cleanPos = (pos ?? '').trim()
+  const cleanText = text.trim()
+  if (!cleanPos || !cleanText) return cleanText
+  if (cleanText.startsWith(`${cleanPos} `) || (cleanPos.endsWith('.') && cleanText.startsWith(cleanPos))) {
+    const rest = cleanText.slice(cleanPos.length).trim()
+    if (rest) return rest
+  }
+  return cleanText
+}
+
 function getMeaning(item: VocabCardItem | null): string {
   if (!item) return ''
-  return item.zh || item.meaning || ''
+  return stripLeadingPos(item.zh || item.meaning || '', item.pos)
 }
 
 function getExampleEn(item: VocabCardItem | null): string {
@@ -169,15 +186,30 @@ function getExampleZh(item: VocabCardItem | null): string {
   return item.exampleZh || item.exampleCn || ''
 }
 
+function getRecordByKey(key: string): SrsWordRecord | null {
+  return normalizeWordRecord(statusMap.value[key])
+}
+
 function getRecord(item: VocabCardItem): SrsWordRecord | null {
-  return normalizeWordRecord(statusMap.value[wordKey(item)])
+  return getRecordByKey(wordKey(item))
 }
 
 function getStatus(item: VocabCardItem): WordStatus | null {
   return getRecord(item)?.status ?? null
 }
 
+/**
+ * 统计口径：多词书模式直接统计 localStorage 记录（无需拉取 1.6MB 全量词书），
+ * 单书 / 内联模式则与当前词条集合取交集。
+ */
 const bookMasteredCount = computed(() => {
+  if (isMultiBookMode.value) {
+    let count = 0
+    for (const raw of Object.values(statusMap.value)) {
+      if (normalizeWordRecord(raw)?.status === 'mastered') count += 1
+    }
+    return count
+  }
   let count = 0
   for (const item of allEntries.value) {
     if (getStatus(item) === 'mastered') count += 1
@@ -186,6 +218,13 @@ const bookMasteredCount = computed(() => {
 })
 
 const bookReviewCount = computed(() => {
+  if (isMultiBookMode.value) {
+    let count = 0
+    for (const raw of Object.values(statusMap.value)) {
+      if (normalizeWordRecord(raw)?.status === 'review') count += 1
+    }
+    return count
+  }
   let count = 0
   for (const item of allEntries.value) {
     if (getStatus(item) === 'review') count += 1
@@ -195,6 +234,13 @@ const bookReviewCount = computed(() => {
 
 const bookDueCount = computed(() => {
   if (!mounted.value) return 0
+  if (isMultiBookMode.value) {
+    let count = 0
+    for (const raw of Object.values(statusMap.value)) {
+      if (isRecordDue(normalizeWordRecord(raw), nowTs.value)) count += 1
+    }
+    return count
+  }
   let count = 0
   for (const item of allEntries.value) {
     if (isRecordDue(getRecord(item), nowTs.value)) count += 1
@@ -202,18 +248,32 @@ const bookDueCount = computed(() => {
   return count
 })
 
+const currentShardIndex = computed(() =>
+  Math.floor((Math.max(1, activeUnit.value) - 1) / activeShardUnits.value)
+)
+
 const unitSlice = computed<VocabCardItem[]>(() => {
-  if (allEntries.value.length <= UNIT_SIZE) return allEntries.value
-  const start = (activeUnit.value - 1) * UNIT_SIZE
-  return allEntries.value.slice(start, start + UNIT_SIZE)
+  const uSize = activeUnitSize.value
+  if (allEntries.value.length > 0) {
+    if (allEntries.value.length <= uSize) return allEntries.value
+    const start = (activeUnit.value - 1) * uSize
+    return allEntries.value.slice(start, start + uSize)
+  }
+  const shardItems = loadedBookShards.value.get(currentShardIndex.value) ?? []
+  if (!shardItems.length) return []
+  const localUnit = (Math.max(1, activeUnit.value) - 1) % activeShardUnits.value
+  const start = localUnit * uSize
+  return shardItems.slice(start, start + uSize)
 })
 
 const deck = computed<VocabCardItem[]>(() => {
   let list: VocabCardItem[]
   if (filterMode.value === 'review') {
-    list = allEntries.value.filter((item) => getStatus(item) === 'review').slice(0, MAX_SPECIAL_SESSION)
+    list = indexedLoadedPool.value
+      .filter((item) => getStatus(item) === 'review')
+      .slice(0, MAX_SPECIAL_SESSION)
   } else if (filterMode.value === 'due') {
-    list = allEntries.value
+    list = indexedLoadedPool.value
       .filter((item) => isRecordDue(getRecord(item), nowTs.value))
       .slice(0, MAX_SPECIAL_SESSION)
   } else {
@@ -281,7 +341,7 @@ function showToast(message: string): void {
   if (toastTimer) clearTimeout(toastTimer)
   toastTimer = setTimeout(() => {
     toast.value = ''
-  }, 2000)
+  }, 2200)
 }
 
 function persistStatus(): void {
@@ -295,20 +355,26 @@ function resetCardInteraction(): void {
   spellPassed.value = false
 }
 
+function maybeAutoSpeak(): void {
+  if (!autoSpeak.value || !current.value) return
+  nextTick(() => playPronunciation())
+}
+
 function setWordStatus(status: WordStatus): void {
   if (!current.value) return
   const now = Date.now()
   nowTs.value = now
   const key = wordKey(current.value)
   const prev = normalizeWordRecord(statusMap.value[key])
-  const { record, intervalDays } = applySrsReview(prev, status === 'mastered', now)
+  const unitForWord = filterMode.value === 'unit' ? activeUnit.value : undefined
+  const { record, intervalDays } = applySrsReview(prev, status === 'mastered', now, unitForWord)
 
   statusMap.value = { ...statusMap.value, [key]: record }
   persistStatus()
   showToast(
     status === 'mastered'
       ? `已掌握 · ${intervalDays} 天后复习`
-      : `已加入生词本`
+      : '已加入生词本'
   )
 
   if ((filterMode.value === 'review' || filterMode.value === 'due') && status === 'mastered') {
@@ -316,6 +382,7 @@ function setWordStatus(status: WordStatus): void {
       currentIndex.value = Math.max(0, deck.value.length - 1)
     }
     resetCardInteraction()
+    maybeAutoSpeak()
   } else {
     go(1)
   }
@@ -329,6 +396,7 @@ function go(step: number): void {
   if (mode.value === 'dictation') {
     nextTick(() => spellInputRef.value?.focus())
   }
+  maybeAutoSpeak()
 }
 
 function switchMode(next: StudyMode): void {
@@ -340,13 +408,17 @@ function switchMode(next: StudyMode): void {
   }
 }
 
-function setFilter(next: FilterMode): void {
+async function setFilter(next: FilterMode): Promise<void> {
   filterMode.value = next
   currentIndex.value = 0
   resetCardInteraction()
+  if (next === 'review' || next === 'due') {
+    const keys = collectStatusKeys(next)
+    await ensureTargetWordsLoaded(keys)
+  }
 }
 
-function changeUnit(unit: number): void {
+async function changeUnit(unit: number): Promise<void> {
   const clamped = Math.max(1, Math.min(totalUnits.value, unit))
   activeUnit.value = clamped
   filterMode.value = 'unit'
@@ -355,7 +427,12 @@ function changeUnit(unit: number): void {
   resetCardInteraction()
   if (isMultiBookMode.value) {
     writeJSON(`english-study-hub:vocab-last-unit:${activeBookId.value}`, clamped)
+    if (activeBookMeta.value && loadedFullItems.value.length === 0) {
+      const targetShard = Math.floor((clamped - 1) / activeShardUnits.value)
+      await loadShardForBook(activeBookMeta.value, targetShard)
+    }
   }
+  maybeAutoSpeak()
 }
 
 function shuffleDeck(): void {
@@ -363,6 +440,17 @@ function shuffleDeck(): void {
   currentIndex.value = 0
   resetCardInteraction()
   showToast('已乱序当前单元')
+}
+
+function toggleAutoSpeak(): void {
+  autoSpeak.value = !autoSpeak.value
+  writeJSON(AUTO_SPEAK_KEY, autoSpeak.value)
+  showToast(autoSpeak.value ? '已开启自动朗读' : '已关闭自动朗读')
+  if (autoSpeak.value) {
+    playPronunciation()
+  } else {
+    stopAudio()
+  }
 }
 
 function checkDictation(): void {
@@ -384,7 +472,8 @@ function checkDictation(): void {
   spellSubmitted.value = true
   const ok = typed === normalizedAnswer.value
   spellPassed.value = ok
-  const { record } = applySrsReview(prev, ok, now)
+  const unitForWord = filterMode.value === 'unit' ? activeUnit.value : undefined
+  const { record } = applySrsReview(prev, ok, now, unitForWord)
   statusMap.value = { ...statusMap.value, [key]: record }
   persistStatus()
 }
@@ -461,15 +550,36 @@ function playPronunciation(textOverride?: string): void {
   speakWithTTS(current.value.word)
 }
 
-async function loadBookFromPath(path: string, forceReload = false): Promise<void> {
+function scheduleNextShardPrefetch(book: VocabBookMeta, shardIdx: number): void {
+  if (prefetchTimer) {
+    clearTimeout(prefetchTimer)
+    prefetchTimer = undefined
+  }
+  if (!book.shardDir || !book.shards || shardIdx + 1 >= book.shards) return
+  prefetchTimer = setTimeout(() => {
+    prefetchVocabShard(book.id, shardIdx + 1, book.shardDir!)
+  }, 1200)
+}
+
+async function loadShardForBook(
+  book: VocabBookMeta,
+  shardIdx: number,
+  forceReload = false
+): Promise<void> {
+  if (!book.shardDir) {
+    await loadFullBookFromPath(book.path, forceReload)
+    return
+  }
+
   loadError.value = ''
-  const normalizedPath = resolveStaticAssetUrl(path)
+  const cacheKey = `${book.id}:${shardIdx}`
   if (!forceReload) {
-    const cached = bookCache.get(normalizedPath)
+    const cached = shardCache.get(cacheKey)
     if (cached) {
-      loadedBookItems.value = cached
-      currentIndex.value = 0
-      resetCardInteraction()
+      const nextMap = new Map(loadedBookShards.value)
+      nextMap.set(shardIdx, cached)
+      loadedBookShards.value = nextMap
+      scheduleNextShardPrefetch(book, shardIdx)
       return
     }
   }
@@ -484,28 +594,20 @@ async function loadBookFromPath(path: string, forceReload = false): Promise<void
 
   loading.value = true
   try {
-    const { data, url } = await fetchJsonWithTimeout<unknown>(normalizedPath, {
-      timeoutMs: FETCH_TIMEOUT_MS,
+    const valid = await fetchVocabShard(book.id, shardIdx, book.shardDir, {
       signal: controller?.signal,
-      bustCache: forceReload
+      forceReload
     })
     if (currentSeq !== fetchSeq) return
-    if (!Array.isArray(data)) throw new Error(`词库 JSON 格式无效（路径：${url}）`)
-    const valid = data.filter(
-      (entry): entry is VocabCardItem =>
-        Boolean(entry && typeof entry === 'object' && 'word' in entry && ('zh' in entry || 'meaning' in entry))
-    )
-    if (!valid.length) throw new Error(`词书内容为空（路径：${url}）`)
-    bookCache.set(normalizedPath, valid)
-    loadedBookItems.value = valid
-    currentIndex.value = 0
-    resetCardInteraction()
+    const nextMap = new Map(loadedBookShards.value)
+    nextMap.set(shardIdx, valid)
+    loadedBookShards.value = nextMap
+    scheduleNextShardPrefetch(book, shardIdx)
   } catch (err) {
     if (currentSeq !== fetchSeq) return
     if (err instanceof Error && err.name === 'AbortError') return
     loadError.value =
-      err instanceof Error ? err.message : `无法加载词书 ${normalizedPath}（网络异常）`
-    loadedBookItems.value = []
+      err instanceof Error ? err.message : `无法加载词书分片 ${book.shardDir}/${shardIdx}.json（网络异常）`
   } finally {
     if (currentSeq === fetchSeq) {
       loading.value = false
@@ -516,29 +618,217 @@ async function loadBookFromPath(path: string, forceReload = false): Promise<void
   }
 }
 
+async function loadFullBookFromPath(path: string, forceReload = false): Promise<void> {
+  loadError.value = ''
+  if (activeFetchController) {
+    activeFetchController.abort()
+    activeFetchController = null
+  }
+  const currentSeq = ++fetchSeq
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+  activeFetchController = controller
+
+  loading.value = true
+  try {
+    const valid = await fetchFullVocabBook(path, {
+      signal: controller?.signal,
+      forceReload
+    })
+    if (currentSeq !== fetchSeq) return
+    loadedFullItems.value = valid
+    currentIndex.value = 0
+    resetCardInteraction()
+  } catch (err) {
+    if (currentSeq !== fetchSeq) return
+    if (err instanceof Error && err.name === 'AbortError') return
+    loadError.value =
+      err instanceof Error ? err.message : `无法加载词书 ${resolveStaticAssetUrl(path)}（网络异常）`
+    loadedFullItems.value = []
+  } finally {
+    if (currentSeq === fetchSeq) {
+      loading.value = false
+      if (activeFetchController === controller) {
+        activeFetchController = null
+      }
+    }
+  }
+}
+
+function collectStatusKeys(kind: 'review' | 'due'): string[] {
+  const keys: string[] = []
+  for (const [k, raw] of Object.entries(statusMap.value)) {
+    const rec = normalizeWordRecord(raw)
+    if (!rec) continue
+    if (kind === 'review' && rec.status === 'review') keys.push(k)
+    else if (kind === 'due' && isRecordDue(rec, nowTs.value)) keys.push(k)
+  }
+  return keys
+}
+
+async function ensureTargetWordsLoaded(targetKeys: string[]): Promise<void> {
+  if (!isMultiBookMode.value || !activeBookMeta.value) return
+  if (loadedFullItems.value.length > 0) return
+  if (!targetKeys.length) return
+
+  const book = activeBookMeta.value
+  const loadedSet = new Set(indexedLoadedPool.value.map(wordKey))
+  const missingKeys = targetKeys.filter((k) => !loadedSet.has(k))
+  if (!missingKeys.length) return
+
+  if (book.shardDir) {
+    const sUnits = book.shardUnits || DEFAULT_SHARD_UNITS
+    const shardSet = new Set<number>()
+    let hasUnknownUnit = false
+
+    for (const key of missingKeys) {
+      const rec = getRecordByKey(key)
+      if (!rec?.unit) {
+        hasUnknownUnit = true
+        break
+      }
+      shardSet.add(Math.floor((rec.unit - 1) / sUnits))
+    }
+
+    if (!hasUnknownUnit && shardSet.size > 0 && shardSet.size <= MAX_TARGETED_SHARDS) {
+      const neededShards = Array.from(shardSet).filter((s) => !loadedBookShards.value.has(s))
+      if (!neededShards.length) return
+
+      if (activeFetchController) {
+        activeFetchController.abort()
+        activeFetchController = null
+      }
+      const currentSeq = ++fetchSeq
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+      activeFetchController = controller
+      loading.value = true
+      loadError.value = ''
+
+      try {
+        const results = await Promise.all(
+          neededShards.map(async (s) => ({
+            shardIdx: s,
+            items: await fetchVocabShard(book.id, s, book.shardDir!, { signal: controller?.signal })
+          }))
+        )
+        if (currentSeq !== fetchSeq) return
+        const nextMap = new Map(loadedBookShards.value)
+        for (const res of results) {
+          nextMap.set(res.shardIdx, res.items)
+        }
+        loadedBookShards.value = nextMap
+        return
+      } catch (err) {
+        if (currentSeq !== fetchSeq) return
+        if (err instanceof Error && err.name === 'AbortError') return
+        loadError.value = err instanceof Error ? err.message : '加载复习分片失败，请重试。'
+        return
+      } finally {
+        if (currentSeq === fetchSeq) {
+          loading.value = false
+          if (activeFetchController === controller) {
+            activeFetchController = null
+          }
+        }
+      }
+    }
+  }
+
+  await loadFullBookFromPath(book.path, false)
+}
+
+function focusWordInDeck(targetWord?: string): void {
+  if (!targetWord || !deck.value.length) return
+  const needle = targetWord.trim().toLowerCase()
+  if (!needle) return
+  const idx = deck.value.findIndex((item) => wordKey(item) === needle)
+  if (idx >= 0) {
+    currentIndex.value = idx
+    resetCardInteraction()
+  }
+}
+
 async function selectBook(
   bookId: string,
   preferredUnit?: number,
-  forceReload = false
+  forceReload = false,
+  targetWord?: string
 ): Promise<void> {
   const target = manifestBooks.value.find((b) => b.id === bookId) ?? manifestBooks.value[0]
   if (!target) return
   stopAudio()
+  if (prefetchTimer) {
+    clearTimeout(prefetchTimer)
+    prefetchTimer = undefined
+  }
   activeBookId.value = target.id
   writeJSON(LAST_BOOK_KEY, target.id)
   statusMap.value = readJSON<Record<string, StoredWordValue>>(
     `english-study-hub:vocab-card:${target.id}`,
     {}
   )
-  await loadBookFromPath(target.path, forceReload)
 
-  const savedUnit = readJSON<number>(`english-study-hub:vocab-last-unit:${target.id}`, 1)
-  const nextUnit = preferredUnit ?? savedUnit
-  activeUnit.value = Math.max(1, Math.min(totalUnits.value, nextUnit || 1))
+  loadedFullItems.value = []
+  loadedBookShards.value = new Map()
   shuffleSeed.value = 0
+
+  const maxUnits = Math.max(1, Math.ceil(target.count / (target.unitSize || UNIT_SIZE)))
+  const savedUnit = readJSON<number>(`english-study-hub:vocab-last-unit:${target.id}`, 1)
+  const resolvedUnit = Math.max(1, Math.min(maxUnits, (preferredUnit ?? savedUnit) || 1))
+  activeUnit.value = resolvedUnit
+  currentIndex.value = 0
+  resetCardInteraction()
+
+  const neededSpecialKeys =
+    filterMode.value === 'due' || filterMode.value === 'review'
+      ? collectStatusKeys(filterMode.value)
+      : []
+
+  if (target.shardDir) {
+    if (filterMode.value === 'unit' || neededSpecialKeys.length === 0) {
+      const sUnits = target.shardUnits || DEFAULT_SHARD_UNITS
+      const shardIdx = Math.floor((resolvedUnit - 1) / sUnits)
+      await loadShardForBook(target, shardIdx, forceReload)
+    } else {
+      await ensureTargetWordsLoaded(neededSpecialKeys)
+    }
+  } else {
+    await loadFullBookFromPath(target.path, forceReload)
+  }
+
+  if (targetWord) {
+    focusWordInDeck(targetWord)
+  }
+}
+
+async function initFromQueryAndSaved(forceReload = false): Promise<void> {
+  const params = new URLSearchParams(window.location.search)
+  const queryBook = params.get('book')
+  const queryUnit = Number(params.get('unit') || '0')
+  const queryFilter = params.get('filter')
+  const queryWord = params.get('word') || ''
+
+  if (queryFilter === 'due') filterMode.value = 'due'
+  else if (queryFilter === 'review') filterMode.value = 'review'
+
+  const savedBook = readJSON<string>(LAST_BOOK_KEY, props.defaultBook)
+  const initialBook =
+    (queryBook && manifestBooks.value.some((b) => b.id === queryBook) ? queryBook : null) ||
+    (manifestBooks.value.some((b) => b.id === savedBook) ? savedBook : manifestBooks.value[0]!.id)
+
+  await selectBook(
+    initialBook,
+    queryUnit > 0 ? queryUnit : undefined,
+    forceReload,
+    queryWord || undefined
+  )
 }
 
 async function loadManifestAndInit(forceReload = false): Promise<void> {
+  if (!forceReload && manifestBooks.value.length > 0) {
+    await initFromQueryAndSaved(false)
+    return
+  }
+
   if (activeFetchController) {
     activeFetchController.abort()
     activeFetchController = null
@@ -562,19 +852,7 @@ async function loadManifestAndInit(forceReload = false): Promise<void> {
       return
     }
 
-    const params = new URLSearchParams(window.location.search)
-    const queryBook = params.get('book')
-    const queryUnit = Number(params.get('unit') || '0')
-    const queryFilter = params.get('filter')
-
-    const savedBook = readJSON<string>(LAST_BOOK_KEY, props.defaultBook)
-    const initialBook =
-      (queryBook && manifestBooks.value.some((b) => b.id === queryBook) ? queryBook : null) ||
-      (manifestBooks.value.some((b) => b.id === savedBook) ? savedBook : manifestBooks.value[0]!.id)
-
-    await selectBook(initialBook, queryUnit > 0 ? queryUnit : undefined, forceReload)
-    if (queryFilter === 'due') filterMode.value = 'due'
-    else if (queryFilter === 'review') filterMode.value = 'review'
+    await initFromQueryAndSaved(forceReload)
   } catch (err) {
     if (currentSeq !== fetchSeq) return
     if (err instanceof Error && err.name === 'AbortError') return
@@ -598,7 +876,144 @@ function retryLoad(): void {
       void loadManifestAndInit(true)
     }
   } else if (props.src) {
-    void loadBookFromPath(props.src, true)
+    void loadFullBookFromPath(props.src, true)
+  }
+}
+
+function migrateLegacyTrainerNotebook(): void {
+  if (typeof window === 'undefined') return
+  if (readJSON<boolean>(MIGRATED_TRAINER_KEY, false)) return
+
+  const legacy = readJSON<string[]>(LEGACY_NOTEBOOK_KEY, [])
+  if (Array.isArray(legacy) && legacy.length > 0) {
+    const now = Date.now()
+    const buckets: Record<string, string[]> = {
+      'cet6-core': [],
+      'kaoyan-core': []
+    }
+    for (const rawKey of legacy) {
+      if (typeof rawKey !== 'string') continue
+      const colonIdx = rawKey.indexOf(':')
+      if (colonIdx <= 0) continue
+      const bank = rawKey.slice(0, colonIdx).trim()
+      const word = rawKey.slice(colonIdx + 1).trim().toLowerCase()
+      if (!word) continue
+      const bookId = bank === 'kaoyan' ? 'kaoyan-core' : 'cet6-core'
+      buckets[bookId]!.push(word)
+    }
+    for (const [bookId, wordsList] of Object.entries(buckets)) {
+      if (!wordsList.length) continue
+      const key = `english-study-hub:vocab-card:${bookId}`
+      const map = readJSON<Record<string, StoredWordValue>>(key, {})
+      let changed = false
+      for (const w of wordsList) {
+        if (!map[w]) {
+          map[w] = { status: 'review', stage: 0, nextReviewAt: now, reviews: 1, updatedAt: now }
+          changed = true
+        }
+      }
+      if (changed) writeJSON(key, map)
+    }
+  }
+  writeJSON(MIGRATED_TRAINER_KEY, true)
+}
+
+function downloadTextFile(filename: string, content: string, mime: string): void {
+  if (typeof document === 'undefined') return
+  const blob = new Blob([content], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function dateStamp(): string {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+async function collectReviewItemsForExport(): Promise<VocabCardItem[]> {
+  const keys = collectStatusKeys('review')
+  if (!keys.length) return []
+  await ensureTargetWordsLoaded(keys)
+  const keySet = new Set(keys)
+  const found: VocabCardItem[] = []
+  const seen = new Set<string>()
+  for (const item of indexedLoadedPool.value) {
+    const k = wordKey(item)
+    if (keySet.has(k) && !seen.has(k)) {
+      seen.add(k)
+      found.push(item)
+    }
+  }
+  for (const k of keys) {
+    if (!seen.has(k)) {
+      found.push({ word: k, zh: '（待补充释义）' })
+    }
+  }
+  return found
+}
+
+async function exportReviewMarkdown(): Promise<void> {
+  const items = await collectReviewItemsForExport()
+  if (!items.length) return
+  const bookTitle = activeBookMeta.value?.name || props.title || '生词本'
+  const cell = (v: string) => (v || '—').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+  const lines = [
+    `# ${bookTitle} · 生词本（${dateStamp()}）`,
+    '',
+    `共 ${items.length} 词`,
+    '',
+    '| 单词 | 音标 | 词性 | 释义 | 例句 |',
+    '| --- | --- | --- | --- | --- |',
+    ...items.map(
+      (it) =>
+        `| **${cell(it.word)}** | ${cell(it.phonetic || '')} | ${cell(it.pos || '')} | ${cell(getMeaning(it))} | ${cell(getExampleEn(it))} |`
+    )
+  ]
+  downloadTextFile(
+    `vocab-notebook-${activeBookId.value || 'export'}-${dateStamp()}.md`,
+    lines.join('\n') + '\n',
+    'text/markdown;charset=utf-8'
+  )
+  showToast(`已导出 ${items.length} 条生词（Markdown）`)
+}
+
+async function exportReviewAnkiTxt(): Promise<void> {
+  const items = await collectReviewItemsForExport()
+  if (!items.length) return
+  const clean = (v: string) => (v || '').replace(/\t/g, ' ').replace(/\r?\n/g, ' ').trim()
+  const lines = items.map((it) =>
+    [
+      clean(it.word),
+      clean(it.phonetic || ''),
+      clean(it.pos || ''),
+      clean(getMeaning(it)),
+      clean(getExampleEn(it))
+    ].join('\t')
+  )
+  downloadTextFile(
+    `vocab-anki-${activeBookId.value || 'export'}-${dateStamp()}.txt`,
+    lines.join('\n') + '\n',
+    'text/plain;charset=utf-8'
+  )
+  showToast(`已导出 ${items.length} 条生词（Anki TXT）`)
+}
+
+function onVocabJump(event: Event): void {
+  const custom = event as CustomEvent<{ book?: string; unit?: number; word?: string }>
+  const detail = custom.detail
+  if (!detail || !isMultiBookMode.value) return
+  if (detail.book && manifestBooks.value.some((b) => b.id === detail.book)) {
+    filterMode.value = 'unit'
+    void selectBook(detail.book, detail.unit && detail.unit > 0 ? detail.unit : undefined, false, detail.word)
+  } else if (detail.word) {
+    focusWordInDeck(detail.word)
   }
 }
 
@@ -623,7 +1038,7 @@ watch(
   (nextSrc) => {
     if (mounted.value && nextSrc) {
       statusMap.value = readJSON<Record<string, StoredWordValue>>(resolvedStorageKey.value, {})
-      loadBookFromPath(nextSrc)
+      loadFullBookFromPath(nextSrc)
     }
   }
 )
@@ -641,6 +1056,8 @@ onMounted(() => {
   mounted.value = true
   nowTs.value = Date.now()
   speechSupported.value = 'speechSynthesis' in window
+  autoSpeak.value = readJSON<boolean>(AUTO_SPEAK_KEY, false)
+  migrateLegacyTrainerNotebook()
 
   if (isMultiBookMode.value) {
     loadManifestAndInit()
@@ -649,15 +1066,17 @@ onMounted(() => {
     const params = new URLSearchParams(window.location.search)
     if (params.get('filter') === 'due') filterMode.value = 'due'
     else if (params.get('filter') === 'review') filterMode.value = 'review'
-    if (props.src) loadBookFromPath(props.src)
+    if (props.src) loadFullBookFromPath(props.src)
   }
 
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('esh:vocab-jump', onVocabJump)
 })
 
 onBeforeUnmount(() => {
   stopAudio()
   if (toastTimer) clearTimeout(toastTimer)
+  if (prefetchTimer) clearTimeout(prefetchTimer)
   if (activeFetchController) {
     activeFetchController.abort()
     activeFetchController = null
@@ -665,13 +1084,14 @@ onBeforeUnmount(() => {
   loading.value = false
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', onKeydown)
+    window.removeEventListener('esh:vocab-jump', onVocabJump)
   }
 })
 </script>
 
 <template>
   <section class="vc-root" :aria-label="title || activeBookMeta?.name || '背单词'">
-    <!-- 顶部极简控制区：词书选择器 + 20 词单元选择器 -->
+    <!-- 顶部控制区：词书选择器 + 20 词单元选择器 -->
     <div v-if="isMultiBookMode || totalUnits > 1" class="vc-selectors">
       <label v-if="isMultiBookMode && manifestBooks.length" class="vc-select-field">
         <span class="vc-select-label">词书</span>
@@ -719,7 +1139,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- 极简模式与筛选栏 -->
+    <!-- 模式与筛选工具栏 -->
     <div class="vc-toolbar">
       <div class="vc-segmented" role="tablist" aria-label="练习模式">
         <button
@@ -749,7 +1169,7 @@ onBeforeUnmount(() => {
           :class="{ 'is-active': filterMode === 'unit' }"
           @click="setFilter('unit')"
         >
-          本单元 ({{ unitSlice.length }})
+          本单元 ({{ unitSlice.length || Math.min(activeUnitSize, Math.max(0, totalEntriesCount - (activeUnit - 1) * activeUnitSize)) }})
         </button>
         <button
           type="button"
@@ -770,6 +1190,15 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="vc-pill-btn"
+          :class="{ 'is-active': autoSpeak }"
+          :aria-pressed="autoSpeak"
+          @click="toggleAutoSpeak"
+        >
+          {{ autoSpeak ? '自动朗读 开' : '自动朗读' }}
+        </button>
+        <button
+          type="button"
+          class="vc-pill-btn"
           @click="accent = accent === 'en-US' ? 'en-GB' : 'en-US'"
         >
           {{ accent === 'en-US' ? '美音' : '英音' }}
@@ -778,7 +1207,17 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-if="loading" class="vc-state">正在按需加载词书…（超时 10 秒自动中止）</div>
+    <div v-if="loading" class="vc-card vc-skeleton" aria-busy="true" aria-label="正在加载分片词库">
+      <div class="vc-skel-top">
+        <span class="vc-skel-pill" />
+        <span class="vc-skel-pill vc-skel-pill--sm" />
+      </div>
+      <div class="vc-skel-stage">
+        <span class="vc-skel-word" />
+        <span class="vc-skel-phonetic" />
+        <span class="vc-skel-tip">正在按需加载 100 词超轻分片…</span>
+      </div>
+    </div>
     <div v-else-if="loadError" class="vc-state vc-state--err" role="alert">
       <p>{{ loadError }}</p>
       <button type="button" class="vc-btn vc-btn--primary" @click="retryLoad">
@@ -802,12 +1241,16 @@ onBeforeUnmount(() => {
           {{ currentIndex + 1 }} / {{ deck.length }}
           <span class="vc-meta-sep">·</span>
           本组已掌握 {{ unitMasteredCount }}
-          <template v-if="allEntries.length > UNIT_SIZE">
+          <template v-if="totalEntriesCount > activeUnitSize">
             <span class="vc-meta-sep">·</span>
-            全书已掌握 {{ bookMasteredCount }}/{{ allEntries.length }}
+            全书已掌握 {{ bookMasteredCount }}/{{ totalEntriesCount }}
           </template>
         </span>
-        <span v-if="currentSrsLabel" class="vc-srs-tag" :class="currentStatus === 'mastered' && !isRecordDue(currentRecord, nowTs) ? 'is-ok' : 'is-warn'">
+        <span
+          v-if="currentSrsLabel"
+          class="vc-srs-tag"
+          :class="currentStatus === 'mastered' && !isRecordDue(currentRecord, nowTs) ? 'is-ok' : 'is-warn'"
+        >
           {{ currentSrsLabel }}
         </span>
       </div>
@@ -929,6 +1372,18 @@ onBeforeUnmount(() => {
         </div>
       </footer>
 
+      <div v-if="bookReviewCount > 0" class="vc-export-bar">
+        <span class="vc-export-label">生词本导出（{{ bookReviewCount }} 词）</span>
+        <div class="vc-export-btns">
+          <button type="button" class="vc-pill-btn" @click="exportReviewMarkdown">
+            导出 Markdown
+          </button>
+          <button type="button" class="vc-pill-btn" @click="exportReviewAnkiTxt">
+            导出 Anki TXT
+          </button>
+        </div>
+      </div>
+
       <p class="vc-shortcut-hint" aria-hidden="true">
         快捷键：<code>Space</code> 翻卡 · <code>← / →</code> 切词 · <code>P</code> 朗读
       </p>
@@ -968,13 +1423,13 @@ onBeforeUnmount(() => {
 .vc-unit-control {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .vc-select {
   flex: 1;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 6px 12px;
   border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
@@ -991,8 +1446,9 @@ onBeforeUnmount(() => {
 }
 
 .vc-icon-btn {
-  width: 40px;
-  height: 42px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
   background: var(--study-surface-elevated);
@@ -1021,10 +1477,11 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
+  gap: 4px;
 }
 
 .vc-segmented button {
-  min-height: 34px;
+  min-height: 36px;
   padding: 4px 14px;
   border: 0;
   border-radius: 7px;
@@ -1044,12 +1501,12 @@ onBeforeUnmount(() => {
 .vc-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .vc-pill-btn {
-  min-height: 36px;
-  padding: 4px 11px;
+  min-height: 38px;
+  padding: 4px 12px;
   border-radius: 999px;
   border: 1px solid var(--vp-c-divider);
   background: var(--study-surface-elevated);
@@ -1058,6 +1515,11 @@ onBeforeUnmount(() => {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.vc-pill-btn:hover {
+  border-color: var(--vp-c-brand-1);
 }
 
 .vc-pill-btn.is-active {
@@ -1112,15 +1574,16 @@ onBeforeUnmount(() => {
 .vc-progress-fill {
   display: block;
   height: 100%;
-  background: var(--vp-c-brand-1);
+  background: var(--study-gradient-ocean);
   transition: width 0.25s ease;
 }
 
 .vc-card {
   padding: 24px;
-  border-radius: 16px;
+  border-radius: 18px;
   border: 1px solid var(--vp-c-divider);
   background: var(--study-surface-elevated);
+  box-shadow: var(--study-shadow-sm);
 }
 
 .vc-card-head {
@@ -1147,8 +1610,8 @@ onBeforeUnmount(() => {
 }
 
 .vc-speak {
-  min-height: 38px;
-  padding: 5px 12px;
+  min-height: 40px;
+  padding: 5px 13px;
   border-radius: 999px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
@@ -1161,22 +1624,28 @@ onBeforeUnmount(() => {
 .vc-speak.is-playing {
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
 }
 
 .vc-stage {
   width: 100%;
-  min-height: 168px;
+  min-height: 174px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 20px 12px;
-  border: 0;
-  border-radius: 12px;
+  padding: 22px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
   background: var(--vp-c-bg-soft);
   cursor: pointer;
   text-align: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.vc-stage:hover {
+  border-color: var(--vp-c-brand-soft);
 }
 
 .vc-word {
@@ -1206,14 +1675,16 @@ onBeforeUnmount(() => {
   margin: 0 0 14px !important;
   font-size: 18px !important;
   font-weight: 600;
-  line-height: 1.6 !important;
+  line-height: 1.65 !important;
   color: var(--vp-c-text-1);
+  overflow-wrap: anywhere;
 }
 
 .vc-example {
   padding: 14px 16px;
   border-radius: 12px;
   background: var(--vp-c-bg-soft);
+  border-left: 3px solid var(--vp-c-brand-1);
 }
 
 .vc-example-top {
@@ -1240,6 +1711,7 @@ onBeforeUnmount(() => {
   font-size: 16px !important;
   line-height: 1.72 !important;
   color: var(--vp-c-text-1);
+  overflow-wrap: anywhere;
 }
 
 .vc-ex-zh {
@@ -1247,6 +1719,7 @@ onBeforeUnmount(() => {
   font-size: 13.5px !important;
   line-height: 1.65 !important;
   color: var(--vp-c-text-2);
+  overflow-wrap: anywhere;
 }
 
 .vc-dict-zh {
@@ -1351,6 +1824,11 @@ onBeforeUnmount(() => {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.14s ease;
+}
+
+.vc-btn:active {
+  transform: scale(0.98);
 }
 
 .vc-btn:hover {
@@ -1375,6 +1853,31 @@ onBeforeUnmount(() => {
   color: var(--study-mark-text);
 }
 
+.vc-export-bar {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vc-export-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+
+.vc-export-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .vc-state {
   padding: 36px 16px;
   text-align: center;
@@ -1385,6 +1888,77 @@ onBeforeUnmount(() => {
 
 .vc-state--err {
   color: var(--study-trap-text);
+}
+
+.vc-skeleton {
+  min-height: 292px;
+  display: flex;
+  flex-direction: column;
+}
+
+.vc-skel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.vc-skel-pill,
+.vc-skel-word,
+.vc-skel-phonetic {
+  display: inline-block;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--vp-c-bg-soft) 25%, var(--vp-c-divider) 50%, var(--vp-c-bg-soft) 75%);
+  background-size: 200% 100%;
+  animation: vcShimmer 1.4s infinite linear;
+}
+
+.vc-skel-pill {
+  width: 54px;
+  height: 24px;
+}
+
+.vc-skel-pill--sm {
+  width: 72px;
+  height: 36px;
+}
+
+.vc-skel-stage {
+  flex: 1;
+  min-height: 174px;
+  border-radius: 14px;
+  background: var(--vp-c-bg-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px 14px;
+}
+
+.vc-skel-word {
+  width: 180px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.vc-skel-phonetic {
+  width: 112px;
+  height: 18px;
+}
+
+.vc-skel-tip {
+  font-size: 12.5px;
+  color: var(--vp-c-text-3);
+}
+
+@keyframes vcShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .vc-toast {
@@ -1414,6 +1988,11 @@ onBeforeUnmount(() => {
   .vc-select {
     font-size: 16px;
     min-height: 44px;
+  }
+
+  .vc-spell-input {
+    font-size: 16px;
+    min-height: 46px;
   }
 
   .vc-icon-btn {

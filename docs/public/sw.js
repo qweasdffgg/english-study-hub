@@ -1,7 +1,7 @@
 /**
  * 英语自习室 · 轻量级 PWA Service Worker（兼容 iOS Safari，杜绝大体积 JSON 流死锁）。
  */
-const CACHE_NAME = 'english-study-hub-v4'
+const CACHE_NAME = 'english-study-hub-v5'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',

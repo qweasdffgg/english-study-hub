@@ -274,4 +274,20 @@ function togglePreview(file: AssetEntry): void {
   line-height: 1.7 !important;
   color: var(--vp-c-text-2);
 }
+
+@media (max-width: 768px) {
+  .re-shell {
+    padding: 14px;
+  }
+
+  .re-actions {
+    gap: 8px;
+  }
+
+  .re-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 14px;
+  }
+}
 </style>

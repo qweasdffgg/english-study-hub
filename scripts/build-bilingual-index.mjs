@@ -19,9 +19,17 @@ const projectRoot = fileURLToPath(new URL('..', import.meta.url))
 const docsDir = join(projectRoot, 'docs')
 const dataDir = join(docsDir, '.vitepress', 'theme', 'data')
 const outFile = join(docsDir, 'public', 'bilingual-index.json')
+const liteOutFile = join(docsDir, 'public', 'bilingual-lite.json')
 
-const IGNORED_DIRS = new Set(['.vitepress', 'node_modules', 'dist', 'cache', '_archive'])
-const IGNORED_JSON = new Set(['bilingual-index.json', 'assets.generated.json', 'manifest.json'])
+const IGNORED_DIRS = new Set(['.vitepress', 'node_modules', 'dist', 'cache', '_archive', 'shards'])
+const IGNORED_JSON = new Set([
+  'bilingual-index.json',
+  'bilingual-lite.json',
+  'assets.generated.json',
+  'vocab-manifest.generated.json',
+  'manifest.json'
+])
+const LITE_EXCLUDED_BOOKS = new Set(['cet6-full.json', 'kaoyan-full.json'])
 
 const BOOK_TAG_MAP = {
   'cet6-core.json': '六级核心',
@@ -293,6 +301,15 @@ function cleanText(str) {
     .replace(/<[^>]+>/g, '')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+function stripLeadingPos(zh, pos) {
+  if (!pos || !zh) return zh
+  if (zh.startsWith(`${pos} `) || (pos.endsWith('.') && zh.startsWith(pos))) {
+    const rest = zh.slice(pos.length).trim()
+    if (rest) return rest
+  }
+  return zh
 }
 
 function extractPageMeta(mdContent, fallback) {
@@ -687,29 +704,35 @@ async function buildIndex() {
       if (!Array.isArray(parsed)) continue
       const bookId = name.replace(/\.json$/i, '')
       const bookTag = BOOK_TAG_MAP[name] || bookId
-      const targetUrl = file.includes(`${sep}vocab${sep}`)
-        ? `/vocab/card-drill?book=${encodeURIComponent(bookId)}`
-        : '/vocab/card-drill'
+      const isVocabDir = file.includes(`${sep}vocab${sep}`)
+      const isLite = !LITE_EXCLUDED_BOOKS.has(name)
+      let validIdx = 0
       for (const item of parsed) {
         if (!item || typeof item !== 'object') continue
         const en = cleanText(item.word || item.en)
-        const zh = cleanText(item.zh || item.meaning)
-        if (!en || !zh) continue
+        const pos = cleanText(item.pos)
+        const rawZh = cleanText(item.zh || item.meaning)
+        if (!en || !rawZh) continue
+        const zh = stripLeadingPos(rawZh, pos)
+        const unitNum = Math.floor(validIdx / 20) + 1
+        validIdx += 1
         jsonCount += 1
+        const targetUrl = isVocabDir
+          ? `/vocab/card-drill?book=${encodeURIComponent(bookId)}&unit=${unitNum}`
+          : '/vocab/card-drill'
         rawEntries.push({
           kind: 'vocab',
           en,
           zh,
           phonetic: cleanText(item.phonetic),
-          pos: cleanText(item.pos),
-          exampleEn: cleanText(item.exampleEn || item.example),
-          exampleZh: cleanText(item.exampleZh || item.exampleCn),
+          pos,
           audio: cleanText(item.audio || item.audioUs || item.audioUk),
           sourceTitle: bookTag,
           url: targetUrl,
+          _lite: isLite,
           tags: Array.isArray(item.tags) && item.tags.length
-            ? item.tags.map(cleanText).filter(Boolean)
-            : [bookTag]
+            ? item.tags.map(cleanText).filter((t) => Boolean(t) && t !== bookTag)
+            : []
         })
       }
     } catch {
@@ -811,20 +834,23 @@ async function buildIndex() {
     rawEntries.push(...DEFAULT_FALLBACK_ENTRIES)
   }
 
-  // 5. 去重合并（保留信息更完整的一条，合并 tags）
+  // 5. 去重合并（保留信息更完整的一条，合并 tags 与 lite 标记）
   const map = new Map()
   for (const entry of rawEntries) {
+    const isLiteEntry = entry._lite !== undefined ? Boolean(entry._lite) : true
     const key = `${entry.kind}:${entry.en.toLowerCase()}`
     const existing = map.get(key)
     if (!existing) {
       map.set(key, {
         ...entry,
+        _lite: isLiteEntry,
         tags: [...new Set((entry.tags ?? []).filter(Boolean))]
       })
       continue
     }
     map.set(key, {
       ...existing,
+      _lite: Boolean(existing._lite || isLiteEntry),
       zh: existing.zh.length >= entry.zh.length ? existing.zh : entry.zh,
       phonetic: existing.phonetic || entry.phonetic,
       pos: existing.pos || entry.pos,
@@ -835,106 +861,124 @@ async function buildIndex() {
     })
   }
 
-  const KIND_CODE = { vocab: 0, sentence: 1, note: 2 }
-  const urls = []
-  const urlMap = new Map()
-  const sources = []
-  const sourceMap = new Map()
-  const tags = []
-  const tagMap = new Map()
-  const poses = []
-  const posMap = new Map()
+  function encodeCompactPayload(items, extraStats = {}) {
+    const KIND_CODE = { vocab: 0, sentence: 1, note: 2 }
+    const urls = []
+    const urlMap = new Map()
+    const sources = []
+    const sourceMap = new Map()
+    const tags = []
+    const tagMap = new Map()
+    const poses = []
+    const posMap = new Map()
 
-  function intern(arr, idxMap, val) {
-    if (!val) return -1
-    let idx = idxMap.get(val)
-    if (idx === undefined) {
-      idx = arr.length
-      arr.push(val)
-      idxMap.set(val, idx)
+    function intern(arr, idxMap, val) {
+      if (!val) return -1
+      let idx = idxMap.get(val)
+      if (idx === undefined) {
+        idx = arr.length
+        arr.push(val)
+        idxMap.set(val, idx)
+      }
+      return idx
     }
-    return idx
+
+    let vocabTotal = 0
+    let sentenceTotal = 0
+    let noteTotal = 0
+
+    // v2 紧凑字典 + 行数组格式：词汇行剥离大体积例句以将全量索引削减 ~50%，例句由 100 词分片按需懒加载
+    // row = [kindCode, en, zh, urlIdx, srcIdx, tagIdxs?, posIdx?, phonetic?, exampleEn?, exampleZh?, audio?]
+    const rows = items.map((item) => {
+      const kindCode = KIND_CODE[item.kind] ?? 0
+      if (kindCode === 0) vocabTotal += 1
+      else if (kindCode === 1) sentenceTotal += 1
+      else noteTotal += 1
+
+      const urlIdx = intern(urls, urlMap, item.url || '/')
+      const srcIdx = intern(sources, sourceMap, item.sourceTitle || '英语自习室')
+      const tagIdxs = (item.tags ?? [])
+        .slice(0, 4)
+        .map((t) => intern(tags, tagMap, t))
+        .filter((i) => i >= 0)
+      const posIdx = intern(poses, posMap, item.pos || '')
+      const phonetic = item.phonetic || ''
+      const exampleEn =
+        kindCode === 0 ? '' : item.exampleEn && item.exampleEn !== item.en ? item.exampleEn : ''
+      const exampleZh =
+        kindCode === 0 ? '' : item.exampleZh && item.exampleZh !== item.zh ? item.exampleZh : ''
+      const audio = item.audio || ''
+
+      const row = [
+        kindCode,
+        item.en,
+        item.zh,
+        urlIdx,
+        srcIdx,
+        tagIdxs,
+        posIdx,
+        phonetic,
+        exampleEn,
+        exampleZh,
+        audio
+      ]
+      while (
+        row.length > 5 &&
+        (row[row.length - 1] === '' ||
+          row[row.length - 1] === -1 ||
+          (Array.isArray(row[row.length - 1]) && row[row.length - 1].length === 0))
+      ) {
+        row.pop()
+      }
+      return row
+    })
+
+    return {
+      v: 2,
+      generatedAt: new Date().toISOString(),
+      stats: {
+        total: rows.length,
+        vocab: vocabTotal,
+        sentence: sentenceTotal,
+        note: noteTotal,
+        ...extraStats
+      },
+      u: urls,
+      s: sources,
+      t: tags,
+      p: poses,
+      r: rows
+    }
   }
 
-  let vocabTotal = 0
-  let sentenceTotal = 0
-  let noteTotal = 0
+  const mergedItems = Array.from(map.values())
+  const liteItems = mergedItems.filter((item) => item._lite)
 
-  // v2 紧凑字典 + 行数组格式：大幅削减重复键名/URL/标签，降低 iOS Safari 移动端加载与解析耗时
-  // row = [kindCode, en, zh, urlIdx, srcIdx, tagIdxs?, posIdx?, phonetic?, exampleEn?, exampleZh?, audio?]
-  const rows = Array.from(map.values()).map((item) => {
-    const kindCode = KIND_CODE[item.kind] ?? 0
-    if (kindCode === 0) vocabTotal += 1
-    else if (kindCode === 1) sentenceTotal += 1
-    else noteTotal += 1
-
-    const urlIdx = intern(urls, urlMap, item.url || '/')
-    const srcIdx = intern(sources, sourceMap, item.sourceTitle || '英语自习室')
-    const tagIdxs = (item.tags ?? [])
-      .slice(0, 4)
-      .map((t) => intern(tags, tagMap, t))
-      .filter((i) => i >= 0)
-    const posIdx = intern(poses, posMap, item.pos || '')
-    const phonetic = item.phonetic || ''
-    const exampleEn = item.exampleEn && item.exampleEn !== item.en ? item.exampleEn : ''
-    const exampleZh = item.exampleZh && item.exampleZh !== item.zh ? item.exampleZh : ''
-    const audio = item.audio || ''
-
-    const row = [
-      kindCode,
-      item.en,
-      item.zh,
-      urlIdx,
-      srcIdx,
-      tagIdxs,
-      posIdx,
-      phonetic,
-      exampleEn,
-      exampleZh,
-      audio
-    ]
-    while (
-      row.length > 5 &&
-      (row[row.length - 1] === '' ||
-        row[row.length - 1] === -1 ||
-        (Array.isArray(row[row.length - 1]) && row[row.length - 1].length === 0))
-    ) {
-      row.pop()
+  const fullPayload = encodeCompactPayload(mergedItems, {
+    sources: {
+      jsonVocab: jsonCount,
+      tsWords: tsWords.length,
+      tsSentences: tsSentences.length,
+      tsTranslations: tsTranslations.length,
+      markdownBlocks: mdExtractedCount,
+      markdownNotes: mdNotesCount
     }
-    return row
   })
 
-  const payload = {
-    v: 2,
-    generatedAt: new Date().toISOString(),
-    stats: {
-      total: rows.length,
-      vocab: vocabTotal,
-      sentence: sentenceTotal,
-      note: noteTotal,
-      sources: {
-        jsonVocab: jsonCount,
-        tsWords: tsWords.length,
-        tsSentences: tsSentences.length,
-        tsTranslations: tsTranslations.length,
-        markdownBlocks: mdExtractedCount,
-        markdownNotes: mdNotesCount
-      }
-    },
-    u: urls,
-    s: sources,
-    t: tags,
-    p: poses,
-    r: rows
-  }
+  const litePayload = encodeCompactPayload(liteItems, {
+    fullTotal: mergedItems.length
+  })
 
   await mkdir(dirname(outFile), { recursive: true })
-  const jsonText = JSON.stringify(payload)
-  await writeFile(outFile, jsonText, 'utf8')
+  const fullJsonText = JSON.stringify(fullPayload)
+  const liteJsonText = JSON.stringify(litePayload)
+  await writeFile(outFile, fullJsonText, 'utf8')
+  await writeFile(liteOutFile, liteJsonText, 'utf8')
 
-  const kb = Math.round(Buffer.byteLength(jsonText, 'utf8') / 1024)
+  const fullKb = Math.round(Buffer.byteLength(fullJsonText, 'utf8') / 1024)
+  const liteKb = Math.round(Buffer.byteLength(liteJsonText, 'utf8') / 1024)
   console.log(
-    `[bilingual-index] 共索引 ${rows.length} 条（词汇 ${vocabTotal}，例句 ${sentenceTotal}，笔记 ${noteTotal}，v2 紧凑格式 ${kb} KB） -> ${toPosix(relative(projectRoot, outFile))}`
+    `[bilingual-index] 核心索引 ${litePayload.stats.total} 条（${liteKb} KB -> bilingual-lite.json）+ 全量索引 ${fullPayload.stats.total} 条（${fullKb} KB -> bilingual-index.json）`
   )
 }
 

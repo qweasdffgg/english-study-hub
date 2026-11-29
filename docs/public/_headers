@@ -14,6 +14,9 @@
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+/bilingual-lite.json
+  Cache-Control: public, max-age=300, must-revalidate
+
 /bilingual-index.json
   Cache-Control: public, max-age=300, must-revalidate
 
@@ -30,6 +33,9 @@
 
 /vocab/*
   Cache-Control: public, max-age=3600, must-revalidate
+
+/vocab/shards/*
+  Cache-Control: public, max-age=86400
 
 /pdfs/*
   Cache-Control: public, max-age=86400

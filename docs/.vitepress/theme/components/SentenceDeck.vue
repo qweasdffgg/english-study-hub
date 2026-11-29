@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { sentences, type SentenceLevel } from '../data/sentences'
 import { readJSON, writeJSON } from '../utils/storage'
 
@@ -12,11 +12,46 @@ const mastered = ref<string[]>([])
 const expanded = ref<string[]>([])
 const hideMastered = ref(false)
 const mounted = ref(false)
+const speechSupported = ref(false)
+const speakingId = ref('')
 
 onMounted(() => {
   mastered.value = readJSON<string[]>(MASTERED_KEY, [])
+  speechSupported.value = 'speechSynthesis' in window
   mounted.value = true
 })
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel()
+  }
+})
+
+function speakSentence(id: string, text: string): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+  if (speakingId.value === id) {
+    window.speechSynthesis.cancel()
+    speakingId.value = ''
+    return
+  }
+  window.speechSynthesis.cancel()
+  const utter = new SpeechSynthesisUtterance(text)
+  utter.lang = 'en-US'
+  utter.rate = 0.92
+  const voices = window.speechSynthesis.getVoices()
+  const voice =
+    voices.find((v) => v.lang.toLowerCase() === 'en-us') ??
+    voices.find((v) => v.lang.toLowerCase().startsWith('en'))
+  if (voice) utter.voice = voice
+  speakingId.value = id
+  utter.onend = () => {
+    speakingId.value = ''
+  }
+  utter.onerror = () => {
+    speakingId.value = ''
+  }
+  window.speechSynthesis.speak(utter)
+}
 
 const visible = computed(() =>
   sentences.filter((item) => {
@@ -95,14 +130,25 @@ const filters: Array<{ value: SentenceLevel | 'all'; label: string }> = [
             <span class="sentence-card__level">{{ item.level === 'cet6' ? 'CET-6' : '考研' }}</span>
             <span class="sentence-card__source">{{ item.source }}</span>
           </div>
-          <button
-            type="button"
-            class="sentence-card__master"
-            :class="{ 'is-on': mastered.includes(item.id) }"
-            @click="toggleMastered(item.id)"
-          >
-            {{ mastered.includes(item.id) ? '已掌握 ✓' : '标记掌握' }}
-          </button>
+          <div class="sentence-card__actions">
+            <button
+              v-if="mounted && speechSupported"
+              type="button"
+              class="sentence-card__speak"
+              :class="{ 'is-on': speakingId === item.id }"
+              @click="speakSentence(item.id, item.en)"
+            >
+              {{ speakingId === item.id ? '⏹ 停止' : '🔊 朗读' }}
+            </button>
+            <button
+              type="button"
+              class="sentence-card__master"
+              :class="{ 'is-on': mastered.includes(item.id) }"
+              @click="toggleMastered(item.id)"
+            >
+              {{ mastered.includes(item.id) ? '已掌握 ✓' : '标记掌握' }}
+            </button>
+          </div>
         </header>
 
         <p class="sentence-card__en">{{ item.en }}</p>
@@ -230,9 +276,10 @@ const filters: Array<{ value: SentenceLevel | 'all'; label: string }> = [
 
 .sentence-card {
   border: 1px solid var(--vp-c-divider);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 18px 20px 14px;
-  background: var(--vp-c-bg-soft);
+  background: var(--study-surface-elevated);
+  box-shadow: var(--study-shadow-sm);
   transition: border-color 0.2s, opacity 0.2s;
 }
 
@@ -277,31 +324,47 @@ const filters: Array<{ value: SentenceLevel | 'all'; label: string }> = [
   text-overflow: ellipsis;
 }
 
+.sentence-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.sentence-card__speak,
 .sentence-card__master {
   flex: none;
   border: 1px solid var(--vp-c-divider);
-  background: transparent;
+  background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-2);
-  font-size: 11.5px;
-  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
   border-radius: 999px;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s, background-color 0.2s;
 }
 
+.sentence-card__speak.is-on {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
 .sentence-card__master.is-on {
-  border-color: transparent;
-  background: rgba(34, 162, 162, 0.16);
-  color: #17807f;
+  border-color: var(--study-ok-border);
+  background: var(--study-ok-bg);
+  color: var(--study-ok-text);
   font-weight: 600;
 }
 
 .sentence-card__en {
   margin: 14px 0 0;
-  font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+  font-family: var(--en-serif-font);
   font-size: 17px;
   line-height: 1.85;
   color: var(--vp-c-text-1);
+  overflow-wrap: anywhere;
 }
 
 .sentence-card__tags {
@@ -425,6 +488,33 @@ const filters: Array<{ value: SentenceLevel | 'all'; label: string }> = [
   border-radius: 14px;
   color: var(--vp-c-text-2);
   font-size: 13.5px;
+}
+
+@media (max-width: 768px) {
+  .sentence-deck__filters {
+    gap: 8px;
+  }
+
+  .sentence-deck__filters button {
+    min-height: 44px;
+    padding: 6px 14px;
+  }
+
+  .sentence-deck__toggle {
+    min-height: 44px;
+    padding: 4px 8px;
+  }
+
+  .sentence-card__head {
+    flex-wrap: wrap;
+  }
+
+  .sentence-card__speak,
+  .sentence-card__master,
+  .sentence-card__expand {
+    min-height: 44px;
+    padding: 6px 14px;
+  }
 }
 
 @media (max-width: 560px) {

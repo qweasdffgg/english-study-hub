@@ -9,3 +9,4 @@ docs/.vitepress/dist
 .env
 .env.*
 !.env.example
+docs/public/vocab/shards/

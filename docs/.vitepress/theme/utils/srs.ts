@@ -15,6 +15,8 @@ export interface SrsWordRecord {
   nextReviewAt: number
   reviews: number
   updatedAt: number
+  /** 记录该词在词书中的 1-based 单元号，便于到期/生词本精确按分片加载 */
+  unit?: number
 }
 
 export type StoredWordValue = WordStatus | SrsWordRecord
@@ -43,12 +45,17 @@ export function normalizeWordRecord(raw: StoredWordValue | undefined): SrsWordRe
     }
   }
   if (typeof raw === 'object' && (raw.status === 'mastered' || raw.status === 'review')) {
+    const unit =
+      typeof raw.unit === 'number' && Number.isInteger(raw.unit) && raw.unit >= 1
+        ? raw.unit
+        : undefined
     return {
       status: raw.status,
       stage: typeof raw.stage === 'number' && raw.stage >= 0 ? raw.stage : raw.status === 'mastered' ? 1 : 0,
       nextReviewAt: typeof raw.nextReviewAt === 'number' ? raw.nextReviewAt : 0,
       reviews: typeof raw.reviews === 'number' && raw.reviews > 0 ? raw.reviews : 1,
-      updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
+      updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
+      ...(unit !== undefined ? { unit } : {})
     }
   }
   return null
@@ -57,9 +64,12 @@ export function normalizeWordRecord(raw: StoredWordValue | undefined): SrsWordRe
 export function applySrsReview(
   prev: SrsWordRecord | null,
   remembered: boolean,
-  now = Date.now()
+  now = Date.now(),
+  unit?: number
 ): { record: SrsWordRecord; intervalDays: number } {
   const reviews = (prev?.reviews ?? 0) + 1
+  const resolvedUnit =
+    typeof unit === 'number' && Number.isInteger(unit) && unit >= 1 ? unit : prev?.unit
   if (!remembered) {
     return {
       intervalDays: 0,
@@ -68,7 +78,8 @@ export function applySrsReview(
         stage: 0,
         nextReviewAt: now,
         reviews,
-        updatedAt: now
+        updatedAt: now,
+        ...(resolvedUnit !== undefined ? { unit: resolvedUnit } : {})
       }
     }
   }
@@ -82,7 +93,8 @@ export function applySrsReview(
       stage: nextStage,
       nextReviewAt: now + intervalDays * DAY_MS,
       reviews,
-      updatedAt: now
+      updatedAt: now,
+      ...(resolvedUnit !== undefined ? { unit: resolvedUnit } : {})
     }
   }
 }

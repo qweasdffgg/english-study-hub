@@ -4,8 +4,8 @@
 
 - 框架：VitePress 1.6 + Vue 3（`<script setup>`）
 - 输出：纯静态站点，可直接部署到 Cloudflare Pages
-- 搜索：VitePress 本地全文搜索（中文单字 + 双字分词）
-- 数据：词库、句子、译文与考试日期都是 TypeScript 文件，无需后台与数据库
+- 搜索：全站中英互搜（`bilingual-index.json` v2 紧凑索引 + `Intl.Segmenter` 中文分词）
+- 数据：5 本分片词书（14,591 词，200 词按需分片）+ TypeScript 结构化长难句、译文与考试日期，无需后台与数据库
 
 ## 快速开始
 

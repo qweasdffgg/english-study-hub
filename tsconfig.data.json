@@ -3,17 +3,21 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "types": []
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true
   },
   "include": [
+    "docs/.vitepress/theme/env.d.ts",
     "docs/.vitepress/theme/data/words.ts",
     "docs/.vitepress/theme/data/sentences.ts",
     "docs/.vitepress/theme/data/translations.ts",
-    "docs/.vitepress/theme/data/exams.ts"
+    "docs/.vitepress/theme/data/exams.ts",
+    "docs/.vitepress/theme/data/vocab-manifest.generated.json",
+    "docs/.vitepress/theme/utils/*.ts",
+    "docs/.vitepress/theme/index.ts"
   ]
 }

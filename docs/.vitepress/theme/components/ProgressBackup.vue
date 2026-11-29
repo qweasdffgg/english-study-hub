@@ -670,6 +670,16 @@ onMounted(() => {
   line-height: 1.65;
 }
 
+@media (max-width: 768px) {
+  .pb-actions {
+    gap: 10px;
+  }
+
+  .pb-btn {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 640px) {
   .pb-card {
     padding: 16px;

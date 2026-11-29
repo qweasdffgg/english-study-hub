@@ -632,6 +632,19 @@ onBeforeUnmount(() => {
   margin: 0 !important;
 }
 
+@media (max-width: 768px) {
+  .wd-tbtn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 12px;
+  }
+
+  .wd-outline-toggle {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+}
+
 @media (max-width: 640px) {
   .wd-shell {
     padding: 15px;
@@ -640,6 +653,7 @@ onBeforeUnmount(() => {
   .wd-timer {
     width: 100%;
     justify-content: space-between;
+    gap: 8px;
   }
 
   .wd-actions {
