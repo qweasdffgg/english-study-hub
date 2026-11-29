@@ -479,6 +479,140 @@ function extractMarkdownBilingualBlocks(mdContent, sourceTitle, url) {
         }
       }
     }
+
+    const patternsMatch = attrs.match(/:sentence-patterns="\[([\s\S]*?)\]"/)
+    if (patternsMatch) {
+      for (const rawPair of parseSingleQuotedArray(patternsMatch[1])) {
+        const pair = rawPair.match(/^([^｜|]+)[｜|]([\s\S]*)$/)
+        if (!pair) continue
+        const left = cleanText(pair[1])
+        const right = cleanText(pair[2])
+        if (left && right && /[A-Za-z]{2,}/.test(left)) {
+          found.push({
+            kind: 'vocab',
+            en: left,
+            zh: right,
+            phonetic: '',
+            pos: '高分句型',
+            exampleEn: direction === 'zh-en' ? reference : source,
+            exampleZh: direction === 'zh-en' ? source : reference,
+            sourceTitle: title,
+            url,
+            tags: ['得分句型']
+          })
+        }
+      }
+    }
+  }
+
+  // 2.5 <WritingDrill ... /> 高分升级表达
+  const writingRegex = /<WritingDrill\b([\s\S]*?)\/>/g
+  let wMatch
+  while ((wMatch = writingRegex.exec(stripped)) !== null) {
+    const attrs = wMatch[1]
+    const title = extractAttr(attrs, 'title') || sourceTitle
+    const upMatch = attrs.match(/:upgraded-expressions="\[([\s\S]*?)\]"/)
+    if (!upMatch) continue
+    for (const rawItem of parseSingleQuotedArray(upMatch[1])) {
+      const parts = rawItem.split(/[｜|]/).map(cleanText).filter(Boolean)
+      if (parts.length < 2) continue
+      const [basic, advanced, note = ''] = parts
+      if (!advanced || !/[A-Za-z]{2,}/.test(advanced)) continue
+      found.push({
+        kind: 'vocab',
+        en: advanced,
+        zh: note ? `${note}（替换 ${basic}）` : `高分升级替换：${basic}`,
+        phonetic: '',
+        pos: '写作高分表达',
+        exampleEn: `${basic} → ${advanced}`,
+        exampleZh: note || `用于替换平淡表达 ${basic}`,
+        sourceTitle: title,
+        url,
+        tags: ['写作高分表达']
+      })
+    }
+  }
+
+  // 2.6 <div class="en-passage">...</div> + **参考译文**（考研长难句精析页面）
+  const sections = stripped.split(/(?=^##\s+)/m)
+  for (const sec of sections) {
+    const headingMatch = sec.match(/^##\s+(.+?)\s*$/m)
+    const secTitle = headingMatch
+      ? cleanText(headingMatch[1].replace(/[`*_~]/g, '').replace(/^\d+\.\s*/, ''))
+      : sourceTitle
+    const passageRegex =
+      /<div\s+class="en-passage">([\s\S]*?)<\/div>(?:(?!\r?\n---)[\s\S])*?\*\*参考译文\*\*[：:]\s*([^\r\n]+)/g
+    let pMatch
+    while ((pMatch = passageRegex.exec(sec)) !== null) {
+      const en = cleanText(pMatch[1])
+      const zh = cleanText(pMatch[2])
+      if (en && zh && /[A-Za-z]{5,}/.test(en)) {
+        found.push({
+          kind: 'sentence',
+          en,
+          zh,
+          phonetic: '',
+          pos: url.startsWith('/kaoyan/') ? '考研长难句' : '长难句',
+          exampleEn: en,
+          exampleZh: zh,
+          sourceTitle: secTitle || sourceTitle,
+          url,
+          tags: [url.startsWith('/kaoyan/') ? '考研长难句' : '长难句拆解']
+        })
+      }
+    }
+  }
+
+  // 2.7 ::: vocab / ::: grammar 写作高分替换词与功能句库（排除句子成分拆解块）
+  const containerRegex = /^:::\s*(vocab|grammar)(?:[ \t]+([^\r\n]*))?\r?\n([\s\S]*?)^:::\s*$/gm
+  let cMatch
+  while ((cMatch = containerRegex.exec(stripped)) !== null) {
+    const cType = cMatch[1]
+    const blockTitle = cleanText(cMatch[2]) || sourceTitle
+    if (cType === 'grammar' && /成分拆解|语法拆解|结构公式/.test(blockTitle)) continue
+    const blockBody = cMatch[3]
+    for (const line of blockBody.split(/\r?\n/)) {
+      const arrowMatch = line.match(/^\s*-\s*\*?\*?([^：:`*]+?)\*?\*?[：:]\s*`([^`]+)`\s*→\s*`([^`]+)`/)
+      if (arrowMatch) {
+        const zhLabel = cleanText(arrowMatch[1])
+        const basic = cleanText(arrowMatch[2])
+        const advanced = cleanText(arrowMatch[3])
+        if (zhLabel && advanced && /[A-Za-z]{2,}/.test(advanced)) {
+          found.push({
+            kind: 'vocab',
+            en: advanced,
+            zh: `${zhLabel}（替换 ${basic}）`,
+            phonetic: '',
+            pos: '写作替换词',
+            exampleEn: `${basic} → ${advanced}`,
+            exampleZh: zhLabel,
+            sourceTitle: blockTitle,
+            url,
+            tags: ['写作高分表达']
+          })
+        }
+        continue
+      }
+      const tplMatch = line.match(/^\s*-\s*\*\*([^*]+?)\*\*[：:]\s*`([A-Z][^`]{18,})`/)
+      if (tplMatch) {
+        const zhLabel = cleanText(tplMatch[1])
+        const enTpl = cleanText(tplMatch[2])
+        if (zhLabel && enTpl) {
+          found.push({
+            kind: 'sentence',
+            en: enTpl,
+            zh: `${blockTitle} · ${zhLabel}`,
+            phonetic: '',
+            pos: '写作功能句',
+            exampleEn: enTpl,
+            exampleZh: zhLabel,
+            sourceTitle: blockTitle,
+            url,
+            tags: ['写作高分表达']
+          })
+        }
+      }
+    }
   }
 
   // 3. Markdown 引用原句 + **一句话译文** 对照块（例如 sentences/sample.md）

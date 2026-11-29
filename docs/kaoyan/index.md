@@ -28,5 +28,10 @@ aside: false
 | 作文模板与讲义 PDF | `docs/public/materials/kaoyan/writing/` | `kaoyan-writing-notes.pdf` |
 | 复试听力 MP3 | `docs/public/materials/kaoyan/audio/` | `kaoyan-interview.mp3` |
 
-- [考研资料索引与书单](/kaoyan/guide)
-- [考研备考路线](/kaoyan/plan)
+## 模块直达
+
+- **历年套卷**：[英语一 / 英语二真题总览](/kaoyan/papers/)（已自动归档 7 套本地 PDF）
+- **长难句精析（24 句）**：[定语与同位语从句](/kaoyan/sentences/attributive) · [名词性从句](/kaoyan/sentences/noun-clauses) · [非谓语与独立主格](/kaoyan/sentences/non-finite) · [倒装强调与分隔](/kaoyan/sentences/special)
+- **翻译真题（14 题）**：[英语一划线句（10 题）](/kaoyan/translation/en1-sentences) · [英语二段落（4 篇）](/kaoyan/translation/en2-passages)
+- **大小作文**：[小作文 5 大题型](/kaoyan/writing/part-a) · [大作文图画与图表](/kaoyan/writing/part-b)
+- **备考规划**：[备考路线](/kaoyan/plan) · [资料索引与书单](/kaoyan/guide)

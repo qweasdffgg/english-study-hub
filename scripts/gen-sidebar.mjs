@@ -1,8 +1,8 @@
 /**
- * 自动扫描 docs/ 下的 Markdown 学习资料与 docs/public/pdfs/ 下的本地 PDF 讲义，
- * 生成极简 VitePress 侧边栏配置文件 docs/.vitepress/sidebar.generated.mts。
+ * 自动扫描 docs/ 下的 Markdown 学习资料，生成严格不超过两级的极简 VitePress 侧边栏
+ * docs/.vitepress/sidebar.generated.mts。
  *
- * 原则：每个模块只展示本模块内容与自动扫描的本地 PDF，去除跨模块重复的「学习支持」噪音。
+ * 两级规则：每个路由下为扁平分组（一级：分组标题；二级：页面链接），杜绝三层嵌套。
  */
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
@@ -11,12 +11,22 @@ import { fileURLToPath } from 'node:url'
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url))
 const docsDir = join(projectRoot, 'docs')
-const publicPdfDir = join(docsDir, 'public', 'pdfs')
-const publicMaterialsDir = join(docsDir, 'public', 'materials')
 const outFile = join(docsDir, '.vitepress', 'sidebar.generated.mts')
 
 const IGNORED_DIRS = new Set(['.vitepress', 'public', 'node_modules', '_archive'])
 const IGNORED_FILES = new Set(['README.md'])
+
+/**
+ * 标准化两级分组映射：子目录直接提升为同级分组标题，保持导航最多两级。
+ */
+const SUBDIR_LABELS = {
+  papers: '历年套卷',
+  translation: '翻译真题',
+  writing: '写作真题',
+  sentences: '长难句精析'
+}
+
+const SUBDIR_ORDER = ['papers', 'translation', 'sentences', 'writing']
 
 const SECTIONS = [
   {
@@ -24,16 +34,14 @@ const SECTIONS = [
     dirs: ['vocab'],
     text: '背单词',
     indexLabel: '经典词卡',
-    priority: ['card-drill.md', 'cet6.md', 'kaoyan.md', 'index.md', 'method.md'],
-    pdfSubdir: null
+    priority: ['card-drill.md', 'cet6.md', 'kaoyan.md', 'index.md', 'method.md']
   },
   {
     route: '/sentences/',
     dirs: ['sentences'],
     text: '长难句',
     indexLabel: '精读卡片',
-    priority: ['index.md', 'sample.md', 'method.md', 'grammar.md'],
-    pdfSubdir: null
+    priority: ['index.md', 'sample.md', 'method.md', 'grammar.md']
   },
   {
     route: '/translate/',
@@ -41,40 +49,35 @@ const SECTIONS = [
     dirs: ['translate', 'translation'],
     text: '翻译',
     indexLabel: '短句快练',
-    priority: ['translate/drill.md', 'translate/index.md', 'translation/cet6-sample.md', 'translate/notes.md'],
-    pdfSubdir: null
+    priority: ['translate/drill.md', 'translate/index.md', 'translation/cet6-sample.md', 'translate/notes.md']
   },
   {
     route: '/writing/',
     dirs: ['writing'],
     text: '写作',
     indexLabel: '写作总览',
-    priority: ['index.md', 'cet6.md', 'kaoyan.md'],
-    pdfSubdir: null
+    priority: ['index.md', 'cet6.md', 'kaoyan.md']
   },
   {
     route: '/cet6/',
     dirs: ['cet6'],
-    text: '六级资料',
-    indexLabel: '资料与真题',
-    priority: ['index.md', 'sample-paper.md', 'plan.md'],
-    pdfSubdir: 'cet6'
+    text: '六级概览',
+    indexLabel: '资料馆',
+    priority: ['index.md', 'plan.md']
   },
   {
     route: '/kaoyan/',
     dirs: ['kaoyan'],
-    text: '考研资料',
-    indexLabel: '资料与真题',
-    priority: ['index.md', 'guide.md', 'plan.md'],
-    pdfSubdir: 'kaoyan'
+    text: '考研概览',
+    indexLabel: '资料馆',
+    priority: ['index.md', 'plan.md', 'guide.md']
   },
   {
     route: '/guide/',
     dirs: ['guide'],
     text: '指南与备份',
     indexLabel: '使用指南',
-    priority: ['index.md', 'maintenance.md'],
-    pdfSubdir: null
+    priority: ['index.md', 'maintenance.md']
   }
 ]
 
@@ -129,9 +132,7 @@ function toPosix(filePath) {
 
 function toDocLink(absPath) {
   const rel = toPosix(relative(docsDir, absPath))
-  if (rel.endsWith('/index.md')) {
-    return '/' + rel.slice(0, -'index.md'.length)
-  }
+  if (rel.endsWith('/index.md')) return '/' + rel.slice(0, -'index.md'.length)
   if (rel === 'index.md') return '/'
   return '/' + rel.replace(/\.md$/i, '')
 }
@@ -144,55 +145,27 @@ function resolvePriority(priorityList, relToSection, relToDocs) {
   return Number.POSITIVE_INFINITY
 }
 
-function compareItems(a, b) {
+function compareItems(a, b, descByYear = false) {
   if (a._priority !== b._priority) return a._priority - b._priority
   const orderA = a._order ?? Number.POSITIVE_INFINITY
   const orderB = b._order ?? Number.POSITIVE_INFINITY
   if (orderA !== orderB) return orderA - orderB
+  if (descByYear) return b._name.localeCompare(a._name, 'zh-CN')
   return a._name.localeCompare(b._name, 'zh-CN')
 }
 
-function stripInternal(items) {
-  return items.map((item) => {
-    const clean = { text: item.text }
-    if (item.link) clean.link = item.link
-    if (item.target) clean.target = item.target
-    if (item.rel) clean.rel = item.rel
-    if (typeof item.collapsed === 'boolean') clean.collapsed = item.collapsed
-    if (Array.isArray(item.items)) clean.items = stripInternal(item.items)
-    return clean
-  })
-}
-
-async function scanMarkdownDir(dirAbs, baseSectionDir, priorityList, indexLabel) {
-  if (!existsSync(dirAbs)) return { files: [], groups: [], count: 0 }
-
+async function scanFlatMarkdownFiles(dirAbs, baseSectionDir, priorityList, indexLabel, descByYear = false) {
+  if (!existsSync(dirAbs)) return []
   const entries = await readdir(dirAbs, { withFileTypes: true })
   const files = []
-  const groups = []
 
   for (const entry of entries) {
+    if (!entry.isFile()) continue
     if (entry.name.startsWith('.') || entry.name.startsWith('_')) continue
-    const full = join(dirAbs, entry.name)
-
-    if (entry.isDirectory()) {
-      if (IGNORED_DIRS.has(entry.name)) continue
-      const nested = await scanMarkdownDir(full, baseSectionDir, [], undefined)
-      const nestedItems = [...nested.files, ...nested.groups]
-      if (nestedItems.length > 0) {
-        groups.push({
-          text: prettifyName(entry.name),
-          collapsed: false,
-          items: nestedItems,
-          _count: nested.count
-        })
-      }
-      continue
-    }
-
     if (extname(entry.name).toLowerCase() !== '.md') continue
     if (IGNORED_FILES.has(entry.name)) continue
 
+    const full = join(dirAbs, entry.name)
     const raw = await readFile(full, 'utf8')
     const meta = parseMarkdownMeta(raw, entry.name)
     if (meta.hidden) continue
@@ -211,61 +184,18 @@ async function scanMarkdownDir(dirAbs, baseSectionDir, priorityList, indexLabel)
     })
   }
 
-  files.sort(compareItems)
-  groups.sort((a, b) => a.text.localeCompare(b.text, 'zh-CN'))
-
-  return {
-    files: files.map(({ text, link }) => ({ text, link })),
-    groups,
-    count: files.length + groups.reduce((sum, g) => sum + (g._count ?? 0), 0)
-  }
-}
-
-async function scanPdfDir(subdir) {
-  if (!subdir) return []
-  const roots = [join(publicMaterialsDir, subdir), join(publicPdfDir, subdir)]
-  const results = []
-  const seen = new Set()
-
-  async function walk(current) {
-    if (!existsSync(current)) return
-    const entries = await readdir(current, { withFileTypes: true })
-    for (const entry of entries) {
-      if (entry.name.startsWith('.')) continue
-      const full = join(current, entry.name)
-      if (entry.isDirectory()) {
-        await walk(full)
-      } else if (extname(entry.name).toLowerCase() === '.pdf') {
-        const rel = toPosix(relative(join(docsDir, 'public'), full))
-        const link = `/${rel}`
-        if (seen.has(link)) continue
-        seen.add(link)
-        results.push({
-          text: `📄 ${prettifyName(entry.name)}`,
-          link,
-          target: '_blank',
-          rel: 'noopener'
-        })
-      }
-    }
-  }
-
-  for (const r of roots) {
-    await walk(r)
-  }
-  results.sort((a, b) => b.link.localeCompare(a.link, 'zh-CN'))
-  return results
+  files.sort((a, b) => compareItems(a, b, descByYear))
+  return files.map(({ text, link }) => ({ text, link }))
 }
 
 async function buildSidebar() {
   const sidebar = {}
   let totalMd = 0
-  let totalPdf = 0
   const handledDirs = new Set()
 
   for (const section of SECTIONS) {
-    const collectedFiles = []
-    const collectedGroups = []
+    const rootFiles = []
+    const subdirGroups = []
 
     for (const dirName of section.dirs) {
       handledDirs.add(dirName)
@@ -279,14 +209,16 @@ async function buildSidebar() {
 
         if (entry.isDirectory()) {
           if (IGNORED_DIRS.has(entry.name)) continue
-          const nested = await scanMarkdownDir(full, dirAbs, [], undefined)
-          const nestedItems = [...nested.files, ...nested.groups]
-          if (nestedItems.length > 0) {
-            totalMd += nested.count
-            collectedGroups.push({
-              text: prettifyName(entry.name),
-              collapsed: false,
-              items: stripInternal(nestedItems)
+          const isPapers = entry.name === 'papers'
+          const subItems = await scanFlatMarkdownFiles(full, full, ['index.md', 'en1.md', 'en2.md'], undefined, isPapers)
+          if (subItems.length > 0) {
+            totalMd += subItems.length
+            const subOrder = SUBDIR_ORDER.indexOf(entry.name)
+            subdirGroups.push({
+              text: SUBDIR_LABELS[entry.name] || prettifyName(entry.name),
+              collapsed: isPapers && subItems.length > 8,
+              items: subItems,
+              _subOrder: subOrder === -1 ? 99 : subOrder
             })
           }
           continue
@@ -304,7 +236,7 @@ async function buildSidebar() {
         const isPrimaryIndex = dirName === section.dirs[0] && relToSection === 'index.md'
         const text = isPrimaryIndex && section.indexLabel ? section.indexLabel : meta.label
 
-        collectedFiles.push({
+        rootFiles.push({
           text,
           link: toDocLink(full),
           _order: meta.order,
@@ -314,27 +246,22 @@ async function buildSidebar() {
       }
     }
 
-    collectedFiles.sort(compareItems)
-    collectedGroups.sort((a, b) => a.text.localeCompare(b.text, 'zh-CN'))
-    totalMd += collectedFiles.length
+    rootFiles.sort((a, b) => compareItems(a, b, false))
+    subdirGroups.sort((a, b) => a._subOrder - b._subOrder || a.text.localeCompare(b.text, 'zh-CN'))
+    totalMd += rootFiles.length
 
-    const groups = [
-      {
-        text: section.text,
-        items: [
-          ...collectedFiles.map(({ text, link }) => ({ text, link })),
-          ...collectedGroups
-        ]
-      }
-    ]
-
-    const pdfItems = await scanPdfDir(section.pdfSubdir)
-    if (pdfItems.length > 0) {
-      totalPdf += pdfItems.length
+    const groups = []
+    if (rootFiles.length > 0) {
       groups.push({
-        text: `本地 PDF（${pdfItems.length}）`,
-        collapsed: pdfItems.length > 8,
-        items: pdfItems
+        text: section.text,
+        items: rootFiles.map(({ text, link }) => ({ text, link }))
+      })
+    }
+    for (const grp of subdirGroups) {
+      groups.push({
+        text: grp.text,
+        ...(grp.collapsed ? { collapsed: true } : {}),
+        items: grp.items
       })
     }
 
@@ -358,28 +285,16 @@ async function buildSidebar() {
       continue
     }
     const dirAbs = join(docsDir, entry.name)
-    const scanned = await scanMarkdownDir(dirAbs, dirAbs, ['index.md'], undefined)
-    const items = stripInternal([...scanned.files, ...scanned.groups])
+    const items = await scanFlatMarkdownFiles(dirAbs, dirAbs, ['index.md'], undefined, false)
     if (items.length === 0) continue
-
-    totalMd += scanned.count
-    const groups = [{ text: prettifyName(entry.name), items }]
-    const pdfItems = await scanPdfDir(entry.name)
-    if (pdfItems.length > 0) {
-      totalPdf += pdfItems.length
-      groups.push({
-        text: `本地 PDF（${pdfItems.length}）`,
-        collapsed: pdfItems.length > 8,
-        items: pdfItems
-      })
-    }
-    sidebar[`/${entry.name}/`] = groups
+    totalMd += items.length
+    sidebar[`/${entry.name}/`] = [{ text: prettifyName(entry.name), items }]
   }
 
-  return { sidebar, totalMd, totalPdf }
+  return { sidebar, totalMd }
 }
 
-const { sidebar, totalMd, totalPdf } = await buildSidebar()
+const { sidebar, totalMd } = await buildSidebar()
 
 const banner = [
   '/* eslint-disable */',
@@ -393,6 +308,4 @@ const banner = [
 await mkdir(dirname(outFile), { recursive: true })
 await writeFile(outFile, banner, 'utf8')
 
-console.log(
-  `[sidebar] 已收录 Markdown ${totalMd} 篇，本地 PDF ${totalPdf} 份 -> ${toPosix(relative(projectRoot, outFile))}`
-)
+console.log(`[sidebar] 已收录 Markdown ${totalMd} 篇（两级导航） -> ${toPosix(relative(projectRoot, outFile))}`)

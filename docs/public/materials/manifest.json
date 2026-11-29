@@ -1,7 +1,64 @@
 {
-  "generatedAt": "2026-11-29T01:17:34.001Z",
+  "generatedAt": "2026-11-29T01:42:38.546Z",
   "maxFileSizeMB": 25,
-  "pdf": [],
+  "pdf": [
+    {
+      "path": "/materials/kaoyan/papers/2020-kaoyan-en1.pdf",
+      "name": "2020-kaoyan-en1.pdf",
+      "size": 4045658,
+      "category": "kaoyan",
+      "group": "papers",
+      "oversized": false
+    },
+    {
+      "path": "/materials/kaoyan/papers/2019-kaoyan-en2.pdf",
+      "name": "2019-kaoyan-en2.pdf",
+      "size": 255129,
+      "category": "kaoyan",
+      "group": "papers",
+      "oversized": false
+    },
+    {
+      "path": "/materials/kaoyan/papers/2019-kaoyan-en1.pdf",
+      "name": "2019-kaoyan-en1.pdf",
+      "size": 255698,
+      "category": "kaoyan",
+      "group": "papers",
+      "oversized": false
+    },
+    {
+      "path": "/materials/kaoyan/papers/2018-kaoyan-en2.pdf",
+      "name": "2018-kaoyan-en2.pdf",
+      "size": 418404,
+      "category": "kaoyan",
+      "group": "papers",
+      "oversized": false
+    },
+    {
+      "path": "/materials/kaoyan/papers/2017-kaoyan-en2.pdf",
+      "name": "2017-kaoyan-en2.pdf",
+      "size": 244549,
+      "category": "kaoyan",
+      "group": "papers",
+      "oversized": false
+    },
+    {
+      "path": "/materials/kaoyan/papers/2016-kaoyan-en2.pdf",
+      "name": "2016-kaoyan-en2.pdf",
+      "size": 621708,
+      "category": "kaoyan",
+      "group": "papers",
+      "oversized": false
+    },
+    {
+      "path": "/materials/kaoyan/papers/2015-kaoyan-en2.pdf",
+      "name": "2015-kaoyan-en2.pdf",
+      "size": 636894,
+      "category": "kaoyan",
+      "group": "papers",
+      "oversized": false
+    }
+  ],
   "audio": [],
   "oversized": []
 }
