@@ -482,7 +482,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
@@ -492,6 +492,7 @@ onBeforeUnmount(() => {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: border-color 0.2s, transform 0.15s ease;
 }
 
@@ -712,7 +713,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .mv-pdf-card,
   .mv-audio-anchor {
     padding: 14px;
@@ -720,15 +721,47 @@ onBeforeUnmount(() => {
 
   .mv-pdf-actions {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .mv-pdf-actions .mv-action-btn {
-    flex: 1;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .mv-pdf-actions .mv-action-btn--primary {
+    grid-column: 1 / -1;
+  }
+
+  .mv-mobile-pdf-btns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .mv-mobile-pdf-btns .mv-action-btn {
+    width: 100%;
     min-height: 44px;
   }
 
   .mv-sticky-controls {
     flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mv-ctrl-btn,
+  .mv-ctrl-btn--min {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mv-rate-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
   }
 
   .mv-seek {

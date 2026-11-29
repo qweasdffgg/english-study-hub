@@ -1010,11 +1010,26 @@ onBeforeUnmount(() => {
   font-size: 16px;
   outline: none;
   padding: 8px 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* 隐藏 WebKit/Safari 原生 type="search" 清空图标，避免与自定义清空按钮重复 */
+.bs-input::-webkit-search-cancel-button,
+.bs-input::-webkit-search-decoration,
+.bs-input::-webkit-search-results-button,
+.bs-input::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .bs-clear-btn {
-  min-width: 32px;
-  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -1245,6 +1260,8 @@ onBeforeUnmount(() => {
   font-size: 16px;
   line-height: 1.7;
   color: var(--vp-c-text-1);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .bs-en.is-word {
@@ -1259,6 +1276,8 @@ onBeforeUnmount(() => {
   font-size: 15px;
   line-height: 1.72;
   color: var(--vp-c-text-1);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .bs-hit {
@@ -1406,6 +1425,12 @@ onBeforeUnmount(() => {
 /* ---------- iPhone Safari 与移动端全屏适配 ---------- */
 
 @media (max-width: 768px) {
+  .bs-trigger:not(.bs-trigger--inline) {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+
   .bs-backdrop {
     padding: 0;
   }
@@ -1424,17 +1449,58 @@ onBeforeUnmount(() => {
     padding-top: calc(12px + env(safe-area-inset-top, 0px));
   }
 
+  .bs-clear-btn {
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: -8px;
+  }
+
+  .bs-tabs {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bs-tabs button {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+
+  .bs-accent-btn {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+
+  .bs-quick-row {
+    gap: 8px;
+  }
+
+  .bs-quick-chip {
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  .bs-card-actions {
+    gap: 8px;
+  }
+
+  .bs-speak,
+  .bs-jump {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+
+  .bs-ex-speak {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+
   .bs-modal-foot {
     padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   .bs-foot-hint {
     display: none;
-  }
-
-  .bs-speak,
-  .bs-jump {
-    min-height: 40px;
   }
 }
 </style>

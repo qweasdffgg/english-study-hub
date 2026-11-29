@@ -603,6 +603,8 @@ function retryLoad(): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
+  if (event.ctrlKey || event.metaKey || event.altKey) return
+  if (typeof document !== 'undefined' && document.querySelector('.bs-backdrop')) return
   const target = event.target as HTMLElement | null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
   if (event.key === 'ArrowRight') go(1)
@@ -610,6 +612,9 @@ function onKeydown(event: KeyboardEvent): void {
   else if (event.key === ' ' && mode.value === 'flashcard') {
     event.preventDefault()
     flipped.value = !flipped.value
+  } else if (event.key === 'p' || event.key === 'P' || event.key === 's' || event.key === 'S') {
+    event.preventDefault()
+    playPronunciation()
   }
 }
 
@@ -923,6 +928,10 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </footer>
+
+      <p class="vc-shortcut-hint" aria-hidden="true">
+        快捷键：<code>Space</code> 翻卡 · <code>← / →</code> 切词 · <code>P</code> 朗读
+      </p>
     </template>
 
     <p v-if="toast" class="vc-toast" role="status">{{ toast }}</p>
@@ -1078,6 +1087,8 @@ onBeforeUnmount(() => {
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .vc-srs-tag.is-ok {
@@ -1174,6 +1185,9 @@ onBeforeUnmount(() => {
   letter-spacing: -0.02em;
   color: var(--vp-c-text-1);
   line-height: 1.2;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .vc-hint {
@@ -1378,6 +1392,66 @@ onBeforeUnmount(() => {
   text-align: center;
   font-size: 13px !important;
   color: var(--vp-c-text-3);
+}
+
+.vc-shortcut-hint {
+  margin: 12px 0 0 !important;
+  text-align: center;
+  font-size: 12px !important;
+  color: var(--vp-c-text-3);
+}
+
+.vc-shortcut-hint code {
+  font-family: var(--en-mono-font);
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+}
+
+@media (max-width: 768px) {
+  .vc-select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .vc-icon-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .vc-segmented button {
+    min-height: 44px;
+    padding: 6px 16px;
+  }
+
+  .vc-filters {
+    gap: 8px;
+  }
+
+  .vc-pill-btn {
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  .vc-speak {
+    min-height: 44px;
+    padding: 6px 14px;
+  }
+
+  .vc-link-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+
+  .vc-shortcut-hint {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {

@@ -268,6 +268,8 @@ onMounted(() => {
             : '请在此输入中文译文：先拆解从句结构，再按中文语序润色…'
         "
         @input="onInput"
+        @keydown.ctrl.enter.prevent="submitCompare"
+        @keydown.meta.enter.prevent="submitCompare"
       />
 
       <p v-if="errorMsg" class="td-error" role="alert">{{ errorMsg }}</p>
@@ -287,6 +289,7 @@ onMounted(() => {
         >
           清空重练
         </button>
+        <span class="td-shortcut-hint" aria-hidden="true">Ctrl / ⌘ + Enter 提交</span>
       </div>
     </div>
 
@@ -529,8 +532,15 @@ onMounted(() => {
 .td-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-top: 12px;
+}
+
+.td-shortcut-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--vp-c-text-3);
 }
 
 .td-btn {
@@ -771,6 +781,7 @@ onMounted(() => {
 
 .td-pattern-code {
   display: inline-block;
+  max-width: 100%;
   font-family: var(--en-mono-font);
   font-size: 13px;
   font-weight: 700;
@@ -779,6 +790,8 @@ onMounted(() => {
   padding: 3px 8px;
   border-radius: 6px;
   margin-bottom: 6px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .td-pattern-usage {
@@ -813,8 +826,15 @@ onMounted(() => {
     padding: 14px;
   }
 
-  .td-desktop-only {
+  .td-desktop-only,
+  .td-shortcut-hint {
     display: none;
+  }
+
+  .td-chip {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 13px;
   }
 
   .td-compare.is-split {

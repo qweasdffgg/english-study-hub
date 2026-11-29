@@ -133,7 +133,7 @@ html {
 /* 吸底音频播放器激活时为正文与页脚留出安全区，绝不遮挡内容 */
 body.has-sticky-audio-player .VPDoc,
 body.has-sticky-audio-player .VPFooter {
-  padding-bottom: calc(96px + var(--study-safe-bottom));
+  padding-bottom: calc(108px + var(--study-safe-bottom));
 }
 
 /* ---------- 导航栏玻璃拟态与首页 Hero ---------- */
@@ -506,5 +506,19 @@ body.has-sticky-audio-player .VPFooter {
 
   .vp-doc details > summary {
     min-height: 44px;
+  }
+
+  /* 移动端吸底播放器折行后高度约 126px，预留充足底部留白防遮挡 */
+  body.has-sticky-audio-player .VPDoc,
+  body.has-sticky-audio-player .VPFooter {
+    padding-bottom: calc(156px + var(--study-safe-bottom)) !important;
+  }
+
+  /* VitePress 移动端本地目录条（菜单/本页目录）触控热区 >= 44px */
+  .VPLocalNav .menu,
+  .VPLocalNavOutlineDropdown > button {
+    min-height: 44px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 }
